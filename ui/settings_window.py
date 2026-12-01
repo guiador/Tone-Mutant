@@ -1,7 +1,7 @@
 from ui.i18n import tr
 import configparser
 
-import rtmidi
+import rtmidi2
 from PySide6 import QtCore
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QWidget, QLabel, QComboBox, QGridLayout, QHBoxLayout, QPushButton, QSizePolicy, \
@@ -30,8 +30,8 @@ class SettingsWindow(QWidget):
         self.is_expert_mode_enabled = self.cfg.get('Expert', 'is_expert_mode_enabled', fallback="false")
 
         self.synth_models = [CTX_3000_5000, CTX_8000IN_9000IN, CTX_700_800]
-        self.input_ports = rtmidi.MidiIn().get_ports()
-        self.output_ports = rtmidi.MidiOut().get_ports()
+        self.input_ports = rtmidi2.MidiIn().ports
+        self.output_ports = rtmidi2.MidiOut().ports
         self.expert_mode_values = ["OFF", "ON"]
         self.expert_mode_mapping = {"OFF": "false", "ON": "true"}
         self.inverse_expert_mode_mapping = {v: k for k, v in self.expert_mode_mapping.items()}
@@ -108,6 +108,8 @@ class SettingsWindow(QWidget):
 
     def _apply_settings(self):
         """Apply the settings and update the configuration file."""
+        # Preserve preferences changed while this window was open.
+        self.cfg.read(constants.CONFIG_FILENAME, encoding="utf-8")
         is_synth_model_changed = self.synthesizer_model != self.synthesizer_model_combo.currentData()
         is_expert_mode_changed = (
                 self.is_expert_mode_enabled != self.expert_mode_mapping[self.expert_mode_combo.currentData()])

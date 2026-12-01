@@ -7,28 +7,29 @@ import traceback
 
 def run_selftest(output):
     os.environ["QT_QPA_PLATFORM"] = "offscreen"
-    import rtmidi
+    import rtmidi2
     from PySide6.QtCore import QTimer
     from PySide6.QtWidgets import QApplication
-    from ui.i18n import install_qt_spanish
+    from ui.i18n import install_qt_spanish, is_spanish
     from ui.main_window import MainWindow
     from utils.utils import resource_path
 
     class NoMidi:
         sent = []
-        def get_ports(self): return []
-        def get_port_count(self): return 0
-        def is_port_open(self): return False
+        ports = []
+        callback = None
         def close_port(self): pass
-        def delete(self): pass
         def send_message(self, message): self.sent.append(message)
 
     report = {"ok": False, "hardware": "simulated; no actual MIDI ports"}
-    original_in, original_out = rtmidi.MidiIn, rtmidi.MidiOut
-    rtmidi.MidiIn = rtmidi.MidiOut = NoMidi
+    original_in, original_out = rtmidi2.MidiIn, rtmidi2.MidiOut
+    rtmidi2.MidiIn = rtmidi2.MidiOut = NoMidi
     try:
         app = QApplication.instance() or QApplication([])
-        report["qt_spanish"] = install_qt_spanish(app)
+        spanish = is_spanish()
+        report["language"] = "es" if spanish else "en"
+        if spanish:
+            report["qt_spanish"] = install_qt_spanish(app)
         app.setStyleSheet(Path(resource_path("resources/style.qss")).read_text(encoding="utf-8"))
         window = MainWindow()
         window.resize(1280, 800)
@@ -38,10 +39,11 @@ def run_selftest(output):
             try:
                 panel = window.central_widget
                 tabs = [panel.tab_widget.tabText(i) for i in range(panel.tab_widget.count())]
-                assert tabs[0] == "Principales" and tabs[-1] == "Experimental", tabs
+                assert tabs[0] == ("Principales" if spanish else "Main Params") and tabs[-1] == "Experimental", tabs
                 assert Path(resource_path("captures/ctx800-survey-20261019.json")).is_file()
                 assert not NoMidi.sent
-                assert report["qt_spanish"]
+                if spanish:
+                    assert report["qt_spanish"]
                 report.update(ok=True, tabs=tabs, midi_messages_sent=len(NoMidi.sent),
                               experimental_rows=panel.experimental_page.table.rowCount())
             except Exception:
@@ -55,6 +57,6 @@ def run_selftest(output):
     except Exception:
         report["error"] = traceback.format_exc()
     finally:
-        rtmidi.MidiIn, rtmidi.MidiOut = original_in, original_out
+        rtmidi2.MidiIn, rtmidi2.MidiOut = original_in, original_out
         Path(output).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     return 0 if report["ok"] else 1

@@ -33,7 +33,7 @@ def build():
     for filename in ("icuuc.dll", "icudt78.dll"):
         (distribution / "_internal" / filename).unlink(missing_ok=True)
     (distribution / "config.cfg").write_text("[Synthesizer]\nModel = CT-X700/800\n\n[Expert]\nis_expert_mode_enabled = false\n", encoding="utf-8")
-    shutil.copy2(root / "LEEME_PORTATIL.txt", distribution / "LEEME.txt")
+    shutil.copy2(root / "PORTABLE_README.txt", distribution / "README.txt")
     shutil.copy2(root / "LICENSE.md", distribution / "LICENSE.md")
     shutil.copytree(root / "licenses", distribution / "licencias", dirs_exist_ok=True)
     # A virtual environment keeps Python's license in its base installation.
@@ -41,7 +41,7 @@ def build():
     python_license = Path(sys.base_prefix) / "LICENSE.txt"
     if python_license.exists():
         shutil.copy2(python_license, distribution / "licencias" / "Python-LICENSE.txt")
-    for package in ("PySide6-Essentials", "shiboken6", "python-rtmidi", "pyinstaller"):
+    for package in ("PySide6-Essentials", "shiboken6", "rtmidi2", "pyinstaller"):
         metadata = importlib.metadata.distribution(package)
         target = distribution / "licencias" / package
         target.mkdir(exist_ok=True)
@@ -65,7 +65,7 @@ def build():
         subprocess.run([str(distribution / "ToneMutant-ES.exe"), "--self-test", str(report)],
                        cwd=directory, timeout=30, check=True)
         if not json.loads(report.read_text(encoding="utf-8")).get("ok"):
-            raise RuntimeError("Falló la comprobación de arranque del ejecutable")
+            raise RuntimeError("Executable startup self-test failed")
     archive = root / "dist" / "ToneMutant-ES-Windows-x64.zip"
     with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as package:
         for file in sorted(distribution.rglob("*")):
