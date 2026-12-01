@@ -1,0 +1,39 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'org.tonemutant.android'
+    compileSdk 35
+    defaultConfig { applicationId 'org.tonemutant.android'; minSdk 24; targetSdk 35; versionCode 3; versionName '0.2.0'; testInstrumentationRunner 'android.test.InstrumentationTestRunner' }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    signingConfigs {
+        release {
+            def ks = System.getenv('TONE_MUTANT_KEYSTORE') ?: findProperty('TONE_MUTANT_KEYSTORE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('TONE_MUTANT_KEYSTORE_PASSWORD') ?: findProperty('TONE_MUTANT_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('TONE_MUTANT_KEY_ALIAS') ?: findProperty('TONE_MUTANT_KEY_ALIAS')
+                keyPassword System.getenv('TONE_MUTANT_KEY_PASSWORD') ?: findProperty('TONE_MUTANT_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (signingConfigs.release.storeFile != null) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+    useLibrary 'android.test.runner'
+    useLibrary 'android.test.base'
+    testOptions {
+        unitTests.returnDefaultValues = false
+        unitTests.includeAndroidResources = true
+        unitTests.all { systemProperty 'robolectric.dependency.repo.url', 'https://repo.maven.apache.org/maven2' }
+    }
+    sourceSets { test { resources.srcDir 'src/main/assets' } }
+}
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+}

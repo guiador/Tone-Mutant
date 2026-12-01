@@ -1,0 +1,4 @@
+<resources>
+    <!-- USB Audio class, MIDI Streaming subclass; no vendor-specific claim. -->
+    <usb-device class="1" subclass="3"/>
+</resources>

@@ -1,6 +1,8 @@
 # Tone Mutant
 **Tone Mutant** is a tone editing tool designed for Casio CT-X series keyboards.
 
+El portado Android en Java, sus controles nativos y la construcción desde Windows se describen en [android/README.md](android/README.md).
+
 ## Features
 * Real-time control of tone parameters: Allows adjustment of parameters, including DSP effects, for the currently selected keyboard tone.
 * Tone randomization: Ability to generate a random tone or randomize specific tone parameters.

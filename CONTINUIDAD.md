@@ -31,6 +31,25 @@ Las claves de firma y configuraciones privadas se conservan localmente y se excl
 
 ## Próximo trabajo útil
 
+Revisión Android 0.1.1: `docs/ANDROID_REVISION_0.1.1.md` documenta la auditoría,
+la dirección 228, guardado con truncado, preservación DSP y validación numérica/ZIP.
+Las entregas 0.1.0 son históricas y no deben sobrescribirse con la APK nueva.
+Verificación 0.1.1: 78 pruebas Java/framework simuladas aprobadas; Lint 0 errores
+y 1 aviso OldTargetApi; APK e instrumentación compiladas. No había teléfono en ADB
+durante esta revisión. Los informes completos se incluyen en la entrega 0.1.1.
+
+Portado Android añadido el 22/10/2026: `android/README.md` describe el motor Java,
+interfaz Android nativa, cobertura funcional y compilación en Windows sin Android
+Studio/WSL. `docs/ANDROID_TESTS.md` distingue pruebas JVM, Android simulado y
+validación física pendiente. Los scripts `tools/export_android_assets.py` y
+`tools/generate_android_oracle.py` regeneran datos desde Python sin abrir MIDI.
+Las entregas Android y sus fuentes correspondientes quedan fuera de Git.
+Prueba posterior en Samsung SM-A065M, Android 16/API 36: instalación correcta y
+5 pruebas instrumentadas aprobadas con pantalla encendida (7,189 s). El primer
+intento en Dozing falló en dos comprobaciones de navegación; el mismo código pasó
+al encender la pantalla. No se probó MIDI con Casio: el usuario no dispone aún de
+adaptador OTG y pospuso esa etapa. TalkBack habilitado no equivale a escucha validada.
+
 Probar NVDA y el CT-X800 físico. Mantener las escrituras experimentales deshabilitadas por defecto y distinguir las lecturas capturadas de una consulta actual. Publicar en guiador/Tone-Mutant mediante contribution; origin pertenece al autor original.
 
 Antes de editar, leer el alcance vigente y revisar `git status`. Mantener separados cambios de producto, construcción y limpieza. Conservar las APIs, formatos y licencias salvo que la tarea requiera cambiarlos y se pueda verificar la migración. Las instrucciones posteriores del usuario prevalecen sobre esta nota.

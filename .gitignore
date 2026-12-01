@@ -1,4 +1,6 @@
 .runtime/
+.venv/
+android/**/build/
 __pycache__/
 *.pyc
 config.cfg

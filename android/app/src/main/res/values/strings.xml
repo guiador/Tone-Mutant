@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Tone Mutant</string>
+    <string name="tone_info">%1$s: %2$s\n%3$s: %4$s</string>
+    <string name="value_status">%1$s: %2$s · %3$s</string>
+    <string name="tone_status">%1$s · %2$s</string>
+    <string name="number">%1$d</string>
+</resources>
