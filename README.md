@@ -14,8 +14,10 @@ El portado Android en Java, sus controles nativos y la construcción desde Windo
 * Displays a log of incoming and outgoing MIDI messages: For monitoring and debugging.
 * Option to send custom MIDI messages.
 * Keyboard navigation and accessible labels; see [Accessibility](ACCESSIBILITY.md).
-* English and Spanish interfaces, selectable in the **Language** menu. Restart to apply a change.
-* Experimental CT-X700/800 readings and snapshots. Experimental editing is disabled by default.
+* English, Spanish and Persian interfaces, selectable in **Settings**. Restart to apply a change.
+  See [translation instructions](docs/TRANSLATIONS.md) to add another language.
+* Experimental CT-X700/800 readings and snapshots, available after enabling Expert Mode in Settings and restarting. Experimental editing is disabled by default.
+* A read-only JSON inspection tab is available in Expert Mode. Opening and saving JSON tones works in either mode.
 
 ![Application screenshot](screenshot.png)
 
@@ -35,7 +37,7 @@ You can download existing executables from [here](https://github.com/Barsik-Barb
 1. Place the application in a writable directory (a configuration file will be created in the same folder).
 2. Connect the synthesizer to your PC using a USB cable and turn the synthesizer on.
 3. Run **Tone Mutant**.
-4. Open the **File** menu and go to **Settings** to configure the MIDI input and output ports.
+4. Open **Settings** from the toolbar or File menu to configure the MIDI input and output ports.
 5. Once set up, try turning the knobs on your synthesizer to control the parameters.
 
 The **Synchronize Tone** button is used to synchronize data from the synthesizer to the computer. It's provided as a backup, because even though the program has auto-sync, it may fail to trigger if instruments are changed too frequently. Additionally, this button can be used to retrieve tone data if the synthesizer was powered on after **Tone Mutant** was already running.
@@ -50,7 +52,7 @@ To run the application directly in Python, follow these steps:
 ### Dependencies
 Make sure you have the following dependencies installed:
 
-- **Python 3.12**
+- **Python 3.14**
 - **PySide6 Essentials 6.10.3** (Qt for Python)
 - **rtmidi2 1.5.0** (a Python binding for the RtMidi C++ library)
 
@@ -59,7 +61,7 @@ Use [uv](https://docs.astral.sh/uv/) to create an environment and install the de
 uv venv
 uv pip install -r requirements-desktop.txt
 ```
-The `.python-version` file selects Python 3.12 when creating a new environment.
+The `.python-version` file selects Python 3.14 when creating a new environment.
 
 ### Running the Application
 1. Clone or download the source code.
@@ -85,7 +87,7 @@ uv venv
 uv pip install -r requirements-build.txt
 uv run python tools/build_portable.py
 ```
-The script produces `dist/ToneMutant-ES-Windows-x64.zip` and `dist/SHA256.txt`.
+The script produces `dist/ToneMutant-Windows-x64.zip` and its `.sha256` checksum file.
 
 ## Acknowledgments
 I would like to thank GitHub user **michgz** for his project ["Tone Tyrant for Casio"](https://github.com/michgz/tonetyrant).

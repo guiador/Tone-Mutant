@@ -1,8 +1,11 @@
+.venv/
+venv/
 .runtime/
 .venv/
 android/**/build/
 __pycache__/
 *.pyc
+*.qm
 config.cfg
 dist/
 registros/

@@ -1,13 +1,13 @@
-from PySide6.QtGui import QAction, QActionGroup
-from ui.i18n import tr, is_spanish, save_language
+from PySide6.QtGui import QAction
+from ui.i18n import tr
 from functools import partial
 
 from PySide6.QtCore import Qt, QCoreApplication, QSize
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QMainWindow, QSplitter, QStatusBar, QTextBrowser, QWidget, QMenu, QMenuBar, \
-    QToolBar, QCheckBox, QLineEdit, QApplication, QMessageBox
+    QToolBar, QCheckBox, QLineEdit, QApplication
 
-from constants.constants import HOW_TO_SAVE_TONE, CALIBRATION_TONES, CONFIG_FILENAME
+from constants.constants import HOW_TO_SAVE_TONE, CALIBRATION_TONES
 from core import Core
 from models.instrument import Instrument
 from ui.central_widget import CentralWidget
@@ -23,6 +23,7 @@ from ui.top_widget_mixer import TopWidgetMixer
 from ui.upload_tone_window import UploadToneWindow
 from ui.user_tone_manager_window import UserToneManagerWindow
 from utils.file_operations import FileOperations
+from utils.bidi import has_rtl_text, isolate_latin_in_rtl
 from utils.utils import resource_path
 
 
@@ -35,6 +36,7 @@ class MainWindow(QMainWindow):
         self.status_bar = QStatusBar(self)
         self.setStatusBar(self.status_bar)
         self.status_history = QLineEdit(tr("Ready"), self)
+        self.status_history.setObjectName("status-history")
         self.status_history.setReadOnly(True)
         self.status_history.setAccessibleName(tr("Latest status message"))
         self.status_history.setAccessibleDescription(tr("F8 opens the latest message. Escape returns to the editor."))
@@ -42,6 +44,7 @@ class MainWindow(QMainWindow):
         self.status_bar.messageChanged.connect(self._remember_status)
 
         self.core = Core(self, self.status_bar)
+        self.expert_mode_enabled = GuiHelper.is_expert_mode_enabled()
 
         self.menu_bar = None
         self.reload_menu_bar()
@@ -55,8 +58,11 @@ class MainWindow(QMainWindow):
         self.top_widget = TopWidgetMixer(self)
 
         self.change_parent_tone_checkbox = QCheckBox(tr("Random Parent Tone"))
-        self.change_parent_tone_checkbox.setStatusTip(
-            tr("When selected, the parent tone is randomly chosen before tone generation"))
+        parent_help = tr("When Generate Tone is pressed, choose a random factory parent tone first. "
+                         "Turning this option on or off alone does not change the sound.")
+        self.change_parent_tone_checkbox.setToolTip(parent_help)
+        self.change_parent_tone_checkbox.setStatusTip(parent_help)
+        self.change_parent_tone_checkbox.setAccessibleDescription(parent_help)
         self.change_parent_tone_checkbox.setStyleSheet("margin-left: 5px; margin-right: 5px;")
         self.change_parent_tone_checkbox.setChecked(True)
 
@@ -100,7 +106,7 @@ class MainWindow(QMainWindow):
         save_action.setStatusTip(tr("Save tone as a TON file"))
         save_action.triggered.connect(self.show_save_ton_dialog)
 
-        midi_settings_action = QAction(QIcon(resource_path('resources/settings.png')), tr("Settings"), self)
+        midi_settings_action = QAction(QIcon(resource_path('resources/settings.png')), tr("&Settings"), self)
         midi_settings_action.setShortcut("Ctrl+,")
         midi_settings_action.setStatusTip(tr("Open settings"))
         midi_settings_action.triggered.connect(self.show_settings)
@@ -160,19 +166,19 @@ class MainWindow(QMainWindow):
         tools_menu.addAction(rename_tone_action)
         tools_menu.addAction(delete_tone_action)
 
-        if GuiHelper.is_expert_mode_enabled():
+        if self.expert_mode_enabled:
             tools_menu.addSeparator()
             tools_menu.addAction(request_parameter_action)
 
-        tools_menu.addSeparator()
-        experimental_menu = QMenu("&Experimental", self)
-        open_experimental = QAction(tr('Open experimental research'), self)
-        open_experimental.triggered.connect(lambda: self.central_widget.tab_widget.setCurrentWidget(self.central_widget.experimental_page))
-        experimental_menu.addAction(open_experimental)
-        if not GuiHelper.has_user_memory():
-            experimental_menu.addAction(save_action)
-        experimental_menu.addMenu(calibration_tone_menu)
-        self.menu_bar.addMenu(experimental_menu)
+        if self.expert_mode_enabled:
+            experimental_menu = QMenu(tr("&Experimental"), self)
+            open_experimental = QAction(tr('Open experimental research'), self)
+            open_experimental.triggered.connect(lambda: self.central_widget.tab_widget.setCurrentWidget(self.central_widget.experimental_page))
+            experimental_menu.addAction(open_experimental)
+            if not GuiHelper.has_user_memory():
+                experimental_menu.addAction(save_action)
+            experimental_menu.addMenu(calibration_tone_menu)
+            self.menu_bar.addMenu(experimental_menu)
 
         if not GuiHelper.has_user_memory():
             upload_tone_action.setEnabled(False)
@@ -180,16 +186,6 @@ class MainWindow(QMainWindow):
             delete_tone_action.setEnabled(False)
             user_tone_manager_action.setEnabled(False)
 
-        language_menu = QMenu(tr("&Language"), self)
-        language_group = QActionGroup(language_menu)
-        language_group.setExclusive(True)
-        for code, label in (("en", "English"), ("es", "Español")):
-            action = QAction(label, language_group)
-            action.setCheckable(True)
-            action.setChecked((code == "es") == is_spanish())
-            action.triggered.connect(partial(self._select_language, code))
-            language_menu.addAction(action)
-        self.menu_bar.addMenu(language_menu)
         self.menu_bar.addMenu(tools_menu)
 
         help_menu = QMenu(tr("&Help"), self)
@@ -202,16 +198,6 @@ class MainWindow(QMainWindow):
             self.menu_bar.addMenu(self.actions_menu)
 
         self.setMenuBar(self.menu_bar)
-
-    def _select_language(self, language):
-        try:
-            save_language(CONFIG_FILENAME, language)
-        except OSError as error:
-            QMessageBox.warning(self, tr("Unable to save language"), str(error))
-            self.reload_menu_bar()
-            return
-        QMessageBox.information(self, tr("Restart Required"),
-                                tr("Restart the application to apply the language change."))
 
     def create_calibration_tone_menu(self):
         calibration_tone_menu = QMenu(tr('Calibration tones to verify'), self)
@@ -233,6 +219,10 @@ class MainWindow(QMainWindow):
         toolbar.setMovable(False)
         toolbar.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)  # show both icon and text
 
+        settings_action = QAction(QIcon(resource_path("resources/settings.png")), tr("Settings"), self)
+        settings_action.setStatusTip(tr("Open settings"))
+        settings_action.triggered.connect(self.show_settings)
+
         refresh_action = QAction(QIcon(resource_path("resources/refresh.png")), tr("Refresh"), self)
         refresh_action.setShortcut("F5")
         refresh_action.setStatusTip(tr("Synchronize params from the synthesizer to the computer"))
@@ -244,15 +234,23 @@ class MainWindow(QMainWindow):
         random_tone_action.triggered.connect(self.core.on_randomize_tone_button_pressed)
 
         random_name_action = QAction(QIcon(resource_path("resources/random_name.png")), tr("Random Name"), self)
-        random_name_action.setStatusTip(tr("Generate random tone name"))
+        name_help = tr("Generate a random name for the current tone. This does not change its sound.")
+        random_name_action.setToolTip(name_help)
+        random_name_action.setStatusTip(name_help)
         random_name_action.triggered.connect(self.core.generate_random_name)
 
+        toolbar.addAction(settings_action)
         toolbar.addAction(refresh_action)
         toolbar.addSeparator()
         toolbar.addAction(random_tone_action)
         toolbar.addWidget(self.change_parent_tone_checkbox)
-        toolbar.addSeparator()
-        toolbar.addAction(random_name_action)
+        self.top_widget.add_random_name_action(random_name_action, name_help)
+
+        # Add a small gap after each icon without changing the menu action text.
+        for action in (settings_action, refresh_action, random_tone_action):
+            button = toolbar.widgetForAction(action)
+            button.setText("\u2002" + action.text())
+            button.setAccessibleName(action.text())
 
         # Toolbar buttons are also reachable through the menu with Alt.
         self.actions_menu = QMenu(tr("&Actions"), self)
@@ -265,7 +263,9 @@ class MainWindow(QMainWindow):
     def _remember_status(self, message):
         # QStatusBar clears timed messages. Keep the last nonempty message readable.
         if message:
-            self.status_history.setText(tr(message))
+            text = tr(message)
+            self.status_history.setLayoutDirection(Qt.RightToLeft if has_rtl_text(text) else Qt.LeftToRight)
+            self.status_history.setText(isolate_latin_in_rtl(text))
 
     def _init_keyboard_navigation(self):
         for shortcut, callback in [

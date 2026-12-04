@@ -3,6 +3,8 @@ from ui.i18n import tr
 """Native Qt regression checks. MIDI services are replaced; no hardware is used."""
 import os
 import configparser
+import tempfile
+from pathlib import Path
 import unittest
 from unittest.mock import Mock, patch
 
@@ -31,6 +33,7 @@ class AccessibilityTests(unittest.TestCase):
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])
         cls.patches = [patch("core.MidiService"), patch("core.TyrantMidiService"),
+                       patch("ui.gui_helper.GuiHelper.is_expert_mode_enabled", return_value=False),
                        patch("core.Core.synchronize_tone_with_synth", new=synchronize_tone_with_synth)]
         for item in cls.patches:
             item.start()
@@ -182,20 +185,195 @@ class AccessibilityTests(unittest.TestCase):
         window._leave_status()
         self.assertTrue(window.top_widget.tone_name_input.hasFocus())
 
+    def test_status_and_errors_preserve_theme_and_remain_readable(self):
+        window = self.window
+        window.core.show_status_msg("Ready", 0)
+        self.assertEqual(window.status_bar.styleSheet(), "")
+        self.assertEqual(window.status_history.text(), tr("Ready"))
+        window.core.show_error_msg("Example error")
+        self.assertEqual(window.status_bar.styleSheet(), "")
+        self.assertEqual(window.status_history.text(), "Error: Example error")
+        window.status_bar.clearMessage()
+
     def test_action_menu_survives_settings_reload(self):
         self.window.reload_menu_bar()
         menus = [action.menu() for action in self.window.menu_bar.actions()]
-        menu = next(menu for menu in menus if menu.title() == tr("&Actions"))
+        menu = next(menu for menu in menus if menu and menu.title() == tr("&Actions"))
         self.assertEqual([action.text() for action in menu.actions()], [tr(x) for x in ["Refresh", "Generate Tone", "Random Name"]])
 
-    def test_language_menu_has_keyboard_accessible_choices(self):
-        menu = next(action.menu() for action in self.window.menu_bar.actions()
-                    if action.text() == tr("&Language"))
-        actions = menu.actions()
-        self.assertEqual([action.text() for action in actions], ["English", "Español"])
-        self.assertTrue(all(action.isCheckable() for action in actions))
-        self.assertEqual(sum(action.isChecked() for action in actions), 1)
-        self.assertEqual(self.window.central_widget.experimental_page.read_button.text(), "Read selected")
+    def test_settings_has_accessible_language_choices(self):
+        dialog = SettingsWindow(self.window)
+        combo = dialog.language_combo
+        self.assertEqual(combo.accessibleName(), tr("Language"))
+        self.assertEqual([combo.itemData(i) for i in range(combo.count())], ["en", "es", "fa"])
+        self.assertNotIn(tr("&Language"), [action.text() for action in self.window.menu_bar.actions()])
+        dialog.close()
+
+    def test_settings_action_is_in_file_menu_and_opens_dialog(self):
+        file_menu = next(action.menu() for action in self.window.menu_bar.actions()
+                         if action.text() == tr("&File"))
+        action = next(action for action in file_menu.actions() if action.text() == tr("&Settings"))
+        self.assertNotIn(tr("&Settings"), [item.text() for item in self.window.menu_bar.actions()])
+        self.assertEqual(action.shortcut().toString(), "Ctrl+,")
+        action.trigger()
+        self.assertTrue(self.window.settings_window.isVisible())
+        self.window.settings_window.close()
+
+    def test_settings_toolbar_button_precedes_refresh_and_opens_dialog(self):
+        from PySide6.QtWidgets import QToolBar
+        toolbar = self.window.findChild(QToolBar, "toolbar")
+        actions = toolbar.actions()
+        self.assertEqual([action.text() for action in actions[:2]], [tr("Settings"), tr("Refresh")])
+        button = toolbar.widgetForAction(actions[0])
+        self.assertTrue(button.isEnabled())
+        for action in (actions[0], actions[1], next(action for action in actions if action.text() == tr("Generate Tone"))):
+            control = toolbar.widgetForAction(action)
+            self.assertEqual(control.text(), "\u2002" + action.text())
+            self.assertEqual(control.accessibleName(), action.text())
+        button.click()
+        self.assertTrue(self.window.settings_window.isVisible())
+        self.window.settings_window.close()
+
+    def test_random_controls_explain_their_behavior(self):
+        button = self.window.top_widget.random_name_button
+        action = button.defaultAction()
+        self.assertIs(button.parentWidget(), self.window.top_widget.frame_layout_upper1.parentWidget())
+        self.assertIn(action, self.window.actions_menu.actions())
+        self.assertIn("does not change", action.toolTip())
+        self.assertEqual(button.accessibleDescription(), action.toolTip())
+        from PySide6.QtWidgets import QToolBar
+        toolbar = self.window.findChild(QToolBar, "toolbar")
+        self.assertNotIn(action, toolbar.actions())
+        button.click()
+        from core import RANDOM_TONE_NAMES
+        name = self.window.top_widget.tone_name_input.text()
+        self.assertIn(name[:-2], RANDOM_TONE_NAMES)
+        self.assertTrue(name[-2:].isdigit())
+        self.assertTrue(all(item.isascii() and item.isalpha() and len(item) <= 6
+                            for item in RANDOM_TONE_NAMES))
+        self.assertEqual(len(set(RANDOM_TONE_NAMES)), len(RANDOM_TONE_NAMES))
+        self.assertTrue(name.isascii() and name.isalnum())
+        self.assertLessEqual(len(name), 8)
+        self.assertEqual(button.toolButtonStyle(), Qt.ToolButtonIconOnly)
+        self.assertEqual(button.accessibleName(), tr("Random Name"))
+        checkbox = self.window.change_parent_tone_checkbox
+        self.assertIn("Generate Tone", checkbox.toolTip())
+        self.assertIn("alone does not change", checkbox.toolTip())
+        self.assertEqual(checkbox.accessibleDescription(), checkbox.toolTip())
+
+    def test_mixer_fields_align_and_random_button_is_adjacent_in_both_directions(self):
+        window = self.window
+        mixer = window.top_widget
+        window.resize(1280, 800)
+        for direction in (Qt.LeftToRight, Qt.RightToLeft):
+            window.setLayoutDirection(direction)
+            self.app.processEvents()
+            fields = (
+                (mixer.tone_name_input, mixer.volume_knob_layout_upper1, mixer.pan_knob_layout_upper1),
+                (mixer.tone_combo_upper2, mixer.volume_knob_layout_upper2, mixer.pan_knob_layout_upper2),
+                (mixer.tone_combo_lower1, mixer.volume_knob_layout_lower1, mixer.pan_knob_layout_lower1),
+                (mixer.tone_combo_lower2, mixer.volume_knob_layout_lower2, mixer.pan_knob_layout_lower2),
+            )
+            for tone, volume_layout, pan_layout in fields:
+                volume, pan = volume_layout.itemAt(0).widget(), pan_layout.itemAt(0).widget()
+                self.assertEqual(volume.width(), pan.width())
+                self.assertEqual(volume.mapToGlobal(volume.rect().topLeft()).x(),
+                                 pan.mapToGlobal(pan.rect().topLeft()).x())
+                tone_left = tone.mapToGlobal(tone.rect().topLeft()).x()
+                volume_left = volume.mapToGlobal(volume.rect().topLeft()).x()
+                if tone is mixer.tone_name_input:
+                    self.assertEqual(tone.width(), volume.width())
+                    self.assertEqual(tone_left, volume_left)
+                else:
+                    knob = volume_layout.itemAt(1).widget()
+                    knob_left = knob.mapToGlobal(knob.rect().topLeft()).x()
+                    self.assertEqual(tone_left, min(volume_left, knob_left))
+                    self.assertEqual(tone_left + tone.width(),
+                                     max(volume_left + volume.width(), knob_left + knob.width()))
+                    from PySide6.QtWidgets import QStyle, QStyleOptionComboBox
+                    option = QStyleOptionComboBox()
+                    tone.initStyleOption(option)
+                    editable = tone.style().subControlRect(QStyle.CC_ComboBox, option,
+                                                          QStyle.SC_ComboBoxEditField, tone)
+                    self.assertGreaterEqual(editable.width(), tone.fontMetrics().horizontalAdvance("002 - GrandPno"))
+            name = mixer.tone_name_input.geometry()
+            button = mixer.random_name_button.geometry()
+            gap = button.left() - name.right() - 1 if direction == Qt.LeftToRight else name.left() - button.right() - 1
+            self.assertGreaterEqual(gap, 0)
+            self.assertLessEqual(gap, 6)
+        window.setLayoutDirection(Qt.LeftToRight)
+
+    def test_settings_persists_language_and_expert_mode_for_restart(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = str(Path(directory) / "config.cfg")
+            with patch.object(constants, "CONFIG_FILENAME", path):
+                dialog = SettingsWindow(self.window)
+                dialog.language_combo.setCurrentIndex(dialog.language_combo.findData("es"))
+                dialog.expert_mode_combo.setCurrentIndex(dialog.expert_mode_combo.findData("ON"))
+                with patch.object(dialog, "_show_restart_required_message") as restart:
+                    dialog._apply_settings()
+                    restart.assert_called_once()
+                config = configparser.ConfigParser()
+                config.read(path, encoding="utf-8")
+                self.assertEqual(config.get("Interface", "Language"), "es")
+                self.assertTrue(config.getboolean("Expert", "is_expert_mode_enabled"))
+                self.assertEqual(self.window.central_widget.tab_widget.indexOf(
+                    self.window.central_widget.experimental_page), -1)
+                with patch("ui.gui_helper.GuiHelper.is_expert_mode_enabled",
+                           side_effect=self.patches[2].temp_original):
+                    restarted = MainWindow()
+                self.assertGreaterEqual(restarted.central_widget.tab_widget.indexOf(
+                    restarted.central_widget.experimental_page), 0)
+                self.assertIn("&Experimental", [action.text() for action in restarted.menu_bar.actions()])
+                self.assertIn("JSON", [restarted.central_widget.tab_widget.tabText(i)
+                                       for i in range(restarted.central_widget.tab_widget.count())])
+                restarted.close()
+                config.set("Expert", "is_expert_mode_enabled", "false")
+                with open(path, "w", encoding="utf-8") as output:
+                    config.write(output)
+                with patch("ui.gui_helper.GuiHelper.is_expert_mode_enabled",
+                           side_effect=self.patches[2].temp_original):
+                    restarted = MainWindow()
+                self.assertEqual(restarted.central_widget.tab_widget.indexOf(
+                    restarted.central_widget.experimental_page), -1)
+                self.assertNotIn("&Experimental", [action.text() for action in restarted.menu_bar.actions()])
+                self.assertNotIn("JSON", [restarted.central_widget.tab_widget.tabText(i)
+                                          for i in range(restarted.central_widget.tab_widget.count())])
+                restarted.close()
+
+    def test_knob_numeric_field_has_room_for_largest_value(self):
+        from PySide6.QtWidgets import QStyle, QStyleOptionSpinBox
+        parameter = Parameter(1, "Test", "", ParameterType.KNOB, [0, 9999])
+        layout = GuiHelper.create_knob_input(parameter, lambda _: None)
+        spin = layout.itemAt(0).widget()
+        spin.resize(spin.minimumWidth(), spin.sizeHint().height())
+        option = QStyleOptionSpinBox()
+        spin.initStyleOption(option)
+        editor = spin.style().subControlRect(QStyle.CC_SpinBox, option, QStyle.SC_SpinBoxEditField, spin)
+        self.assertGreaterEqual(editor.width(), spin.fontMetrics().horizontalAdvance("9999"))
+
+    def test_experimental_tab_is_hidden_without_expert_mode(self):
+        with patch("ui.gui_helper.GuiHelper.is_expert_mode_enabled", return_value=False):
+            window = MainWindow()
+        window.resize(1280, 800)
+        window.show()
+        self.app.processEvents()
+        self.assertEqual(window.central_widget.tab_widget.indexOf(window.central_widget.experimental_page), -1)
+        self.assertFalse(window.central_widget.experimental_page.isVisible())
+        self.assertNotIn("&Experimental", [action.text() for action in window.menu_bar.actions()])
+        self.assertNotIn("JSON", [window.central_widget.tab_widget.tabText(i)
+                                  for i in range(window.central_widget.tab_widget.count())])
+        file_menu = next(action.menu() for action in window.menu_bar.actions()
+                         if action.text() == tr("&File"))
+        self.assertIn(tr("Open Tone (JSON)"), [action.text() for action in file_menu.actions()])
+        self.assertIn(tr("Save Tone (JSON)"), [action.text() for action in file_menu.actions()])
+        tabs = window.central_widget.tab_widget
+        tab_bar = tabs.tabBar()
+        point = tab_bar.tabRect(1).center()
+        self.assertIs(self.app.widgetAt(tab_bar.mapToGlobal(point)), tab_bar)
+        QTest.mouseClick(tab_bar, Qt.LeftButton, pos=point)
+        self.assertEqual(tabs.currentIndex(), 1)
+        window.close()
 
     def test_ctx800_disables_user_memory_and_uses_its_tone_list(self):
         from utils.utils import get_all_instruments
