@@ -6,11 +6,14 @@ https://github.com/michgz/ac7maker/blob/master/internal/tone_rw.py
 """
 
 import binascii
+import logging
 import struct
 import time
 
 from services.midi_service import MidiService  # RtMidi has been replaced with the existing MidiService
 from utils.utils import int_to_lsb_msb
+
+logger = logging.getLogger(__name__)
 
 have_got_ack = False
 have_got_ess = False
@@ -71,11 +74,11 @@ class TyrantMidiService:
             y.append(z)
 
             if self.IS_DEBUG_MODE:
-                print("-----")
+                logger.debug("-----")
 
         if self.IS_DEBUG_MODE:
             t2 = time.time()
-            print("tone_read() function: time elapsed {0:.3f} seconds".format(t2 - t1))
+            logger.debug("tone_read() function: time elapsed %.3f seconds", t2 - t1)
 
         x = bytearray(b'\x00' * 0x1C8)
 
@@ -372,8 +375,8 @@ class TyrantMidiService:
         packet = self.make_packet(parameter_set=parameter_set, category=category, memory=memory, parameter=parameter,
                                   block=[0, 0, block1, block0], length=l)
         if self.IS_DEBUG_MODE:
-            print("Parameter {0} ([{1},{2}])".format(parameter, block1, block0))
-            print(f"packet: {packet.hex()}")
+            logger.debug("Parameter %s ([%s,%s])", parameter, block1, block0)
+            logger.debug("packet: %s", packet.hex())
         midi_out.send_message(list(packet))
         time.sleep(0.01)
 
@@ -431,7 +434,7 @@ class TyrantMidiService:
         # Send SBS (Start Bulk Send) command and wait for ACK
         sbs_packet = self.make_packet(command=8, sub_command=2)
         if self.IS_DEBUG_MODE:
-            print(f"SBS packet: {sbs_packet.hex()}")
+            logger.debug("SBS packet: %s", sbs_packet.hex())
         have_got_ack = False
         midi_out.send_message(list(sbs_packet))
         self.wait_for_ack()
@@ -439,7 +442,7 @@ class TyrantMidiService:
         # Send HBR command
         hbr_packet = self.make_packet(command=4, parameter_set=param_set, category=category, memory=memory)
         if self.IS_DEBUG_MODE:
-            print(f"HBR packet: {hbr_packet.hex()}")
+            logger.debug("HBR packet: %s", hbr_packet.hex())
         midi_out.send_message(list(hbr_packet))
 
         have_got_ess = False
@@ -449,13 +452,13 @@ class TyrantMidiService:
             self.wait_for_ack()
             pkt = self.make_packet(parameter_set=param_set, category=category, memory=memory, command=0x0A)
             if self.IS_DEBUG_MODE:
-                print(f"packet: {pkt.hex()}")
+                logger.debug("packet: %s", pkt.hex())
             midi_out.send_message(list(pkt))
 
         # Send EBS (End Bulk Send) - No ACK expected
         esb_packet = self.make_packet(parameter_set=param_set, category=category, memory=memory, command=0x0E)
         if self.IS_DEBUG_MODE:
-            print(f"ESB packet: {esb_packet.hex()}")
+            logger.debug("ESB packet: %s", esb_packet.hex())
         midi_out.send_message(list(esb_packet))
         time.sleep(0.3)
         return total_rxed
@@ -484,7 +487,7 @@ class TyrantMidiService:
         # Send SBS (Start Bulk Send) command and wait for ACK
         sbs_packet = self.make_packet(command=8, sub_command=3)
         if self.IS_DEBUG_MODE:
-            print(f"> SBS Packet: {sbs_packet.hex(' ').upper()}")
+            logger.debug("> SBS Packet: %s", sbs_packet.hex(' ').upper())
         have_got_ack = False
         midi_out.send_message(list(sbs_packet))
         self.wait_for_ack()
@@ -502,7 +505,7 @@ class TyrantMidiService:
                 data=data[i:i + len_remaining]
             )
             if self.IS_DEBUG_MODE:
-                print(f"> Data Packet (offset {i}): {data_packet.hex(' ').upper()}")
+                logger.debug("> Data Packet (offset %s): %s", i, data_packet.hex(' ').upper())
             have_got_ack = False
             midi_out.send_message(list(data_packet))
             self.wait_for_ack()
@@ -512,14 +515,14 @@ class TyrantMidiService:
         # Send ESS (End Send Session) - No ACK expected
         ess_packet = self.make_packet(parameter_set=param_set, category=category, memory=memory, command=0xD)
         if self.IS_DEBUG_MODE:
-            print(f"> ESS Packet: {ess_packet.hex(' ').upper()}")
+            logger.debug("> ESS Packet: %s", ess_packet.hex(' ').upper())
         midi_out.send_message(list(ess_packet))
         time.sleep(0.3)
 
         # Send EBS (End Bulk Send) - No ACK expected
         ebs_packet = self.make_packet(parameter_set=param_set, category=category, memory=memory, command=0xE)
         if self.IS_DEBUG_MODE:
-            print(f"> EBS Packet: {ebs_packet.hex(' ').upper()}")
+            logger.debug("> EBS Packet: %s", ebs_packet.hex(' ').upper())
         midi_out.send_message(list(ebs_packet))
         time.sleep(0.3)
 
@@ -557,7 +560,7 @@ class TyrantMidiService:
             pass
         else:
             if len(block) != 4:
-                print(f"Invalid block length {len(block)}, resetting to zeros.")
+                logger.warning("Invalid block length %s, resetting to zeros.", len(block))
                 block = [0, 0, 0, 0]
             for blk in block:
                 packet += struct.pack('<BB', blk % 128, blk // 128)
@@ -581,13 +584,13 @@ class TyrantMidiService:
         while have_got_ack is False:
             if time.monotonic() > start_time + 4.0:
                 if self.IS_DEBUG_MODE:
-                    print("have_got_ack: timeout...")
+                    logger.warning("have_got_ack: timeout...")
                 raise self.SysexTimeoutError("SYSEX communication timed out.")
             time.sleep(0.02)
 
     def process_message(self, message, _):
         if self.IS_DEBUG_MODE:
-            print(f"MIDI IN message: {message}")
+            logger.debug("MIDI IN message: %s", message)
         self.parse_response(bytes(message))
 
     def parse_response(self, data):
@@ -608,7 +611,7 @@ class TyrantMidiService:
                 if byte == 0xF7:  # End of SYSEX packet
                     so_far += b'\xF7'
                     if self.IS_DEBUG_MODE:
-                        print("so_far: " + so_far.hex(" ").upper())
+                        logger.debug("so_far: %s", so_far.hex(" ").upper())
                     self.handle_pkt(so_far)
                     so_far = b''  # Reset packet buffer
                     in_packet = False
@@ -635,16 +638,16 @@ class TyrantMidiService:
         global is_busy, must_send_ack, have_got_ack, have_got_ess, total_rxed, type_1_rxed
 
         if self.IS_DEBUG_MODE:
-            print(f"packet received: {packet.hex()}")
+            logger.debug("packet received: %s", packet.hex())
 
         # Validate packet length
         if len(packet) < 7:
-            print("BAD PACKET!!")
+            logger.warning("BAD PACKET!! length=%s", len(packet))
             return
 
         # Validate packet structure
         if not (packet[0] == 0xF0 and packet[1] == 0x44 and packet[4] == 0x7F and packet[-1] == 0xF7):
-            print("BAD PACKET!!")
+            logger.warning("BAD PACKET!! header/footer invalid")
             return
 
         # Extract packet type
@@ -674,7 +677,7 @@ class TyrantMidiService:
                     data = self.midi_7bit_to_8bit(packet[12:-6])
                     total_rxed += data
             else:
-                print("BAD CRC!!!")
+                logger.warning("BAD CRC!!!")
 
         # Handle type 1 packets
         if packet_type == 0x01:

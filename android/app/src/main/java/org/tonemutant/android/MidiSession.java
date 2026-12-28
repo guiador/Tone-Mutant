@@ -41,8 +41,8 @@ public final class MidiSession {
         return Arrays.copyOfRange(p,24,p.length-1);
     }
     private void ack()throws Exception {await(p->p.length>=7&&(p[5]==10),4000);}
-    private void ack(int set)throws Exception {await(p->target(p,set)&&p[5]==10,4000);}
-    private boolean target(byte[] p,int set){return p.length>=11&&p[6]==3&&p[7]==1&&Protocol.number(p,8)==set;}
+    private void ack(int set)throws Exception {await(p->target(p,3,1,set)&&p[5]==10,4000);}
+    private boolean target(byte[] p,int cat,int mem,int set){return p.length>=11&&Protocol.u(p[6])==cat&&Protocol.u(p[7])==mem&&Protocol.number(p,8)==set;}
     public byte[] download(int set)throws Exception {
         Protocol.range(set,99);ByteArrayOutputStream out=new ByteArrayOutputStream();
         replies.clear();send(Protocol.start(false));ack();
@@ -51,7 +51,7 @@ public final class MidiSession {
             boolean done=false;
             for(int packets=0;!done;packets++) {
                 if(packets>32)throw new IOException(I18n.t("Demasiados bloques en la transferencia TON", "Too many blocks in TON transfer"));
-                byte[] p=await(a->target(a,set)&&(a[5]==5||a[5]==13),4000);
+                byte[] p=await(a->target(a,3,1,set)&&(a[5]==5||a[5]==13),4000);
                 if(p[5]==13){send(Protocol.command(10,3,1,set));done=true;break;}
                 byte[] data=Protocol.bulkData(p);out.write(data);if(out.size()>456)throw new IOException(I18n.t("El tono recibido excede 456 bytes", "Received tone exceeds 456 bytes"));
                 send(Protocol.command(10,3,1,set));
@@ -67,6 +67,40 @@ public final class MidiSession {
             for(int offset=0;offset<raw.length;offset+=128){replies.clear();send(Protocol.bulk(3,1,set,Arrays.copyOfRange(raw,offset,Math.min(offset+128,raw.length))));ack(set);}
             send(Protocol.command(13,3,1,set));Thread.sleep(300);
         }finally{if(transport.connected()){try{transport.send(Protocol.command(14,3,1,set));}catch(IOException ignored){}}}
+    }
+    public byte[] downloadRhythm(int slot)throws Exception {
+        Protocol.range(slot,9);ByteArrayOutputStream out=new ByteArrayOutputStream();
+        replies.clear();send(Protocol.start(false));ack();
+        send(Protocol.command(4,30,1,slot));
+        try {
+            for(int packets=0;;packets++) {
+                if(packets>520)throw new IOException(I18n.t("Demasiados bloques en la transferencia de ritmo", "Too many blocks in rhythm transfer"));
+                byte[] p=await(a->target(a,30,1,slot)&&(a[5]==5||a[5]==13),4000);
+                if(p[5]==13){send(Protocol.command(10,30,1,slot));break;}
+                byte[] data=Protocol.bulkData(p);out.write(data);
+                if(out.size()>CtxCatalog.MAX_AC7_BYTES)throw new IOException(I18n.t("El ritmo recibido excede 64 KB", "Received rhythm exceeds 64 KB"));
+                send(Protocol.command(10,30,1,slot));
+            }
+            byte[] res=out.toByteArray();
+            if(res.length<4||res[0]!='A'||res[1]!='C'||res[2]!='0'||res[3]!='7')throw new IOException(I18n.t("El ritmo recibido no tiene cabecera AC07 válida", "Received rhythm does not have a valid AC07 header"));
+            return res;
+        }finally{if(transport.connected()){try{transport.send(Protocol.command(14,30,1,slot));}catch(IOException ignored){}}}
+    }
+    public void uploadRhythm(int slot,byte[] ac7Bytes)throws Exception {
+        Protocol.range(slot,9);
+        if(ac7Bytes==null||ac7Bytes.length<4||ac7Bytes[0]!='A'||ac7Bytes[1]!='C'||ac7Bytes[2]!='0'||ac7Bytes[3]!='7')
+            throw new IllegalArgumentException(I18n.t("El archivo no es un ritmo AC07 válido", "File is not a valid AC07 rhythm"));
+        if(ac7Bytes.length>CtxCatalog.MAX_AC7_BYTES)
+            throw new IllegalArgumentException(I18n.t("El ritmo AC7 excede 64 KB", "AC7 rhythm exceeds 64 KB"));
+        replies.clear();send(Protocol.start(true));ack();
+        try {
+            for(int offset=0;offset<ac7Bytes.length;offset+=128){
+                replies.clear();
+                send(Protocol.bulk(30,1,slot,Arrays.copyOfRange(ac7Bytes,offset,Math.min(offset+128,ac7Bytes.length))));
+                await(p->target(p,30,1,slot)&&p[5]==10,4000);
+            }
+            send(Protocol.command(13,30,1,slot));Thread.sleep(300);
+        }finally{if(transport.connected()){try{transport.send(Protocol.command(14,30,1,slot));}catch(IOException ignored){}}}
     }
     public byte[] readCurrent(String name,Consumer<String> progress)throws Exception {
         // Cache within this transaction only. Export cannot reuse old captures as current readings.

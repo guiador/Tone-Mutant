@@ -1,0 +1,534 @@
+// Vendored from AC7Editor (casiorexx, SourceForge)
+// Auxiliary file for use by the AC7 Editor program
+//
+// This is a MIDI remap file, for converting Style "bank/patch" numbers to Casio tones
+// When a line contains "//" characters, they are ignored, as well as anything that follows them
+// Format is "msb:lsb:program,bank:program" where first part is the source patch
+// and the second value is the bank/program to remap it to for Casio
+// Casio doesn't appear to use the middle "LSB" bank value for tones (always 0), so it's not specified
+//
+// After the map string, you can optionally add a comma ",", followed by one of the following values: -2, -1, 1, or 2
+// For example, 0:112:32:1:32,1
+// If present, the value will shift notes by that number of octaves during the conversion, from -2 to +2 octaves
+// If this causes any notes to get "bumped out" of the allowed range of note values, a message will say so during conversion
+//
+// A second value, followed by another comma, can be used to adjust the relative volume (velocity) of the notes for this voice
+// The number must be 1-100, and it represents the percentage by which the difference between the *specified* velocities
+// and *max* velocity value (127) should be reduced - that is, closing the "gap" between the notes and the max volume.  
+// Example: If a note's velocity is 47, the gap between the note velocity (47) and maximum velocity (127) is 80.
+// So if 50 is specified, the gap will be reduced by 40 (80*50%), raising the note to a final value of 87.
+// This allows the relative (proportional) volumes of notes in the track to be maintained.
+//
+//------------------------------------------------------------------------------------------------
+// Any mappings entered in this section will "override" any mappings that come later (the first one "wins")
+// So you can add your own personal preference mappings here to keep them in one place
+//      ***** Insert personal mapping preferences here, remember to remove the "//" ******
+//
+//-------------------------------------------------------------------------------------------------
+// █████  ███  █   █ █████ █████ 
+//   █   █   █ ██  █ █     █     
+//   █   █   █ █ █ █ ████  █████ 
+//   █   █   █ █  ██ █         █ 
+//   █    ███  █   █ █████ █████ 
+// Values that come bundled with the converter program follow:
+// Lower LSB values
+0:1:1=1:0					// Stage Piano
+0:1:5=32:5					// Galaxia piano
+0:16:24=2:24				// Nylon Guitar
+0:33:16=2:16				// Organ
+0:33:35=1:34				// Pick Bass
+0:32:5=32:5					// Chorus/Galaxia Elec Piano
+0:35:16=2:16                // Organ (DSP)
+0:35:25=5:25,-1				// 12 Str Guitar
+0:40:25=1:24				// Nylon Guitar
+0:41:28=1:28				// Mute Guitar
+0:64:90=34:90				// Synth Pad
+0:65:49=32:49				// Slow strings/pad
+0:65:50=1:50				// Synth Strings
+0:66:16=1:16				// Organ
+0:96:24=3:24				// Ukulele
+0:96:105=32:105				// Banjo
+0:97:111=1:111				// Shanai
+0:107:27=6:27				// Chorus guitar
+0:109:27=3:27				// Clean guitar
+// Beginning of 0:112:xx default voices section
+// Note: some of these voices aren't actually defined in the 112 group, but are include as fallback defaults
+// Try to avoid using DSP tones in this default list
+0:112:0=3:0					// Grand Piano
+0:112:1=0:1					// Bright Piano/GM Piano 2
+0:112:2=32:2				// MIDI/Electric Grand
+0:112:3=32:3				// Honky Tonk Piano
+0:112:4=32:4				// Electric piano
+0:112:5=2:5					// Digital Electric piano
+0:112:6=32:6				// Harpsichord
+0:112:7=1:7					// Clavichord
+0:112:8=1:8					// Celesta
+0:112:9=1:9					// Glockenspiel
+0:112:10=32:10				// Music Box
+0:112:11=2:11				// Vibraphone
+0:112:12=32:12				// Marimba
+0:112:13=1:13				// Xylophone
+0:112:14=32:14				// Tubular Bell
+0:112:15=0:15				// Dulcimer
+0:112:16=0:16				// Electric/Stadium Organ
+0:112:17=0:17				// Percussion/Jazz Organ
+0:112:18=0:18				// Rock Organ
+0:112:19=32:19				// Full/Pipe Organ
+0:112:20=33:20				// Reed/Puff Organ
+0:112:21=32:21				// French Accordion
+0:112:22=32:22				// Harmonica
+0:112:23=32:23				// Bandoneon/Ballroom Accordion
+0:112:24=1:24				// Nylon guitar
+0:112:25=1:25				// Steel String/Folk Guitar
+0:112:26=1:26				// Jazz Guitar
+0:112:27=4:27				// Clean Guitar
+0:112:28=1:28				// Muted Guitar
+0:112:29=2:29				// Overdrive Guitar
+0:112:30=5:30				// Distortion Guitar
+0:112:32=1:32				// Acoustic Bass
+0:112:33=6:33				// Fingered Bass
+0:112:34=1:34				// Picked Bass
+0:112:35=32:35				// Fretless Bass
+0:112:36=1:36				// Slap Bass
+0:112:37=0:37				// Funk/Slap Bass
+0:112:38=2:38				// Funk/Synth Bass
+0:112:39=1:39				// Analog/Synth Bass
+0:112:40=33:40				// Violin
+0:112:41=32:41				// Viola
+0:112:42=32:42				// Cello
+0:112:43=32:43				// Contrabass
+0:112:44=0:44				// Tremolo Strings
+0:112:45=32:45				// Pizzicato Strings
+0:112:46=32:46				// Harp
+0:112:47=0:47				// Timpani
+0:112:48=3:48				// Strings
+0:112:49=33:48				// Chamber Strings
+0:112:50=1:50				// Synth strings
+0:112:51=0:51				// Analog/Synth 2 Strings
+0:112:52=1:52				// Choir Ah
+0:112:53=32:53				// Choir doo
+0:112:54=2:54				// Choir
+0:112:55=4:55				// Orchestra Hit
+0:112:56=1:56				// Solo Trumpet
+0:112:57=32:57				// Trombone
+0:112:58=32:58				// Tuba
+0:112:59=1:59				// Mute Trumpet
+0:112:60=1:60				// French Horns
+0:112:61=3:61				// Brass Section
+0:112:62=1:62				// Synth Brass
+0:112:63=32:63				// Analog/Trance Brass
+0:112:64=32:64				// Soprano Saxophone
+0:112:65=1:65				// Alto Saxophone
+0:112:66=1:66				// Tenor Saxophone
+0:112:67=1:67				// Baritone Sax
+0:112:68=1:68				// Oboe
+0:112:69=32:69				// English Horn
+0:112:70=33:70				// Bassoon
+0:112:71=32:71				// Clarinet
+0:112:72=32:72				// Piccolo
+0:112:73=1:73				// Flute
+0:112:74=32:74				// Recorder
+0:112:75=32:75				// Pan Flute
+0:112:76=32:76				// Bottle Blow
+0:112:77=32:77				// Shakuhachi
+0:112:78=1:78				// Whistle
+0:112:79=32:79				// Ocarina
+0:112:80=32:80				// Square Lead
+0:112:81=1:81				// Saw Lead
+0:112:83=0:83				// Aero/Chiff Lead
+0:112:84=0:84				// Charang/Synth
+0:112:85=0:85				// Voice Lead
+0:112:86=0:86				// Fifth Lead
+0:112:87=32:87				// Underheim/Bass+Lead
+0:112:88=1:88				// Fantasy 
+0:112:89=3:89				// Pad
+0:112:90=1:90				// Synth Pad
+0:112:91=32:91				// Xenon/Space Choir
+0:112:92=32:92				// DX/Glass Pad
+0:112:93=0:93				// Metal Pad
+0:112:94=0:94				// Equinox / Halo Pad
+0:112:95=1:95				// Wave/Sweep Pad
+0:112:96=0:96				// Rain/Synth
+0:112:97=1:97				// Far East/Sound Track
+0:112:98=32:98				// Crystal / Vibraphone Bell
+0:112:99=1:99				// Atmosphere
+0:112:100=0:100				// Brightness
+0:112:101=0:101				// Goblins
+0:112:102=32:102			// Echoe voice
+0:112:103=1:103				// Space Pad
+0:112:104=32:104			// Sitar
+0:112:105=32:105			// Banjo
+0:112:106=32:106			// Shamisen
+0:112:107=32:107			// Koto
+0:112:108=32:108			// Thumb piano (Kalimba)
+0:112:109=32:109			// Bagpipe
+0:112:110=32:110			// Fiddle
+0:112:111=1:111				// Shanai
+0:112:114=1:114				// Steel Drums
+// END of Default 0:112:xx voices\
+// 113 voices
+0:113:3=33:3				// Octave Piano
+0:113:5=34:5				// Hypertines? -> Electric Piano
+0:113:21=1:21				// Tutti-> Italian Accordion
+0:113:25=5:25				// 12 String Guitar
+0:113:30=8:27				// Crunch Guitar
+0:113:38=2:38				// Synth Bass
+0:113:40=32:40				// Solo Violin
+0:113:48=1:48				// Orch Strings -> Mellow Strings
+0:113:53=32:53				// Doo voice
+0:113:54=2:54               // Voice ensemble
+0:113:62=2:62				// 80's Synth Brass
+0:113:81=6:81				// Big->Trance Saw lead
+// 114 voices
+0:114:3=35:3				// Octave Piano 2
+0:114:4=32:5				// Galaxia EP
+0:114:18=2:18				// Purple -> Rock Organ 2
+0:114:22=33:22				// Blues -> Harmonica 2 (DSP)
+0:114:25=40:25				// Mandolin/Buzuki
+0:114:28=35:30				// Electric -> Amp Guitar (DSP)
+0:114:33=4:33				// Electric->Finger Bass
+0:114:39=2:39				// Synth Bass 2
+0:114:52=33:52				// Strings Voice 
+0:114:62=33:62				// Techno -> Synth Brass 2
+0:114:73=2:73				// Jazz Flute
+0:114:81=33:81				// Blaster -> X-synth Lead
+0:114:89=1:89				// Dunes -> Warm Pad
+// 115 Voices
+0:115:16=3:16				// Full Drawbar Organ (DSP)
+0:115:17=35:16				// Mellow -> Elec Organ 5
+0:115:24=2:24				// Classical -> Nylon Guitar 2
+0:115:26=32:26				// Jazz Guitar 2
+0:115:27=33:27				// Pedal Steel -> Clean Guitar
+0:115:29=37:29				// Vintage Amp Guitar
+0:115:38=1:38				// Click Synth Bass
+0:115:39=2:39				// 80's Synth Bass
+0:115:48=33:48				// Concerto->Chamber Strings
+0:115:49=2:49				// Marcato -> Bright Strings
+0:115:52=33:53				// Uhhh choir
+0:115:56=2:56				// Trumpet
+0:115:66=39:61				// Brass Combo -> Trumpet,Trombone,Sax
+0:115:73=32:73				// Solo Flute
+0:115:81=6:81				// Trance Lead
+0:115:89=1:89				// Warm Pad
+// 116 Voices
+0:116:4=6:4					// Vintage/60s E Piano (DSP)
+0:116:24=32:24				// Dynamic Nylon Guitar -> Nylon Velo Slide
+0:116:27=7:27				// Bright Clean Guitar
+0:116:39=33:39				// Dry Synth Bass -> Synth Bass 8
+0:116:49=34:48				// Orchestra -> Octave Strings
+0:116:52=32:52				// Gospel->Slow Choir
+0:116:60=32:61				// Breath Brass -> Big Band Brass
+0:116:62=37:61				// Octave Brass -> Brass Section 3
+0:116:66=40:65				// Sax Section
+0:116:84=36:81				// Tekkline->Firewire
+// 117 Voices
+0:117:4=1:0					// Stage Piano
+0:117:5=3:5					// SuperDX -> EP 3
+0:117:18=2:18				// Rotary organ -> Rock 2
+0:117:21=34:21				// Steinische -> Ital Accordion 3
+0:117:25=3:25				// Steel guitar -> SG 3
+0:117:27=7:27				// (60s) Clean Guitar
+0:117:28=33:27				// Slide clean guitar - Guitar 7
+0:117:29=5:29				// Blues Guitar
+0:117:30=2:30				// Distort Guitar (DSP)
+0:117:62=36:62				// Pop Brass -> Analog Brass
+0:117:66=2:66				// Tenor Sax (DSP)
+0:117:81=16:81				// Saw Warp -> Super Saw Lead
+// 118 Voices
+0:118:4=4:4					// Suitcase EP -> EP 4
+0:118:5=34:5				// Jazz Chorus EP -> EP 5
+0:118:27=4:27				// Solid Guitar -> Clean Guitar
+0:118:49=1:60				// Orch Horns->French Horn Section
+0:118:52=36:52				// Hum->Syn Voice 2
+0:118:56=3:56,-1			// Flugelhorn->Mellow Trumpet (lowered by 1 octave)
+0:118:62=33:62				// Hyper Brass->Syn Brass 1
+0:118:66=37:65				// Tenor Sax
+0:118:88=3:89				// Sweet Heaven -> Soft Pad
+// 119 Voices
+0:119:4=32:4				// Dynamic EP
+0:119:56=3:56				// Cornet->Mellow Trumpet
+0:119:88=32:98				// Vibe Bell Pad
+// 120 Voices
+0:120:4=7:4					// Phase elec piano (DSP)
+0:120:49=3:48				// Tutti (all)->Orchestral strings
+0:120:80=32:80				// Pop->Square lead
+0:120:88=33:92				// Pan Heaven -> Bottle Pad
+0:120:89=1:90				// Analog Pad -> Synth pad
+// 121 Voices
+0:121:16=6:16				// Curved Bars Organ -> Pad Organ
+0:121:21=34:21				// Accordion
+0:121:49=1:68				// Orch Oboe->Oboe
+0:121:66=40:65				// Sax section
+0:121:88=1:88				// Fantasy Pad
+// 122+ Voices
+0:122:48=32:49				// Movie Strings -> Slow Strings
+0:122:49=2:49				// Disco Strings -> Bright Strings
+0:122:66=3:66				// Sax Appeal -> Breath Sax (DSP)
+0:122:88=1:100				// Sunbeam -> Brightness
+0:124:27=6:27				// Chorus Guitar
+0:124:49=2:49				// Disco Strings 2 -> Bright Strings
+0:124:88=2:100				// StringBells -> Bright Bell Pad
+0:125:27=8:27				// Vintage Lead Guitar -> Crunch Electric 3
+0:125:61=4:55				// Brass Hit -> Orch Hit 1
+0:126:80=44:80				// Orbit Sine Lead -> Velo Sine Lead
+0:127:80=32:80				// Dual Square Lead -> Square Lead
+// 104 MSB Voices
+104:0:15=0:15				// Dulcimer/Zither
+104:0:18=1:18				// Organ Whiter Bars Fast->Rock organ 1
+104:0:39=1:39				// Synth Bass
+104:0:42=32:42,0,60			// Cello
+104:0:45=32:45				// Pizzicato
+104:0:46=32:46				// Harp
+104:0:51=1:50				// Synth Strings
+104:0:57=32:57				// Trombone
+104:0:60=1:60				// (French) Horn Section
+104:0:62=1:62				// Brass
+104:0:70=33:70				// Bassoon
+104:0:71=32:71				// Clarinet
+104:0:73=32:73				// Flute
+104:0:89=3:89				// Soft Pad
+104:0:90=1:90				// Synth Pad
+104:1:11=2:11				// Vibraphone
+104:1:18=2:18				// Organ Whiter Bars Slow->Rock organ 2
+104:1:46=32:46				// Harp
+104:1:101=2:100				// Bell pad
+104:2:2=33:2				// Modern E Grand
+104:2:50=2:50				// Pad String
+104:2:51=32:51				// Synth Strings
+104:2:71=32:71				// Clarinet
+104:2:89=1:88,0,30			// Fantasy Pad
+//104:3:89=3:89				// Soft Pad
+104:4:81=7:81				// Synth
+//104:6:39=1:39				// Synth Bass
+//104:7:39=1:39				// Synth Bass
+104:8:81=43:81				// Synth Lead
+104:8:88=1:88				// Fantasy bell
+104:9:81=7:81				// Synth
+104:9:38=1:38				// Synth Bass
+104:10:62=1:61				// Synth Brass
+104:10:89=3:89				// Soft Pad
+104:11:38=1:39,-1			// Sine Bass
+104:11:89=1:89				// Warm Pad
+104:13:0=1:0				// Piano
+104:13:61=3:61				// Horn Section
+104:18:87=33:87,0,40		// Synth-Bass+Lead
+104:20:90=1:90				// Synth Pad
+121:0:10=32:10				// Music Box
+121:0:55=4:55				// Orch Hit
+//------------------------------------------------------------------------------------------------
+// █   █ █████  ████  ███
+// ██ ██ █     █     █   █ 
+// █ █ █ ████  █  ██ █████ 
+// █   █ █     █   █ █   █ 
+// █   █ █████  ███  █   █ 
+// Mega voices
+// Style Mega voices produced different effects, based on the note range, as well as the velocity
+// with which the note is played.  Typically the note ranges are broken into melodic notes versus
+// sound effects (like fret noise, for example), while the velocity control volume, but also the
+// intensity (like how a string sounds different when plucked soft or hard).
+// The following maps contain 2 kinds of values, separated by commas:
+// 1. The first value is the patch mapping of style voice to Casio tone
+// 2. Subsequent values map note subranges (usually the same number)
+//    Optionally, one and ONLY one note subrange map can also include a set of velocity maps
+//    Velocity maps follow the note range, are enclosed by square brackets [], and are separated by the "/" character
+//    For notes in ranges without velocity maps, the source velocity is directly copied to the output 
+//    Again, only one note range can have a velocity map after it
+//
+// Any notes falling outside of the specified note subranges ranges are not played, so for example, most
+// sound effect noises are notes 84 and above.  So if the note range is 1:83=1:83, then
+// notes 1 to 83 are played, but 84 and above are not.
+// 
+// The same is true of velocities - sometimes there are velocity ranges that have no
+// equivalent in a Casio voice, so they are excluded.  The specific loudness of a given
+// velocity can be different between Styles and Casio (especially if the conversion is
+// from a Mega voice to a normal voice), so some experimentation is usually required
+// to come up with range mappings that sound right.
+//
+// Casio has two "tonal" versatile guitar velocity ranges (1-30,31-60), but Styles have three (1-20,21-40,41-60)
+// Examples using Style's middle range seem to sound more appropriate in the lower (softer) Casio 1-30 range
+// Nylon guitar->Versatile Nylon
+//
+// Note: Many of these have been commented out, because they now default to the 8:0:x voice anyway
+// An explicit assignment is only needed if that default should be overridden
+//
+8:0:0=8:24, 1:95=1:95 [1:20=1:25 / 21:40=6:30 / 41:60=30:60 / 61:127=61:127], 96:104=96:104, 105:109=107:111, 112:127=112:127
+// 8:x:1, Steel guitar->Versatile Steel
+8:0:1=8:25, 1:95=1:95 [1:20=1:25 / 21:40=6:30 / 41:60=30:60 / 61:127=61:127], 96:119=96:119, 120:127=120:127
+//8:0:1=8:25, 1:95=1:95, 1:20=1:20 / 21:40=11:30 / 41:60=31:60 / 61:127=61:127
+//8:0:1=8:25, 1:95=1:95 [1:20=15:30 / 21:40=30:50 / 41:60=41:60 / 61:127=61:127], 96:111=96:111, 107:117=96:111, 120:127=120:127
+//8:1:1=8:25, 1:95=1:95 [1:60=1:60 / 61:127=61:127], 96:111=96:111, 107:117=96:111, 120:127=120:127
+//8:5:1=8:25, 1:95=1:95 [1:60=1:60 / 61:127=61:127], 96:111=96:111, 107:117=96:111, 120:127=120:127
+//8:6:1=8:25, 1:95=1:95 [1:60=1:60 / 61:127=61:127], 96:111=96:111, 107:117=96:111, 120:127=120:127
+//8:8:1=8:25, 1:95=1:95 [1:60=1:60 / 61:127=61:127], 96:111=96:111, 107:117=96:111, 120:127=120:127
+//8:10:1=8:25, 1:95=1:95 [1:60=1:60 / 61:127=61:127], 96:111=96:111, 107:117=96:111, 120:127=120:127
+//8:16:1=8:25, 1:95=1:95 [1:60=1:60 / 61:127=61:127], 96:111=96:111, 107:117=96:111, 120:127=120:127
+//
+8:0:2=8:25, 1:95=1:95 [1:20=1:25 / 21:40=6:30 / 41:60=30:60 / 61:127=61:127], 96:119=96:119, 120:127=120:127
+8:1:2=8:25, 1:95=1:95 [1:20=1:25 / 21:40=6:30 / 41:60=30:60 / 61:127=61:127], 96:119=96:119, 120:127=120:127
+// 8:x:3,  Elec Guitar->Versatile Electric
+8:0:3=9:27, 1:95=1:95 [1:60=1:60 / 61:127=61:127], 96:119=96:119, 120:127=120:127
+//8:0:3=8:25, 1:95=1:95 [1:60=1:60 / 61:127=61:127], 96:111=96:111, 107:117=96:111, 120:127=120:127
+// 8:1:3 is a 12 String guitar
+8:1:3=8:25, 1:95=1:95 [1:20=1:25 / 21:40=6:30 / 41:60=30:60 / 61:127=61:127], 96:119=96:119, 120:127=120:127
+//8:2:3=9:27, 1:95=1:95 [1:60=1:60 / 61:127=61:127], 96:109=96:109, 120:127=120:127
+//8:3:3=9:27, 1:95=1:95 [1:60=1:60 / 61:127=61:127], 96:109=96:109, 120:127=120:127
+//8:6:3=9:27, 1:95=1:95 [1:60=1:60 / 61:127=61:127], 96:109=96:109, 120:127=120:127
+//8:7:3=9:27, 1:95=1:95 [1:60=1:60 / 61:127=61:127], 96:109=96:109, 120:127=120:127
+//8:8:3=9:27, 1:95=1:95 [1:60=1:60 / 61:127=61:127], 96:109=96:109, 120:127=120:127
+//8:10:3=9:27, 1:95=1:95 [1:60=1:60 / 61:127=61:127], 96:109=96:109, 120:127=120:127
+// 8:x:4
+8:0:4=9:27, 1:95=1:95 [1:20=1:25 / 21:40=6:30 / 41:60=30:60 / 61:127=61:127], 96:119=96:119, 120:127=120:127
+8:0:5=8:25, 1:95=1:95 [1:20=1:25 / 21:40=6:30 / 41:60=30:60 / 61:127=61:127], 96:119=96:119, 120:127=120:127
+8:0:6=8:24, 1:95=1:95 [1:20=1:25 / 21:40=6:30 / 41:60=30:60 / 61:127=61:127], 96:119=96:119, 120:127=120:127					// Jazz->Nylon
+// Acoustic Bass, but convert to Versatile E Bass
+8:0:16=10:33, 1:95=1:95 [1:127=1:127 ], 96:104=96:104, 105:110=103:104
+// Elec Bass
+8:0:17=10:33, 1:95=1:95 [1:127=1:127 ], 96:104=96:104, 105:110=103:104
+//8:1:17=10:33, 1:95=1:95 [1:127=10:127], 96:104=96:104
+//8:2:17=10:33, 1:95=1:95 [1:127=10:127], 96:104=96:104
+//8:3:17=10:33, 1:95=1:95 [1:127=10:127], 96:104=96:104
+//8:4:17=10:33, 1:95=1:95 [1:127=10:127], 96:104=96:104
+//8:5:17=10:33, 1:95=1:95 [1:127=10:127], 96:104=96:104
+// Elec Bass
+8:0:18=24:33, 1:95=1:95 [1:127=1:127 ], 96:104=96:104, 105:110=103:104
+//8:1:18=24:33, 1:95=1:95 [1:127=10:127], 96:104=96:104
+//8:2:18=24:33, 1:95=1:95 [1:127=10:127], 96:104=96:104
+//8:3:18=24:33, 1:95=1:95 [1:127=10:127], 96:104=96:104
+8:0:19=24:33, 1:95=1:95 [1:127=10:127], 96:104=96:104
+// Strings, no Casio Mega equivalent, convert to standard strings
+8:0:48=1:48, 1:95=1:95 [1:20=1:60 / 21:40=10:80 / 41:60=20:90 / 61:80=20:90]
+8:0:49=1:48, 1:95=1:95 [1:20=1:60 / 21:40=10:80 / 41:60=20:90 / 61:80=20:90]
+// 8:1:48=1:48, 1:95=1:95 [1:20=1:60 / 21:40=10:80 / 41:60=20:90 / 61:80=20:90]
+// Drawbar organ
+8:34:29=3:16, 1:95=1:95 [1:20=1:60 / 21:40=10:80 / 41:60=20:90 / 61:80=20:90]
+8:34:48=1:48, 1:95=1:95 [1:20=1:60 / 21:40=10:80 / 41:60=20:90 / 61:80=20:90]
+8:1:49=32:49, 1:95=1:95 [1:20=1:60 / 21:40=10:80 / 41:60=20:90 / 61:80=20:90]
+// Brass
+8:0:51=9:61, 1:95=1:95 [1:60=1:60 / 61:80=41:60 / 81:100=41:60 / 101:110=91:100 / 111:120=106:120 / 121:127=121:127 ]
+8:0:56=8:61, 1:95=1:95
+//8:1:56=9:61, 1:95=1:95
+//8:2:56=9:61, 1:95=1:95
+8:0:64=9:61, 1:95=1:95 [1:60=1:60 / 61:80=41:60 / 81:100=41:60 / 101:110=91:100 / 111:120=106:120 / 121:127=121:127 ]
+// Tenor Sax
+8:0:82=1:66, 1:95=1:94 [1:20=1:60 / 21:40=10:80 / 41:60=20:90 / 61:80=20:90]
+// Choir
+8:0:100=33:53, 1:95=1:95 [1:100=60:110] 
+8:0:102=1:52,  1:95=1:95 [1:100=60:110]  // Aahs
+8:0:105=32:53, 1:95=1:95 [1:100=60:110]
+8:0:111=0:111, 1:95=1:95 [1:100=60:110]
+8:0:115=32:53, 1:95=1:95 [1:100=60:110]
+8:0:120=32:53, 1:95=1:95 [1:100=60:110]  // Oohs
+8:32:113=34:17, 1:95=1:95 [1:100=60:110]
+//  Some Articulated/Live! voices follow
+8:32:29=32:17, 1:127=1:127				// JS Organ (DSP)
+8:33:11=1:11, 1:127=1:127				// Jazz guitar & vibe, Casio is vibe only
+8:80:108=0:111, 1:127=1:127				// Shanai (Irish pipe)
+8:117:57=32:57, 1:127=1:127				// Trombone
+//-----------------------------------------------------------------------------------------------
+// ████  ████  █   █ █   █ 
+// █   █ █   █ █   █ ██ ██ 
+// █   █ ████  █   █ █ █ █ 
+// █   █ █   █ █   █ █   █ 
+// ████  █   █ █████ █   █ 
+// Drum Set Definitions
+// As above, each line starts with a mapping from a Style drum kit patch to a Casio drum Tone
+// But you can follow that with a series of comma-separated values to do remapping 
+// of specific drum sounds in the track during the conversion process.
+// Each value must be one of the following three formats.  All note values can be specified
+// as either an integer number or the note "name", from C-1 to G9 (see drum lists in Appendix).
+// 1. <note> by itself, that note will be dropped from the converted track
+//    Do this if there is no equivalent sound to map to, and it plays something that doesn't fit.
+// 2. <note>=<note>, notes of the first value will be changed to the second value
+//    Use this when the sets contain a comparable drum sound, just at a different note value.
+// 3. <note>=<note>:<other drum kit program number>:<note in that other drum kit>
+//    As above, this changes notes in the source track to the first value after the "=".
+//    This is still necessary, as this will be the replacement note value that actually shows up
+//    in the track, and often you will want this to be the number of some "undefined" note in this
+//    drum set, to avoid conflicts.  Besides the note being replaced, this will create a
+//    Casio-unique drum note substitution in which the replacement note is redirected to play
+//    a sound based on the last two numbers, which specify another drum kit Patch number, and
+//    the substitute note number in that other kit. 
+// Examples: 13 or C#0, by itself, will cause that note to be dropped from the converted track.
+//    13=86 (or C#0=D6), changes every note 13 (Surdo mute in Style Std Kit) to 86 (Casio Surdo mute).
+//    29=94:65:57 Changes note 29 (Snare Roll in Style, but Scratch Push in Casio Std Kit) to 94
+//    (unused in Std Kit), then maps that 94 note to Casio Snare kit (120:65), note 57 (5inch Roll).
+//
+// Arabic Kit  
+126:0:35=120:52,24=74,26=77,27=72,28=73,29=60,30=61,31=62,32=63,33=64,55=77,57=78,60=77,65=100:54:71,66=101:54:72,67=102:54:74,68=103:54:73,69=104:54:75,71=69,73=70,75=71,77=89,78=91,79=76,80=90,81=89,82=88,83=74,84=75			
+// Latin Kit (using Pandeiro to approximate Cajon)
+126:0:43=120:0, 13=20:49:86,14=21:49:88,15=22:49:87,17=75,18=39,21=85,22=63,23=63,24=63,25=62,26=63,28=62,30=64,31=64,39=60,60=56,66=73,68=54,73=82,74=69,81=80,82=81
+// Pop Percussion (no equivalent?)
+126:0:45=120:0, 31=61, 32=61, 33=61, 34=61, 37=60, 38=60, 55=54, 56=54, 59=39, 60=39, 61=39, 63=39, 68=82
+// Standard Kit
+// Many of these sounds are common to several drum kits, so this general mapping applies to a lot of drum conversions
+//             mSurdo oSurdo HiQ	Slap   ScrPsh ScrPll Finger Snap  Click  MetClk MetBel Click  Click  Brush Tap    Brush Swirl  Brush Slap   Brush Swl 4  Snare Roll   Cstnet Snare  Sticks Kick   Rim Shot 
+127:0:0=120:0, 13=86, 14=87, 15=27, 16=28, 17=29, 18=30, 19=19:40:19, 20=32, 21=33, 22=34, 23=32, 24=32, 25=90:65:77, 26=91:40:40, 27=92:40:39, 28=93:40:25, 29=94:65:57, 30=85, 31=38, 32=31, 33=36, 34=95:64:49
+//
+// Standard Kit 2
+127:0:1=120:1, 13=86, 14=87, 15=27, 16=28, 17=29, 18=30, 19=19:40:19, 20=32, 21=33, 22=34, 23=32, 24=32, 25=90:65:77, 26=91:40:40, 27=92:40:39, 28=93:40:25, 29=94:65:57, 30=85, 32=38, 32=21, 33=36, 34=95:64:49
+// Hit Kit?  No equivalent?, map to default
+127:0:4=120:28, 13=86, 14=87, 15=27, 16=28, 17=29, 18=30, 19=19:40:19, 20=32, 21=33, 22=34, 23=32, 24=32, 25=90:65:77, 26=91:40:40, 27=92:40:39, 28=93:40:25, 29=94:65:57, 30=85, 31=38, 32=31, 33=36, 34=95:64:49				 
+127:0:8=120:8				// Room Kit
+// Rock Kit
+127:0:16=120:17, 13=86, 14=87, 15=27, 16=28, 17=29, 18=30, 19=19:40:19, 20=32, 21=33, 22=34, 23=32, 24=32, 25=90:65:77, 26=91:40:40, 27=92:40:39, 28=93:40:25, 29=94:65:57, 30=85, 31=38, 32=31, 33=36, 34=95:64:49
+// RockDrum Kit
+127:0:17=120:17, 13=42, 14=46, 15=42, 16=46, 17=46, 18=46, 19=46, 20=46, 31=38, 33=35, 34=38
+127:0:24=120:24				// Electro->Drum Machine
+// Analog Kit -> Drum Machine 2
+127:0:25=120:30, 13=86, 14=87, 15=27, 16=28, 17=29, 18=30, 19=19:40:19, 20=32, 21=33, 22=34, 23=32, 24=32, 25=90:65:77, 26=91:40:40, 27=92:40:39, 28=93:40:25, 29=94:65:57, 30=85, 31=38, 32=31, 33=36, 34=95:64:49, 37=37:24:37
+// Dance Kit
+127:0:27=120:26, 13=0, 14=1, 15=27, 17=29, 18=30, 24=27, 25=7, 26=126:29:29, 27=8, 28=21, 29=19, 30=27, 31=62, 32=5, 33=59, 34=18, 59=111, 69=115, 70=116, 73=124:0:73, 74=125:0:74, 75=117, 80=118, 81=119, 82=120
+// Jazz Kit
+127:0:32=120:32, 13=86, 14=87, 15=27, 16=28, 17=29, 18=30, 19=19:40:19, 20=32, 21=33, 22=34, 23=32, 24=32, 25=90:65:77, 26=91:40:40, 27=92:40:39, 28=93:40:25, 29=94:65:57, 30=85, 31=38, 32=31, 33=36, 34=95:64:49,73=
+// Brush Kit (Closer to standard kit, use it and add the few sounds from Casio Brush kit
+// Old map to Std Kit 127:0:40=120:0, 13=86, 14=87, 15=27, 16, 17=29, 18=30, 19=19:40:19, 20=32, 21=33, 22=34, 23=32, 24=32, 25=90:65:77, 26=91:40:23, 27=92:40:22, 28=93:40:25, 29=94:65:57, 30=85, 31=38, 32=31, 33=36, 34=95:64:49
+127:0:40=120:40, 13=86, 14=87, 15=15:0:27, 16=16:0:28, 17=17:0:29, 18=18:0:30, 20=32, 21=33, 22=34, 23=32, 24=32, 25=90:65:77, 26=23, 27=22, 28=25, 29=57, 30=85, 31=39, 32=37, 33=36, 34=91:64:49, 44=44:32:44
+127:0:41=120:40, 13=86, 14=87, 15=27, 16, 17=29, 18=30, 19=19:40:19, 20=32, 21=33, 22=34, 23, 24=40, 25=39, 26=23, 27=22, 28=25, 29=94:65:57, 30=24, 31=20, 32=31, 33=36, 34=95:64:49, 44=44:32:44
+// Latin Kit (not a good match?)
+127:0:43=120:49
+// Symphony->Standard
+127:0:48=120:0, 13=86, 14=87, 15=27, 16=28, 17=29, 18=30, 19=19:40:19, 20=32, 21=33, 22=34, 23=32, 24=32, 25=90:65:77, 26=91:40:40, 27=92:40:39, 28=93:40:25, 29=94:65:57, 30=85, 31=38, 32=31, 33=35, 34=95:64:49, 35=105:48:36, 49=106:48:59, 57=107:48:57, 59=57, 85=100 
+// Hip Hop set
+127:0:56=120:9, 13=86, 14=87, 15=27, 16=28, 17=29, 18=30, 19=19:40:19, 24=80, 25=81, 35=36, 51=92:33:29, 52=93:33:30, 53=35, 56=94:33:86, 59=95:26:0, 60=96:26:2, 61=38, 65=97:26:3, 67=101:33:88, 71=82, 72=98:26:4, 75=40, 90=42
+127:0:57=120:29, 22=42, 23=44, 24=20, 26=17, 33=0, 34=6, 91=11
+// T9-> Drum machine
+127:0:58=120:33, 31=60,33=35, 59=75, 70=20:25:70, 81=21:25:81
+127:0:59=120:25, 33=33:33:59, 24=35, 27=27:29:37, 35=36, 60=90:25:63, 61=91:25:64
+127:0:60=120:24				// T9-> Drum machine
+// R&B->Dance set 4
+127:0:66=120:29, 13=44, 14=70, 15=66, 16=94, 17=42, 18=46, 19=37, 20=62, 21=33, 22=34, 23=92:0:37, 24=35, 25=90:65:77, 26=37, 27=39, 28=92:4:37, 29=91:1:37, 30=8, 31=7, 32=5, 33=35, 34=6, 35=20, 44=104, 60=60:25:60, 61=61:25:61, 69=115, 77=65, 86=89
+127:0:67=120:29, 13=44, 14=70, 15=66, 16=94, 17=42, 18=46, 19=37, 20=62, 21=33, 22=34, 23=92:0:37, 24=35, 25=90:65:77, 26=36, 27=39, 30=8, 31=7, 44=104, 77=65, 86=89
+127:0:69=120:33, 21=60, 44=66, 54=78, 58=80
+127:0:70=120:24
+127:0:72=120:29, 31=5, 32=5, 33=1, 34=8, 35=1, 36=0, 37=37:26:37, 38=6, 39=6, 79=70, 84=21, 91=44
+// PopDrumKit
+127:0:73=120:1, 13=42,14=46,15=42,16=46,17=46,18=46,19=46,21=42,22=44,27=40,31=38,33=35,34=40
+// Style Custom expansion drum?, just map to standard
+127:0:80=120:0, 13=86, 14=87, 15=27, 16=28, 17=29, 18=30, 19=19:40:19, 20=32, 21=33, 22=34, 23=32, 24=32, 25=90:65:77, 26=91:40:40, 27=92:40:39, 28=93:40:25, 29=94:65:57, 30=85, 31=38, 32=31, 33=36, 34=95:64:49
+// Live! Brush Kit
+127:0:82=120:0, 13=86, 14=87, 15=27, 16, 17=29, 18=30, 19=19:40:19, 20=32, 21=33, 22=34, 23=32, 24=32, 25=90:65:77, 26=91:40:40, 27=92:40:39, 28=93:40:25, 29=94:65:57, 30=85, 31=, 32=31, 33=36, 34=95:64:49 
+// Live! Standard Kit 
+//              mSurdo oSurdo HiQ	 Slap   ScrPsh ScrPll Finger Snap  Click  MetClk MetBel Click  Click  Brush Tap    Brush Swirl  Brush Slap   Brush Swl 4  Snare Roll   Cstnet Snare  Sticks Kick   Rim Shot 
+127:0:83=120:0, 13=86, 14=87, 15=27, 16=28, 17=29, 18=30, 19=19:40:19, 20=32, 21=33, 22=34, 23=32, 24=32, 25=90:65:77, 26=91:40:40, 27=92:40:39, 28=93:40:25, 29=94:65:57, 30=85, 31=38, 32=31, 33=36, 34=95:64:49
+127:0:85=120:0, 13=86, 14=87, 15=27, 16=28, 17=29, 18=30, 19=19:40:19, 20=32, 21=33, 22=34, 23=32, 24=32, 25=90:65:77, 26=91:40:40, 27=92:40:39, 28=93:40:25, 29=94:65:57, 30=85, 31=38, 32=31, 33=36, 34=95:64:49
+127:0:86=120:0				// Temporary, Studio->Standard
+// Power Kit
+127:0:87=120:16, 13=86, 14=87, 15=27, 16=28, 17=29, 18=30, 19=19:40:19, 20=32, 21=33, 22=34, 23=32, 24=32, 25=90:65:77, 26=91:40:40, 27=92:40:39, 28=93:40:25, 29=94:65:57, 30=85, 31=38, 32=31, 33=36, 34=95:65:49
+// Power Kit 2
+127:0:88=120:16, 13=86, 14=87, 15=27, 16=28, 17=29, 18=30, 19=19:40:19, 20=32, 21=33, 22=34, 23=32, 24=32, 25=90:65:77, 26=91:40:40, 27=92:40:39, 28=93:40:25, 29=94:65:57, 30=85, 31=38, 32=31, 33=36, 34=95:65:49
+// Acoustic Kit -> Room Kit
+127:0:89=120:8, 13=86, 14=87, 15=27, 16=28, 17=29, 18=30, 19=19:40:19, 20=32, 21=33, 22=34, 23=32, 24=32, 25=90:65:77, 26=91:40:40, 27=92:40:39, 28=93:40:25, 29=94:65:57, 30=85, 31=38, 32=31, 33=36, 34=95:65:49
+// Rock Kit
+127:0:90=120:17, 13=86, 14=87, 15=27, 16=28, 17=29, 18=30, 19=19:40:19, 20=32, 21=33, 22=34, 23=32, 24=32, 25=90:65:77, 26=91:40:40, 27=92:40:39, 28=93:40:25, 29=94:65:57, 30=85, 31=38, 32=31, 33=36, 34=95:65:49
+// "Real Drum" kit -> Standard
+127:0:91=120:0, 13=86, 14=87, 15=27, 16=28, 17=29, 18=30, 19=19:40:19, 20=32, 21=33, 22=34, 23=32, 24=32, 25=90:65:77, 26=91:40:40, 27=92:40:39, 28=93:40:25, 29=94:65:57, 30=85, 31=38, 32=31, 33=36, 34=95:65:49			
+// "Live" Standard Kit
+127:0:123=120:0, 13=86, 14=87, 15=27, 16=28, 17=29, 18=30, 19=19:40:19, 20=32, 21=33, 22=34, 23=32, 24=32, 25=90:65:77, 26=91:40:40, 27=92:40:39, 28=93:40:25, 29=94:65:57, 30=85, 31=38, 32=31, 33=36, 34=95:64:49
+// "Live" Funk Kit
+127:0:124=120:3, 13=86, 14=87, 15=27, 16=28, 17=29, 18=30, 19=19:40:19, 20=32, 21=33, 22=34, 23=32, 24=32, 25=90:65:77, 26=91:40:40, 27=92:40:39, 28=93:40:25, 29=94:65:57, 30=85, 31=38, 32=31, 33=36, 34=95:64:49
+// Special drum kits?  Add-on?
+127:8:17=120:17, 13=42, 14=46, 15=42, 16=46, 17=46, 18=46, 19=46, 20=46, 31=38, 33=35, 34=38
+127:8:73=120:1, 13=42,14=46,15=42,16=46,17=46,18=46,19=46,21=42,22=44,31=38,34=40
+127:8:74=120:1, 13=42,14=46,15=42,16=46,17=46,18=46,21=42,31=38,34=40
+127:8:78=120:1, 13=42,14=46,15=42,16=46,17=46,18=46,20=42,21=42,31=38,34=40
+126:8:45=120:1, 13=42,14=46,15=42,16=46,17=46,18=46,20=42,21=42,31=38,34=40

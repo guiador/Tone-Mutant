@@ -1982,6 +1982,1550 @@
       <source>Audio processing: {}. Adjust its parameters with the controls.</source>
       <translation>Procesamiento de audio: {}. Los controles permiten ajustar sus parámetros.</translation>
     </message>
+    <message>
+      <source>&amp;CT-X Studio</source>
+      <translation>&amp;Estudio CT-X</translation>
+    </message>
+    <message>
+      <source>Open CT-X Studio (MUSICDAT / AC7 / STY / RBK)</source>
+      <translation>Abrir Estudio CT-X (MUSICDAT / AC7 / STY / RBK)</translation>
+    </message>
+    <message>
+      <source>Open unified studio for MUSICDAT, AC7 rhythms, Yamaha STY conversion, and RBK banks</source>
+      <translation>Abrir el estudio unificado para MUSICDAT, ritmos AC7, conversión Yamaha STY y bancos RBK</translation>
+    </message>
+    <message>
+      <source>AC7 Rhythm Editor &amp; Converter</source>
+      <translation>Editor y conversor de ritmos AC7</translation>
+    </message>
+    <message>
+      <source>Inspect, edit, remap tones, and adapt AC7 rhythm files</source>
+      <translation>Inspeccionar, editar, remapear tonos y adaptar archivos de ritmo AC7</translation>
+    </message>
+    <message>
+      <source>Yamaha STY to AC7 Converter</source>
+      <translation>Conversor de Yamaha STY a AC7</translation>
+    </message>
+    <message>
+      <source>Convert Yamaha .sty/.prs/.bcs style files into Casio .AC7 rhythms</source>
+      <translation>Convertir estilos Yamaha .sty/.prs/.bcs a ritmos Casio .AC7</translation>
+    </message>
+    <message>
+      <source>RBK Registration Mixer</source>
+      <translation>Mezclador de registros RBK</translation>
+    </message>
+    <message>
+      <source>Edit Upper 1, Upper 2, and Lower volume, pan, and tones in .RBK registration banks</source>
+      <translation>Editar volumen, panorámica y tonos de Upper 1, Upper 2 y Lower en bancos .RBK</translation>
+    </message>
+    <message>
+      <source>CT-X Studio — MUSICDAT, AC7, STY &amp; RBK</source>
+      <translation>Estudio CT-X — MUSICDAT, AC7, STY y RBK</translation>
+    </message>
+    <message>
+      <source>CT-X Studio sections</source>
+      <translation>Secciones de Estudio CT-X</translation>
+    </message>
+    <message>
+      <source>Switch between MUSICDAT library, AC7 editor, Yamaha STY converter, and RBK mixer.</source>
+      <translation>Cambia entre biblioteca MUSICDAT, editor AC7, conversor Yamaha STY y mezclador RBK.</translation>
+    </message>
+    <message>
+      <source>MUSICDAT Library</source>
+      <translation>Biblioteca MUSICDAT</translation>
+    </message>
+    <message>
+      <source>AC7 Editor &amp; Converter</source>
+      <translation>Editor y conversor AC7</translation>
+    </message>
+    <message>
+      <source>Yamaha STY to AC7</source>
+      <translation>Yamaha STY a AC7</translation>
+    </message>
+    <message>
+      <source>Status:</source>
+      <translation>Estado:</translation>
+    </message>
+    <message>
+      <source>Close CT-X Studio</source>
+      <translation>Cerrar Estudio CT-X</translation>
+    </message>
+    <message>
+      <source>Closes the CT-X Studio window.</source>
+      <translation>Cierra la ventana de Estudio CT-X.</translation>
+    </message>
+    <message>
+      <source>F8 focuses this status message. Escape returns to the previous control.</source>
+      <translation>F8 enfoca este mensaje de estado. Escape devuelve el foco al control anterior.</translation>
+    </message>
+    <message>
+      <source>MUSICDAT folder:</source>
+      <translation>Carpeta MUSICDAT:</translation>
+    </message>
+    <message>
+      <source>MUSICDAT folder path</source>
+      <translation>Ruta de la carpeta MUSICDAT</translation>
+    </message>
+    <message>
+      <source>Path to a MUSICDAT folder containing AC7 rhythm or RBK registration files.</source>
+      <translation>Ruta a una carpeta MUSICDAT con ritmos AC7 o registros RBK.</translation>
+    </message>
+    <message>
+      <source>Browse...</source>
+      <translation>Examinar...</translation>
+    </message>
+    <message>
+      <source>Browse MUSICDAT folder</source>
+      <translation>Examinar carpeta MUSICDAT</translation>
+    </message>
+    <message>
+      <source>Choose a MUSICDAT folder to inspect.</source>
+      <translation>Elige una carpeta MUSICDAT para inspeccionar.</translation>
+    </message>
+    <message>
+      <source>Target model:</source>
+      <translation>Modelo destino:</translation>
+    </message>
+    <message>
+      <source>Target CT-X model</source>
+      <translation>Modelo CT-X destino</translation>
+    </message>
+    <message>
+      <source>Select the keyboard model used to validate compatibility and tone mapping.</source>
+      <translation>Selecciona el modelo de teclado para validar compatibilidad y mapeo de tonos.</translation>
+    </message>
+    <message>
+      <source>Scan</source>
+      <translation>Escanear</translation>
+    </message>
+    <message>
+      <source>Scan MUSICDAT folder</source>
+      <translation>Escanear carpeta MUSICDAT</translation>
+    </message>
+    <message>
+      <source>Read and validate AC7 and RBK files in the folder.</source>
+      <translation>Lee y valida los archivos AC7 y RBK de la carpeta.</translation>
+    </message>
+    <message>
+      <source>Filename</source>
+      <translation>Archivo</translation>
+    </message>
+    <message>
+      <source>Size (KB)</source>
+      <translation>Tamaño (KB)</translation>
+    </message>
+    <message>
+      <source>Elements</source>
+      <translation>Elementos</translation>
+    </message>
+    <message>
+      <source>Status</source>
+      <translation>Estado</translation>
+    </message>
+    <message>
+      <source>MUSICDAT files table</source>
+      <translation>Tabla de archivos MUSICDAT</translation>
+    </message>
+    <message>
+      <source>Lists AC7 and RBK files found in the folder with size, elements, tempo, and warnings.</source>
+      <translation>Lista los archivos AC7 y RBK encontrados con tamaño, elementos, tempo y avisos.</translation>
+    </message>
+    <message>
+      <source>Selected file details:</source>
+      <translation>Detalles del archivo seleccionado:</translation>
+    </message>
+    <message>
+      <source>MUSICDAT file details</source>
+      <translation>Detalles del archivo MUSICDAT</translation>
+    </message>
+    <message>
+      <source>Shows detailed warnings and metadata for the selected AC7 or RBK file.</source>
+      <translation>Muestra avisos detallados y metadatos del archivo AC7 o RBK seleccionado.</translation>
+    </message>
+    <message>
+      <source>Open in Editor</source>
+      <translation>Abrir en editor</translation>
+    </message>
+    <message>
+      <source>Open selected file in editor</source>
+      <translation>Abrir archivo seleccionado en el editor</translation>
+    </message>
+    <message>
+      <source>Loads the selected AC7 file into the AC7 Editor tab or RBK file into the RBK Mixer tab.</source>
+      <translation>Carga el archivo AC7 seleccionado en el editor AC7 o el RBK en el mezclador RBK.</translation>
+    </message>
+    <message>
+      <source>Export Converted Set for Target Model...</source>
+      <translation>Exportar conjunto convertido para el modelo destino...</translation>
+    </message>
+    <message>
+      <source>Export converted MUSICDAT set</source>
+      <translation>Exportar conjunto MUSICDAT convertido</translation>
+    </message>
+    <message>
+      <source>Saves clean, tone-remapped AC7 copies to a destination folder without altering source files.</source>
+      <translation>Guarda copias AC7 limpias y remapeadas en otra carpeta sin modificar los originales.</translation>
+    </message>
+    <message>
+      <source>Select MUSICDAT folder</source>
+      <translation>Seleccionar carpeta MUSICDAT</translation>
+    </message>
+    <message>
+      <source>Select a MUSICDAT folder first.</source>
+      <translation>Selecciona primero una carpeta MUSICDAT.</translation>
+    </message>
+    <message>
+      <source>Scan error: {}</source>
+      <translation>Error al escanear: {}</translation>
+    </message>
+    <message>
+      <source>Scanned {ac7} AC7 and {rbk} RBK files.</source>
+      <translation>Escaneados {ac7} archivos AC7 y {rbk} RBK.</translation>
+    </message>
+    <message>
+      <source>Internal name</source>
+      <translation>Nombre interno</translation>
+    </message>
+    <message>
+      <source>Time signature</source>
+      <translation>Compás</translation>
+    </message>
+    <message>
+      <source>Warnings:</source>
+      <translation>Avisos:</translation>
+    </message>
+    <message>
+      <source>Folder warnings:</source>
+      <translation>Avisos de carpeta:</translation>
+    </message>
+    <message>
+      <source>Scan a MUSICDAT folder before exporting.</source>
+      <translation>Escanea una carpeta MUSICDAT antes de exportar.</translation>
+    </message>
+    <message>
+      <source>No valid AC7 files to export.</source>
+      <translation>No hay archivos AC7 válidos para exportar.</translation>
+    </message>
+    <message>
+      <source>Select destination folder for converted AC7 files</source>
+      <translation>Selecciona la carpeta destino para los archivos AC7 convertidos</translation>
+    </message>
+    <message>
+      <source>Exported {count} AC7 files ({remaps} tone records remapped).</source>
+      <translation>Exportados {count} archivos AC7 ({remaps} registros de tono remapeados).</translation>
+    </message>
+    <message>
+      <source>Errors: {}</source>
+      <translation>Errores: {}</translation>
+    </message>
+    <message>
+      <source>Open AC7...</source>
+      <translation>Abrir AC7...</translation>
+    </message>
+    <message>
+      <source>Open AC7 file</source>
+      <translation>Abrir archivo AC7</translation>
+    </message>
+    <message>
+      <source>Load a Casio AC7 rhythm file for editing or conversion.</source>
+      <translation>Carga un archivo de ritmo Casio AC7 para editar o convertir.</translation>
+    </message>
+    <message>
+      <source>AC7 target CT-X model</source>
+      <translation>Modelo CT-X destino para AC7</translation>
+    </message>
+    <message>
+      <source>Select the target CT-X keyboard model for tone compatibility and catalogs.</source>
+      <translation>Selecciona el modelo CT-X destino para compatibilidad y catálogos de tonos.</translation>
+    </message>
+    <message>
+      <source>Loaded AC7 file</source>
+      <translation>Archivo AC7 cargado</translation>
+    </message>
+    <message>
+      <source>Path of the currently loaded AC7 rhythm file.</source>
+      <translation>Ruta del archivo de ritmo AC7 cargado actualmente.</translation>
+    </message>
+    <message>
+      <source>Internal name:</source>
+      <translation>Nombre interno:</translation>
+    </message>
+    <message>
+      <source>Rhythm internal name</source>
+      <translation>Nombre interno del ritmo</translation>
+    </message>
+    <message>
+      <source>Name stored inside the AC7 file (CT-X700/800 displays up to 8 characters).</source>
+      <translation>Nombre guardado dentro del archivo AC7 (CT-X700/800 muestra hasta 8 caracteres).</translation>
+    </message>
+    <message>
+      <source>Tempo (BPM):</source>
+      <translation>Tempo (BPM):</translation>
+    </message>
+    <message>
+      <source>Rhythm tempo in BPM</source>
+      <translation>Tempo del ritmo en BPM</translation>
+    </message>
+    <message>
+      <source>Tempo stored in the AC7 file header (20–255).</source>
+      <translation>Tempo guardado en la cabecera del archivo AC7 (20–255).</translation>
+    </message>
+    <message>
+      <source>Variations:</source>
+      <translation>Variaciones:</translation>
+    </message>
+    <message>
+      <source>Keep / V1+V2</source>
+      <translation>Mantener / V1+V2</translation>
+    </message>
+    <message>
+      <source>Use V3+V4</source>
+      <translation>Usar V3+V4</translation>
+    </message>
+    <message>
+      <source>Use V1+V4</source>
+      <translation>Usar V1+V4</translation>
+    </message>
+    <message>
+      <source>Split into 2 files (A+B)</source>
+      <translation>Dividir en 2 archivos (A+B)</translation>
+    </message>
+    <message>
+      <source>Variation adaptation mode</source>
+      <translation>Modo de adaptación de variaciones</translation>
+    </message>
+    <message>
+      <source>Choose how 4-variation rhythms are adapted for 2-variation keyboards like the CT-X800.</source>
+      <translation>Elige cómo adaptar ritmos de 4 variaciones para teclados de 2 variaciones como el CT-X800.</translation>
+    </message>
+    <message>
+      <source>Part</source>
+      <translation>Parte</translation>
+    </message>
+    <message>
+      <source>Tone (Bank:Prog)</source>
+      <translation>Tono (Banco:Prog)</translation>
+    </message>
+    <message>
+      <source>Reverb</source>
+      <translation>Reverberación</translation>
+    </message>
+    <message>
+      <source>Chorus</source>
+      <translation>Coro</translation>
+    </message>
+    <message>
+      <source>AC7 parts and mixer table</source>
+      <translation>Tabla de partes y mezclador AC7</translation>
+    </message>
+    <message>
+      <source>Shows all 8 accompaniment parts with tone, compatibility, volume, pan, reverb, and chorus.</source>
+      <translation>Muestra las 8 partes del acompañamiento con tono, compatibilidad, volumen, panorámica, reverberación y coro.</translation>
+    </message>
+    <message>
+      <source>Replacement tone</source>
+      <translation>Tono de reemplazo</translation>
+    </message>
+    <message>
+      <source>Choose a tone from the selected target CT-X model catalog for the selected part.</source>
+      <translation>Elige un tono del catálogo del modelo CT-X destino para la parte seleccionada.</translation>
+    </message>
+    <message>
+      <source>Part volume</source>
+      <translation>Volumen de la parte</translation>
+    </message>
+    <message>
+      <source>Mixer volume (0–127) for the selected AC7 part.</source>
+      <translation>Volumen del mezclador (0–127) para la parte AC7 seleccionada.</translation>
+    </message>
+    <message>
+      <source>Pan:</source>
+      <translation>Pan:</translation>
+    </message>
+    <message>
+      <source>Part pan</source>
+      <translation>Panorámica de la parte</translation>
+    </message>
+    <message>
+      <source>Mixer pan (0–127; 64 is center) for the selected AC7 part.</source>
+      <translation>Panorámica del mezclador (0–127; 64 es el centro) para la parte AC7 seleccionada.</translation>
+    </message>
+    <message>
+      <source>Rev:</source>
+      <translation>Rev:</translation>
+    </message>
+    <message>
+      <source>Part reverb</source>
+      <translation>Reverberación de la parte</translation>
+    </message>
+    <message>
+      <source>Reverb send (0–127) for the selected AC7 part.</source>
+      <translation>Envío de reverberación (0–127) para la parte AC7 seleccionada.</translation>
+    </message>
+    <message>
+      <source>Cho:</source>
+      <translation>Coro:</translation>
+    </message>
+    <message>
+      <source>Part chorus</source>
+      <translation>Coro de la parte</translation>
+    </message>
+    <message>
+      <source>Chorus send (0–127) for the selected AC7 part.</source>
+      <translation>Envío de coro (0–127) para la parte AC7 seleccionada.</translation>
+    </message>
+    <message>
+      <source>Apply Part</source>
+      <translation>Aplicar parte</translation>
+    </message>
+    <message>
+      <source>Apply part changes</source>
+      <translation>Aplicar cambios de la parte</translation>
+    </message>
+    <message>
+      <source>Applies tone and mixer settings to the selected part across elements.</source>
+      <translation>Aplica el tono y los ajustes de mezcla a la parte seleccionada en todos los elementos.</translation>
+    </message>
+    <message>
+      <source>Selected part:</source>
+      <translation>Parte seleccionada:</translation>
+    </message>
+    <message>
+      <source>Auto-Remap Incompatible Tones</source>
+      <translation>Remapear tonos incompatibles</translation>
+    </message>
+    <message>
+      <source>Auto-remap incompatible tones</source>
+      <translation>Remapear automáticamente tonos incompatibles</translation>
+    </message>
+    <message>
+      <source>Replaces any tones missing on the target CT-X model with the closest compatible match.</source>
+      <translation>Reemplaza los tonos ausentes en el modelo CT-X destino por el equivalente compatible más cercano.</translation>
+    </message>
+    <message>
+      <source>Export Tone Table (CSV)</source>
+      <translation>Exportar tabla de tonos (CSV)</translation>
+    </message>
+    <message>
+      <source>Export tone mapping table as CSV</source>
+      <translation>Exportar tabla de mapeo de tonos como CSV</translation>
+    </message>
+    <message>
+      <source>Exports the full cross-model tone mapping table as a spreadsheet-ready CSV file.</source>
+      <translation>Exporta la tabla completa de mapeo de tonos entre modelos como archivo CSV para hoja de cálculo.</translation>
+    </message>
+    <message>
+      <source>Save AC7 As...</source>
+      <translation>Guardar AC7 como...</translation>
+    </message>
+    <message>
+      <source>Save AC7 file</source>
+      <translation>Guardar archivo AC7</translation>
+    </message>
+    <message>
+      <source>Writes the edited/converted AC7 file (or A+B split files) to disk.</source>
+      <translation>Guarda el archivo AC7 editado/convertido (o los archivos divididos A+B) en disco.</translation>
+    </message>
+    <message>
+      <source>Casio Rhythm Files (*.ac7 *.AC7);;All Files (*)</source>
+      <translation>Archivos de ritmo Casio (*.ac7 *.AC7);;Todos los archivos (*)</translation>
+    </message>
+    <message>
+      <source>Casio Rhythm Files (*.AC7 *.ac7)</source>
+      <translation>Archivos de ritmo Casio (*.AC7 *.ac7)</translation>
+    </message>
+    <message>
+      <source>Error opening AC7: {}</source>
+      <translation>Error al abrir AC7: {}</translation>
+    </message>
+    <message>
+      <source>Loaded AC7 '{name}' ({el} elements, {kb:.1f} KB).</source>
+      <translation>AC7 cargado '{name}' ({el} elementos, {kb:.1f} KB).</translation>
+    </message>
+    <message>
+      <source>Open an AC7 file first.</source>
+      <translation>Abre primero un archivo AC7.</translation>
+    </message>
+    <message>
+      <source>Updated part {} settings.</source>
+      <translation>Ajustes de la parte {} actualizados.</translation>
+    </message>
+    <message>
+      <source>Remapped {} MIXR tone entries for {}.</source>
+      <translation>Remapeadas {} entradas MIXR de tono para {}.</translation>
+    </message>
+    <message>
+      <source>Export Tone Mapping Table (CSV)</source>
+      <translation>Exportar tabla de mapeo de tonos (CSV)</translation>
+    </message>
+    <message>
+      <source>CSV Files (*.csv)</source>
+      <translation>Archivos CSV (*.csv)</translation>
+    </message>
+    <message>
+      <source>Exported {} tone mapping rows to CSV.</source>
+      <translation>Exportadas {} filas de mapeo de tonos a CSV.</translation>
+    </message>
+    <message>
+      <source>Saved split files: {} and {}.</source>
+      <translation>Archivos divididos guardados: {} y {}.</translation>
+    </message>
+    <message>
+      <source>Saved AC7 file: {}.</source>
+      <translation>Archivo AC7 guardado: {}.</translation>
+    </message>
+    <message>
+      <source>Yamaha style file path</source>
+      <translation>Ruta del archivo de estilo Yamaha</translation>
+    </message>
+    <message>
+      <source>Path to a Yamaha .sty, .prs, .bcs, or .pcs style file.</source>
+      <translation>Ruta a un archivo de estilo Yamaha .sty, .prs, .bcs o .pcs.</translation>
+    </message>
+    <message>
+      <source>Browse STY...</source>
+      <translation>Examinar STY...</translation>
+    </message>
+    <message>
+      <source>Browse Yamaha style file</source>
+      <translation>Examinar archivo de estilo Yamaha</translation>
+    </message>
+    <message>
+      <source>Select a Yamaha style file to inspect or convert.</source>
+      <translation>Selecciona un archivo de estilo Yamaha para inspeccionar o convertir.</translation>
+    </message>
+    <message>
+      <source>Inspect</source>
+      <translation>Inspeccionar</translation>
+    </message>
+    <message>
+      <source>Inspect Yamaha style</source>
+      <translation>Inspeccionar estilo Yamaha</translation>
+    </message>
+    <message>
+      <source>Shows sections, tempo, meter, and chord tables.</source>
+      <translation>Muestra secciones, tempo, compás y tablas de acordes.</translation>
+    </message>
+    <message>
+      <source>Yamaha style:</source>
+      <translation>Estilo Yamaha:</translation>
+    </message>
+    <message>
+      <source>Template AC7 file path</source>
+      <translation>Ruta del archivo AC7 plantilla</translation>
+    </message>
+    <message>
+      <source>Any exported CT-X AC7 rhythm file (for example from MUSICDAT) used as the output container.</source>
+      <translation>Cualquier archivo AC7 exportado de CT-X (por ejemplo de MUSICDAT) usado como contenedor.</translation>
+    </message>
+    <message>
+      <source>Browse Template...</source>
+      <translation>Examinar plantilla...</translation>
+    </message>
+    <message>
+      <source>Browse template AC7</source>
+      <translation>Examinar AC7 plantilla</translation>
+    </message>
+    <message>
+      <source>Select an existing AC7 rhythm file as container template.</source>
+      <translation>Selecciona un archivo AC7 existente como plantilla contenedora.</translation>
+    </message>
+    <message>
+      <source>Template AC7:</source>
+      <translation>Plantilla AC7:</translation>
+    </message>
+    <message>
+      <source>Target CT-X model for conversion</source>
+      <translation>Modelo CT-X destino para la conversión</translation>
+    </message>
+    <message>
+      <source>Controls tone catalog, 2 vs 4 variations, and name length.</source>
+      <translation>Controla el catálogo de tonos, 2 frente a 4 variaciones y la longitud del nombre.</translation>
+    </message>
+    <message>
+      <source>Output rhythm name</source>
+      <translation>Nombre del ritmo de salida</translation>
+    </message>
+    <message>
+      <source>Internal rhythm name displayed on the keyboard.</source>
+      <translation>Nombre interno del ritmo mostrado en el teclado.</translation>
+    </message>
+    <message>
+      <source>Rhythm name:</source>
+      <translation>Nombre del ritmo:</translation>
+    </message>
+    <message>
+      <source>Variation mode</source>
+      <translation>Modo de variaciones</translation>
+    </message>
+    <message>
+      <source>Select V1+V2, V3+V4, V1+V4, split into A+B, or keep all 4 variations.</source>
+      <translation>Elige V1+V2, V3+V4, V1+V4, dividir en A+B o mantener las 4 variaciones.</translation>
+    </message>
+    <message>
+      <source>Variation mode:</source>
+      <translation>Modo de variaciones:</translation>
+    </message>
+    <message>
+      <source>Source chord fix</source>
+      <translation>Corrección de acorde origen</translation>
+    </message>
+    <message>
+      <source>Adjusts Yamaha CMaj7 chord source notes to Casio C major.</source>
+      <translation>Ajusta notas de acorde origen CMaj7 de Yamaha a Do mayor de Casio.</translation>
+    </message>
+    <message>
+      <source>Chord fix:</source>
+      <translation>Corrección de acorde:</translation>
+    </message>
+    <message>
+      <source>Drum map</source>
+      <translation>Mapa de batería</translation>
+    </message>
+    <message>
+      <source>Select the drum note mapping table for percussion and drums.</source>
+      <translation>Selecciona la tabla de mapeo de notas para percusión y batería.</translation>
+    </message>
+    <message>
+      <source>Drum map:</source>
+      <translation>Mapa de batería:</translation>
+    </message>
+    <message>
+      <source>Transpose semitones</source>
+      <translation>Transposición en semitonos</translation>
+    </message>
+    <message>
+      <source>Shifts melodic accompaniment tracks between -12 and +12 semitones.</source>
+      <translation>Desplaza las pistas melódicas del acompañamiento entre -12 y +12 semitonos.</translation>
+    </message>
+    <message>
+      <source>Transpose:</source>
+      <translation>Transposición:</translation>
+    </message>
+    <message>
+      <source>Also export preview MIDI (.mid)</source>
+      <translation>Exportar también vista previa MIDI (.mid)</translation>
+    </message>
+    <message>
+      <source>Export preview MIDI</source>
+      <translation>Exportar vista previa MIDI</translation>
+    </message>
+    <message>
+      <source>Writes a Standard MIDI preview file alongside the converted AC7.</source>
+      <translation>Guarda un archivo MIDI estándar de vista previa junto al AC7 convertido.</translation>
+    </message>
+    <message>
+      <source>Convert to AC7...</source>
+      <translation>Convertir a AC7...</translation>
+    </message>
+    <message>
+      <source>Convert Yamaha style to AC7</source>
+      <translation>Convertir estilo Yamaha a AC7</translation>
+    </message>
+    <message>
+      <source>Runs the conversion and saves the resulting AC7 file(s).</source>
+      <translation>Ejecuta la conversión y guarda el o los archivos AC7 resultantes.</translation>
+    </message>
+    <message>
+      <source>Inspection and conversion log:</source>
+      <translation>Registro de inspección y conversión:</translation>
+    </message>
+    <message>
+      <source>STY conversion log</source>
+      <translation>Registro de conversión STY</translation>
+    </message>
+    <message>
+      <source>Displays inspected style sections, mappings, warnings, and saved file paths.</source>
+      <translation>Muestra secciones del estilo, mapeos, avisos y rutas guardadas.</translation>
+    </message>
+    <message>
+      <source>Select Yamaha style file</source>
+      <translation>Seleccionar archivo de estilo Yamaha</translation>
+    </message>
+    <message>
+      <source>Yamaha Styles (*.sty *.prs *.bcs *.pcs);;All Files (*)</source>
+      <translation>Estilos Yamaha (*.sty *.prs *.bcs *.pcs);;Todos los archivos (*)</translation>
+    </message>
+    <message>
+      <source>Select template AC7 file</source>
+      <translation>Seleccionar archivo AC7 plantilla</translation>
+    </message>
+    <message>
+      <source>Select a Yamaha style file first.</source>
+      <translation>Selecciona primero un archivo de estilo Yamaha.</translation>
+    </message>
+    <message>
+      <source>Style inspect error: {}</source>
+      <translation>Error al inspeccionar estilo: {}</translation>
+    </message>
+    <message>
+      <source>Inspected style: {} ({} BPM, {}).</source>
+      <translation>Estilo inspeccionado: {} ({} BPM, {}).</translation>
+    </message>
+    <message>
+      <source>Select both a Yamaha style file and a template AC7 file.</source>
+      <translation>Selecciona tanto un estilo Yamaha como un archivo AC7 plantilla.</translation>
+    </message>
+    <message>
+      <source>Save converted AC7 file</source>
+      <translation>Guardar archivo AC7 convertido</translation>
+    </message>
+    <message>
+      <source>Conversion error: {}</source>
+      <translation>Error de conversión: {}</translation>
+    </message>
+    <message>
+      <source>Converted successfully ({} output file(s)).</source>
+      <translation>Convertido correctamente ({} archivo(s) de salida).</translation>
+    </message>
+    <message>
+      <source>Open RBK...</source>
+      <translation>Abrir RBK...</translation>
+    </message>
+    <message>
+      <source>Open RBK registration bank</source>
+      <translation>Abrir banco de registros RBK</translation>
+    </message>
+    <message>
+      <source>Load a Casio .RBK registration bank file.</source>
+      <translation>Carga un archivo de banco de registros Casio .RBK.</translation>
+    </message>
+    <message>
+      <source>Loaded RBK bank info</source>
+      <translation>Información del banco RBK cargado</translation>
+    </message>
+    <message>
+      <source>Shows loaded RBK file path and detected keyboard model.</source>
+      <translation>Muestra la ruta del archivo RBK cargado y el modelo de teclado detectado.</translation>
+    </message>
+    <message>
+      <source>Slot:</source>
+      <translation>Ranura:</translation>
+    </message>
+    <message>
+      <source>Registration slot</source>
+      <translation>Ranura de registro</translation>
+    </message>
+    <message>
+      <source>Choose which registration slot inside the bank to edit.</source>
+      <translation>Elige qué ranura de registro dentro del banco editar.</translation>
+    </message>
+    <message>
+      <source>Upper 1 (Main)</source>
+      <translation>Upper 1 (Principal)</translation>
+    </message>
+    <message>
+      <source>Upper 2 (Layer)</source>
+      <translation>Upper 2 (Capa)</translation>
+    </message>
+    <message>
+      <source>Lower (Split)</source>
+      <translation>Lower (División)</translation>
+    </message>
+    <message>
+      <source>{} tone</source>
+      <translation>Tono de {}</translation>
+    </message>
+    <message>
+      <source>Select the tone assigned to this registration layer.</source>
+      <translation>Selecciona el tono asignado a esta capa de registro.</translation>
+    </message>
+    <message>
+      <source>Volume:</source>
+      <translation>Volumen:</translation>
+    </message>
+    <message>
+      <source>{} volume</source>
+      <translation>Volumen de {}</translation>
+    </message>
+    <message>
+      <source>Layer volume balance (0–127) stored in the RBK file.</source>
+      <translation>Balance de volumen de la capa (0–127) guardado en el archivo RBK.</translation>
+    </message>
+    <message>
+      <source>{} pan</source>
+      <translation>Panorámica de {}</translation>
+    </message>
+    <message>
+      <source>Stereo pan (0–127; 64 is center) stored in the RBK file.</source>
+      <translation>Panorámica estéreo (0–127; 64 es el centro) guardada en el archivo RBK.</translation>
+    </message>
+    <message>
+      <source>Mono: -</source>
+      <translation>Mono: -</translation>
+    </message>
+    <message>
+      <source>{} mono compatibility</source>
+      <translation>Compatibilidad mono de {}</translation>
+    </message>
+    <message>
+      <source>Indicates whether this tone is mono-compatible when panned.</source>
+      <translation>Indica si este tono es compatible en mono al panoramizarlo.</translation>
+    </message>
+    <message>
+      <source>Save RBK As...</source>
+      <translation>Guardar RBK como...</translation>
+    </message>
+    <message>
+      <source>Save RBK registration bank</source>
+      <translation>Guardar banco de registros RBK</translation>
+    </message>
+    <message>
+      <source>Recalculates CRC-32 and writes the updated RBK file safely.</source>
+      <translation>Recalcula el CRC-32 y guarda el archivo RBK actualizado de forma segura.</translation>
+    </message>
+    <message>
+      <source>Open RBK file</source>
+      <translation>Abrir archivo RBK</translation>
+    </message>
+    <message>
+      <source>Casio Registration Banks (*.rbk *.RBK);;All Files (*)</source>
+      <translation>Bancos de registro Casio (*.rbk *.RBK);;Todos los archivos (*)</translation>
+    </message>
+    <message>
+      <source>Casio Registration Banks (*.RBK *.rbk)</source>
+      <translation>Bancos de registro Casio (*.RBK *.rbk)</translation>
+    </message>
+    <message>
+      <source>Error opening RBK: {}</source>
+      <translation>Error al abrir RBK: {}</translation>
+    </message>
+    <message>
+      <source>Slot {}</source>
+      <translation>Ranura {}</translation>
+    </message>
+    <message>
+      <source>Loaded RBK bank for {} ({} slots).</source>
+      <translation>Banco RBK cargado para {} ({} ranuras).</translation>
+    </message>
+    <message>
+      <source>Mono: OK</source>
+      <translation>Mono: Correcto</translation>
+    </message>
+    <message>
+      <source>Mono: Forced stereo</source>
+      <translation>Mono: Estéreo forzado</translation>
+    </message>
+    <message>
+      <source>Open an RBK file first.</source>
+      <translation>Abre primero un archivo RBK.</translation>
+    </message>
+    <message>
+      <source>Save RBK file</source>
+      <translation>Guardar archivo RBK</translation>
+    </message>
+    <message>
+      <source>Error saving RBK: {}</source>
+      <translation>Error al guardar RBK: {}</translation>
+    </message>
+    <message>
+      <source>Saved RBK file: {}.</source>
+      <translation>Archivo RBK guardado: {}.</translation>
+    </message>
+    <message>
+      <source>Tone category filter</source>
+      <translation>Filtro de categoría de tonos</translation>
+    </message>
+    <message>
+      <source>Filter replacement tones by instrument category.</source>
+      <translation>Filtra los tonos de reemplazo por categoría de instrumento.</translation>
+    </message>
+    <message>
+      <source>Search:</source>
+      <translation>Buscar:</translation>
+    </message>
+    <message>
+      <source>Filter by name, number, or bank...</source>
+      <translation>Filtrar por nombre, número o banco...</translation>
+    </message>
+    <message>
+      <source>Tone search filter</source>
+      <translation>Filtro de búsqueda de tonos</translation>
+    </message>
+    <message>
+      <source>Type text to narrow down tones by full name, number, or bank/program.</source>
+      <translation>Escribe texto para filtrar tonos por nombre completo, número o banco/programa.</translation>
+    </message>
+    <message>
+      <source>Filter tones:</source>
+      <translation>Filtrar tonos:</translation>
+    </message>
+    <message>
+      <source>Unlock Fixed Tracks</source>
+      <translation>Desbloquear pistas fijas</translation>
+    </message>
+    <message>
+      <source>Unlock fixed AC7 tracks</source>
+      <translation>Desbloquear pistas fijas AC7</translation>
+    </message>
+    <message>
+      <source>Removes factory track-lock events (0xE4) from decoded 3-byte tracks so they can be edited.</source>
+      <translation>Elimina eventos de bloqueo de fábrica (0xE4) en pistas decodificadas de 3 bytes para permitir edición.</translation>
+    </message>
+    <message>
+      <source>Unlocked {} track(s).</source>
+      <translation>{} pista(s) desbloqueada(s).</translation>
+    </message>
+    <message>
+      <source>Use AC7Editor community remap table (octave/velocity)</source>
+      <translation>Usar tabla comunitaria AC7Editor remap.txt (octava/velocidad)</translation>
+    </message>
+    <message>
+      <source>Use community remap table</source>
+      <translation>Usar tabla comunitaria de remapeo</translation>
+    </message>
+    <message>
+      <source>Applies AC7Editor remap.txt voice, octave shift, velocity boost, and MegaVoice zone filtering.</source>
+      <translation>Aplica voz, cambio de octava, refuerzo de velocidad y filtro MegaVoice de AC7Editor remap.txt.</translation>
+    </message>
+    <message>
+      <source>Compile ac7maker JSON to AC7...</source>
+      <translation>Compilar JSON ac7maker a AC7...</translation>
+    </message>
+    <message>
+      <source>Compile ac7maker JSON project</source>
+      <translation>Compilar proyecto JSON ac7maker</translation>
+    </message>
+    <message>
+      <source>Compiles an ac7maker JSON definition and its MIDI files directly into AC7 without needing a template.</source>
+      <translation>Compila una definición JSON de ac7maker y sus archivos MIDI directamente a AC7 sin necesidad de plantilla.</translation>
+    </message>
+    <message>
+      <source>Compile MIDI Variation to AC7...</source>
+      <translation>Compilar variación MIDI a AC7...</translation>
+    </message>
+    <message>
+      <source>Compile single MIDI variation to AC7</source>
+      <translation>Compilar una variación MIDI a AC7</translation>
+    </message>
+    <message>
+      <source>Builds an AC7 rhythm directly from a Standard MIDI file using channels 9–16 without a template.</source>
+      <translation>Construye un ritmo AC7 directamente desde un archivo MIDI estándar usando canales 9–16 sin plantilla.</translation>
+    </message>
+    <message>
+      <source>Select ac7maker JSON project</source>
+      <translation>Seleccionar proyecto JSON de ac7maker</translation>
+    </message>
+    <message>
+      <source>Save compiled AC7 file</source>
+      <translation>Guardar archivo AC7 compilado</translation>
+    </message>
+    <message>
+      <source>Compilation error: {}</source>
+      <translation>Error de compilación: {}</translation>
+    </message>
+    <message>
+      <source>Compiled AC7 successfully: {}.</source>
+      <translation>AC7 compilado correctamente: {}.</translation>
+    </message>
+    <message>
+      <source>Select MIDI file (channels 9–16)</source>
+      <translation>Seleccionar archivo MIDI (canales 9–16)</translation>
+    </message>
+    <message>
+      <source>MIDI Files (*.mid *.midi);;All Files (*)</source>
+      <translation>Archivos MIDI (*.mid *.midi);;Todos los archivos (*)</translation>
+    </message>
+    <message>
+      <source>CT-X800 USB Live Manager</source>
+      <translation>Gestor USB en vivo CT-X800</translation>
+    </message>
+    <message>
+      <source>Read, back up, and upload CT-X800 user rhythms and inspect the live 16-part mixer over USB-MIDI</source>
+      <translation>Lee, respalda y sube ritmos de usuario del CT-X800 e inspecciona el mezclador en vivo de 16 partes por USB-MIDI</translation>
+    </message>
+    <message>
+      <source>CT-X800 USB Live</source>
+      <translation>CT-X800 USB en vivo</translation>
+    </message>
+    <message>
+      <source>Read 10 Rhythms from CT-X800</source>
+      <translation>Leer 10 ritmos del CT-X800</translation>
+    </message>
+    <message>
+      <source>Read 10 user rhythms from CT-X800</source>
+      <translation>Leer 10 ritmos de usuario del CT-X800</translation>
+    </message>
+    <message>
+      <source>Downloads all 10 User Rhythm slots (196–205) over USB-MIDI in read-only mode with CRC-32 checks.</source>
+      <translation>Descarga las 10 ranuras de ritmo de usuario (196–205) por USB-MIDI en solo lectura con verificación CRC-32.</translation>
+    </message>
+    <message>
+      <source>Backup All 10 Slots to Folder...</source>
+      <translation>Respaldar las 10 ranuras en carpeta...</translation>
+    </message>
+    <message>
+      <source>Backup all 10 CT-X800 rhythm slots</source>
+      <translation>Respaldar las 10 ranuras de ritmo del CT-X800</translation>
+    </message>
+    <message>
+      <source>Saves all 10 User Rhythms as .AC7 files plus a SHA-256 manifest JSON file.</source>
+      <translation>Guarda los 10 ritmos de usuario como archivos .AC7 junto con un manifiesto JSON SHA-256.</translation>
+    </message>
+    <message>
+      <source>Read Live 16-Part Mixer</source>
+      <translation>Leer mezclador en vivo (16 partes)</translation>
+    </message>
+    <message>
+      <source>Read live 16-part mixer</source>
+      <translation>Leer mezclador en vivo de 16 partes</translation>
+    </message>
+    <message>
+      <source>Reads tones, volume, and pan for all 16 live MIDI mixer blocks from the CT-X800.</source>
+      <translation>Lee tonos, volumen y panorámica de los 16 bloques MIDI del mezclador en vivo del CT-X800.</translation>
+    </message>
+    <message>
+      <source>Slot</source>
+      <translation>Ranura</translation>
+    </message>
+    <message>
+      <source>Not read yet</source>
+      <translation>Sin leer aún</translation>
+    </message>
+    <message>
+      <source>CT-X800 USB user rhythms table</source>
+      <translation>Tabla de ritmos de usuario USB del CT-X800</translation>
+    </message>
+    <message>
+      <source>Lists the 10 internal User Rhythm slots (196–205) read directly from the connected CT-X800.</source>
+      <translation>Lista las 10 ranuras internas de ritmo de usuario (196–205) leídas directamente del CT-X800 conectado.</translation>
+    </message>
+    <message>
+      <source>Open Selected Slot in AC7 Editor</source>
+      <translation>Abrir ranura seleccionada en editor AC7</translation>
+    </message>
+    <message>
+      <source>Open selected USB slot in AC7 editor</source>
+      <translation>Abrir ranura USB seleccionada en editor AC7</translation>
+    </message>
+    <message>
+      <source>Loads the downloaded rhythm from the selected slot into the AC7 Editor tab.</source>
+      <translation>Carga el ritmo descargado de la ranura seleccionada en la pestaña Editor AC7.</translation>
+    </message>
+    <message>
+      <source>Upload AC7 to Selected Slot...</source>
+      <translation>Subir AC7 a la ranura seleccionada...</translation>
+    </message>
+    <message>
+      <source>Upload AC7 to selected CT-X800 slot</source>
+      <translation>Subir AC7 a la ranura CT-X800 seleccionada</translation>
+    </message>
+    <message>
+      <source>Asks for confirmation, backs up the existing slot, writes the AC7 over USB-MIDI, and verifies readback.</source>
+      <translation>Pide confirmación, respalda la ranura actual, escribe el AC7 por USB-MIDI y verifica la relectura.</translation>
+    </message>
+    <message>
+      <source>Live 16-part mixer snapshot:</source>
+      <translation>Lectura del mezclador en vivo (16 partes):</translation>
+    </message>
+    <message>
+      <source>Live 16-part mixer readout</source>
+      <translation>Lectura del mezclador en vivo de 16 partes</translation>
+    </message>
+    <message>
+      <source>Shows the CT-X800 live tone index, name, volume, and pan for mixer blocks 0 through 15.</source>
+      <translation>Muestra índice de tono, nombre, volumen y panorámica de los bloques 0 a 15 del mezclador del CT-X800.</translation>
+    </message>
+    <message>
+      <source>CRC OK ({}/{})</source>
+      <translation>CRC correcto ({}/{})</translation>
+    </message>
+    <message>
+      <source>Empty / unreadable</source>
+      <translation>Vacío / ilegible</translation>
+    </message>
+    <message>
+      <source>USB read error: {}</source>
+      <translation>Error de lectura USB: {}</translation>
+    </message>
+    <message>
+      <source>Read {} user rhythm slots from CT-X800.</source>
+      <translation>Leídas {} ranuras de ritmo de usuario del CT-X800.</translation>
+    </message>
+    <message>
+      <source>Select backup folder for CT-X800 rhythms</source>
+      <translation>Seleccionar carpeta de respaldo para ritmos CT-X800</translation>
+    </message>
+    <message>
+      <source>Backed up {} rhythm slots with SHA-256 manifest.</source>
+      <translation>Respaldadas {} ranuras de ritmo con manifiesto SHA-256.</translation>
+    </message>
+    <message>
+      <source>Read the CT-X800 rhythms first.</source>
+      <translation>Lee primero los ritmos del CT-X800.</translation>
+    </message>
+    <message>
+      <source>Opened CT-X800 slot {} in AC7 Editor.</source>
+      <translation>Ranura {} del CT-X800 abierta en el Editor AC7.</translation>
+    </message>
+    <message>
+      <source>Select a slot (1–10) first.</source>
+      <translation>Selecciona primero una ranura (1–10).</translation>
+    </message>
+    <message>
+      <source>Select AC7 file to upload</source>
+      <translation>Seleccionar archivo AC7 para subir</translation>
+    </message>
+    <message>
+      <source>Confirm CT-X800 USB Upload</source>
+      <translation>Confirmar subida USB al CT-X800</translation>
+    </message>
+    <message>
+      <source>Overwrite CT-X800 slot {slot} (#{num}) with '{name}'? A backup of the current slot will be saved first.</source>
+      <translation>¿Sobrescribir la ranura {slot} (#{num}) del CT-X800 con '{name}'? Primero se guardará un respaldo de la ranura actual.</translation>
+    </message>
+    <message>
+      <source>Upload cancelled.</source>
+      <translation>Subida cancelada.</translation>
+    </message>
+    <message>
+      <source>USB upload error: {}</source>
+      <translation>Error de subida USB: {}</translation>
+    </message>
+    <message>
+      <source>Uploaded '{name}' to slot {slot} (#{num}) and verified readback.</source>
+      <translation>Subido '{name}' a la ranura {slot} (#{num}) y verificado por relectura.</translation>
+    </message>
+    <message>
+      <source>Mixer read error: {}</source>
+      <translation>Error al leer mezclador: {}</translation>
+    </message>
+    <message>
+      <source>Read live 16-part mixer from CT-X800.</source>
+      <translation>Mezclador en vivo de 16 partes leído del CT-X800.</translation>
+    </message>
+    <message>
+      <source>A USB operation is already running.</source>
+      <translation>Ya hay una operación USB en curso.</translation>
+    </message>
+    <message>
+      <source>All categories</source>
+      <translation>Todas las categorías</translation>
+    </message>
+    <message>
+      <source>Asks for confirmation, backs up the existing slot with a timestamp, writes the AC7 over USB-MIDI, and verifies readback.</source>
+      <translation>Pide confirmación, respalda el espacio actual con marca de tiempo, escribe el AC7 por USB-MIDI y verifica la relectura.</translation>
+    </message>
+    <message>
+      <source>BPM</source>
+      <translation>BPM</translation>
+    </message>
+    <message>
+      <source>Bass</source>
+      <translation>Bajo</translation>
+    </message>
+    <message>
+      <source>Block {blk:2d}: {idx} {tone} | Volume={vol} | p237 (raw)={p237} | p236 (raw)={p236}</source>
+      <translation>Bloque {blk:2d}: {idx} {tone} | Volumen={vol} | p237 (crudo)={p237} | p236 (crudo)={p236}</translation>
+    </message>
+    <message>
+      <source>Brass</source>
+      <translation>Metales</translation>
+    </message>
+    <message>
+      <source>CT-X Oriental</source>
+      <translation>CT-X Oriental</translation>
+    </message>
+    <message>
+      <source>CT-X3000/5000 only</source>
+      <translation>Solo CT-X3000/5000</translation>
+    </message>
+    <message>
+      <source>Cancel USB Operation</source>
+      <translation>Cancelar operación USB</translation>
+    </message>
+    <message>
+      <source>Cancel running USB operation</source>
+      <translation>Cancelar la operación USB en curso</translation>
+    </message>
+    <message>
+      <source>Cancelling USB operation after current slot...</source>
+      <translation>Cancelando operación USB al terminar el espacio actual...</translation>
+    </message>
+    <message>
+      <source>Chord 1</source>
+      <translation>Acorde 1</translation>
+    </message>
+    <message>
+      <source>Chord 2</source>
+      <translation>Acorde 2</translation>
+    </message>
+    <message>
+      <source>Chord 3</source>
+      <translation>Acorde 3</translation>
+    </message>
+    <message>
+      <source>Chord 4</source>
+      <translation>Acorde 4</translation>
+    </message>
+    <message>
+      <source>Chord 5</source>
+      <translation>Acorde 5</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Cerrar</translation>
+    </message>
+    <message>
+      <source>Compiled from MIDI: {path} ({size} bytes, {el} elements)</source>
+      <translation>Compilado desde MIDI: {path} ({size} bytes, {el} elementos)</translation>
+    </message>
+    <message>
+      <source>Compiled: {path} ({size} bytes, {el} elements)</source>
+      <translation>Compilado: {path} ({size} bytes, {el} elementos)</translation>
+    </message>
+    <message>
+      <source>Convert CMaj7 to C major</source>
+      <translation>Convertir CMaj7 a Do mayor</translation>
+    </message>
+    <message>
+      <source>Drop 7th note from CMaj7</source>
+      <translation>Quitar la 7.ª nota de CMaj7</translation>
+    </message>
+    <message>
+      <source>Drum Set</source>
+      <translation>Batería</translation>
+    </message>
+    <message>
+      <source>Drums</source>
+      <translation>Batería</translation>
+    </message>
+    <message>
+      <source>Electric Piano</source>
+      <translation>Piano eléctrico</translation>
+    </message>
+    <message>
+      <source>Ethnic</source>
+      <translation>Étnico</translation>
+    </message>
+    <message>
+      <source>Exact</source>
+      <translation>Exacto</translation>
+    </message>
+    <message>
+      <source>F8 focuses this status message. Escape returns to the previous control. F6 cycles regions.</source>
+      <translation>F8 enfoca este mensaje de estado. Escape vuelve al control anterior. F6 cambia de región.</translation>
+    </message>
+    <message>
+      <source>Forced stereo</source>
+      <translation>Estéreo forzado</translation>
+    </message>
+    <message>
+      <source>GM Tones</source>
+      <translation>Tonos GM</translation>
+    </message>
+    <message>
+      <source>Guitar</source>
+      <translation>Guitarra</translation>
+    </message>
+    <message>
+      <source>Identity (no remapping)</source>
+      <translation>Identidad (sin remapeo)</translation>
+    </message>
+    <message>
+      <source>Keep / V1+V2 (2 variations)</source>
+      <translation>Mantener / V1+V2 (2 variaciones)</translation>
+    </message>
+    <message>
+      <source>Keep all 4 variations (CT-X3000/5000)</source>
+      <translation>Mantener las 4 variaciones (CT-X3000/5000)</translation>
+    </message>
+    <message>
+      <source>Lists AC7 and RBK files found in the folder. Press Enter to open the selected file in its editor.</source>
+      <translation>Lista los archivos AC7 y RBK de la carpeta. Pulsa Intro para abrir el archivo seleccionado en su editor.</translation>
+    </message>
+    <message>
+      <source>Lists the 10 internal User Rhythm slots (196–205). Press Enter to open the selected slot in the AC7 Editor.</source>
+      <translation>Lista los 10 espacios internos de ritmo de usuario (196–205). Pulsa Intro para abrir el espacio seleccionado en el editor AC7.</translation>
+    </message>
+    <message>
+      <source>Mono:</source>
+      <translation>Mono:</translation>
+    </message>
+    <message>
+      <source>No chord correction</source>
+      <translation>Sin corrección de acordes</translation>
+    </message>
+    <message>
+      <source>Organ</source>
+      <translation>Órgano</translation>
+    </message>
+    <message>
+      <source>Other</source>
+      <translation>Otros</translation>
+    </message>
+    <message>
+      <source>Overwrite CT-X800 slot {slot} (#{num}) with '{name}'? A timestamped backup of the current slot will be saved first to {backup}.</source>
+      <translation>¿Sobrescribir el espacio {slot} (#{num}) del CT-X800 con '{name}'? Primero se guardará un respaldo con marca de tiempo en {backup}.</translation>
+    </message>
+    <message>
+      <source>Pad / Choir</source>
+      <translation>Pad / Coro</translation>
+    </message>
+    <message>
+      <source>Percussion</source>
+      <translation>Percusión</translation>
+    </message>
+    <message>
+      <source>Persian</source>
+      <translation>Persa</translation>
+    </message>
+    <message>
+      <source>Piano</source>
+      <translation>Piano</translation>
+    </message>
+    <message>
+      <source>Pipe</source>
+      <translation>Viento madera / flauta</translation>
+    </message>
+    <message>
+      <source>Read slot {cur}/{total} (#{num})...</source>
+      <translation>Espacio leído {cur}/{total} (#{num})...</translation>
+    </message>
+    <message>
+      <source>Reading 10 user rhythm slots from CT-X800...</source>
+      <translation>Leyendo los 10 espacios de ritmo de usuario desde el CT-X800...</translation>
+    </message>
+    <message>
+      <source>Reading live 16-part mixer from CT-X800...</source>
+      <translation>Leyendo el mezclador en vivo de 16 partes desde el CT-X800...</translation>
+    </message>
+    <message>
+      <source>Reads tones, volume, and raw pan parameters (p236/p237) for all 16 live MIDI mixer blocks from the CT-X800.</source>
+      <translation>Lee tonos, volumen y parámetros crudos de paneo (p236/p237) de los 16 bloques MIDI en vivo del CT-X800.</translation>
+    </message>
+    <message>
+      <source>Reed</source>
+      <translation>Lengüeta / saxo</translation>
+    </message>
+    <message>
+      <source>Remapped tones: {count}</source>
+      <translation>Tonos remapeados: {count}</translation>
+    </message>
+    <message>
+      <source>Requests cancellation of the active USB-MIDI transfer after the current slot completes.</source>
+      <translation>Solicita cancelar la transferencia USB-MIDI activa al finalizar el espacio actual.</translation>
+    </message>
+    <message>
+      <source>Shows the CT-X800 live tone index, name, volume, and raw pan parameters (p236/p237) for blocks 0 through 15.</source>
+      <translation>Muestra el índice de tono, nombre, volumen y parámetros crudos de paneo (p236/p237) del CT-X800 para los bloques 0 a 15.</translation>
+    </message>
+    <message>
+      <source>Standard + Latin (two-kit)</source>
+      <translation>Estándar + Latino (dos kits)</translation>
+    </message>
+    <message>
+      <source>Strings</source>
+      <translation>Cuerdas</translation>
+    </message>
+    <message>
+      <source>Switch between MUSICDAT library, AC7 editor, Yamaha STY converter, RBK mixer, and CT-X800 USB Live.</source>
+      <translation>Cambia entre biblioteca MUSICDAT, editor AC7, conversor Yamaha STY, mezclador RBK y CT-X800 USB en vivo.</translation>
+    </message>
+    <message>
+      <source>Synth</source>
+      <translation>Sintetizador</translation>
+    </message>
+    <message>
+      <source>Synth Lead</source>
+      <translation>Lead sintetizado</translation>
+    </message>
+    <message>
+      <source>Synth Pad</source>
+      <translation>Pad sintetizado</translation>
+    </message>
+    <message>
+      <source>Tempo stored in the AC7 file header TLV 0x02 (20–255). Some converted files carry a fixed template value.</source>
+      <translation>Tempo guardado en la cabecera TLV 0x02 del archivo AC7 (20–255). Algunos archivos convertidos conservan un valor fijo de plantilla.</translation>
+    </message>
+    <message>
+      <source>USB read cancelled after {} slot(s).</source>
+      <translation>Lectura USB cancelada tras {} espacio(s).</translation>
+    </message>
+    <message>
+      <source>Unknown / legacy</source>
+      <translation>Desconocido / heredado</translation>
+    </message>
+    <message>
+      <source>Uploading '{name}' to slot {slot} (#{num})...</source>
+      <translation>Subiendo '{name}' al espacio {slot} (#{num})...</translation>
+    </message>
+    <message>
+      <source>Use V1+V4 (2 variations)</source>
+      <translation>Usar V1+V4 (2 variaciones)</translation>
+    </message>
+    <message>
+      <source>Use V3+V4 (2 variations)</source>
+      <translation>Usar V3+V4 (2 variaciones)</translation>
+    </message>
+    <message>
+      <source>User Tones</source>
+      <translation>Tonos de usuario</translation>
+    </message>
+    <message>
+      <source>User tone</source>
+      <translation>Tono de usuario</translation>
+    </message>
+    <message>
+      <source>Warning:</source>
+      <translation>Advertencia:</translation>
+    </message>
+    <message>
+      <source>Warning: could not reopen main MIDI ports: {}</source>
+      <translation>Advertencia: no se pudieron reabrir los puertos MIDI principales: {}</translation>
+    </message>
+    <message>
+      <source>Warning: could not suspend main MIDI ports: {}</source>
+      <translation>Advertencia: no se pudieron suspender los puertos MIDI principales: {}</translation>
+    </message>
+    <message>
+      <source>A batch conversion is already running.</source>
+      <translation>Ya hay una conversión por lote en curso.</translation>
+    </message>
+    <message>
+      <source>Also scans nested folders and lists Yamaha .STY/.PRS/.BCS/.PCS files alongside AC7 and RBK files.</source>
+      <translation>También examina subcarpetas y lista archivos Yamaha .STY/.PRS/.BCS/.PCS junto con AC7 y RBK.</translation>
+    </message>
+    <message>
+      <source>Batch conversion error: {}</source>
+      <translation>Error en la conversión por lote: {}</translation>
+    </message>
+    <message>
+      <source>Batch convert Yamaha style folder</source>
+      <translation>Convertir carpeta de estilos Yamaha por lote</translation>
+    </message>
+    <message>
+      <source>Batch finished: {ok} converted, {dup} duplicate(s) skipped, {err} error(s).</source>
+      <translation>Lote terminado: {ok} convertidos, {dup} duplicado(s) omitidos, {err} error(es).</translation>
+    </message>
+    <message>
+      <source>Cancel Batch</source>
+      <translation>Cancelar lote</translation>
+    </message>
+    <message>
+      <source>Cancel batch conversion</source>
+      <translation>Cancelar conversión por lote</translation>
+    </message>
+    <message>
+      <source>Cancelling batch conversion after current file...</source>
+      <translation>Cancelando la conversión por lote al terminar el archivo actual...</translation>
+    </message>
+    <message>
+      <source>Convert STY Folder (Batch)...</source>
+      <translation>Convertir carpeta STY (lote)...</translation>
+    </message>
+    <message>
+      <source>Converting {cur}/{total}: {name}...</source>
+      <translation>Convirtiendo {cur}/{total}: {name}...</translation>
+    </message>
+    <message>
+      <source>Converts all .STY files in a folder to uniquely named .AC7 files in an output folder with a report.</source>
+      <translation>Convierte todos los archivos .STY de una carpeta a archivos .AC7 con nombres únicos en otra carpeta e incluye un informe.</translation>
+    </message>
+    <message>
+      <source>Include subfolders and Yamaha styles</source>
+      <translation>Incluir subcarpetas y estilos Yamaha</translation>
+    </message>
+    <message>
+      <source>Include subfolders and Yamaha styles (.STY)</source>
+      <translation>Incluir subcarpetas y estilos Yamaha (.STY)</translation>
+    </message>
+    <message>
+      <source>Scanned {ac7} AC7, {rbk} RBK, and {sty} STY files.</source>
+      <translation>Se examinaron {ac7} archivos AC7, {rbk} RBK y {sty} STY.</translation>
+    </message>
+    <message>
+      <source>Select a template AC7 file first.</source>
+      <translation>Selecciona primero un archivo AC7 de plantilla.</translation>
+    </message>
+    <message>
+      <source>Select folder with Yamaha style files</source>
+      <translation>Selecciona la carpeta con archivos de estilo Yamaha</translation>
+    </message>
+    <message>
+      <source>Select output folder for converted AC7 files</source>
+      <translation>Selecciona la carpeta de salida para los AC7 convertidos</translation>
+    </message>
+    <message>
+      <source>Starting batch STY conversion...</source>
+      <translation>Iniciando conversión por lote de archivos STY...</translation>
+    </message>
+    <message>
+      <source>Stops the running batch STY conversion after the current file finishes.</source>
+      <translation>Detiene la conversión por lote al finalizar el archivo actual.</translation>
+    </message>
+    <message>
+      <source>Yamaha XG -&gt; Casio CT-X (recommended)</source>
+      <translation>Yamaha XG → Casio CT-X (recomendado)</translation>
+    </message>
+    <message>
+      <source>CASM native (Maj7 -&gt; Casio 7th, recommended)</source>
+      <translation>CASM nativo (Maj7 → 7ª Casio, recomendado)</translation>
+    </message>
+    <message>
+      <source>Optional for CT-X700/800 (leave blank to build 8-part AC7 from scratch)</source>
+      <translation>Opcional para CT-X700/800 (dejar vacío para crear AC7 de 8 partes desde cero)</translation>
+    </message>
+    <message>
+      <source>Optional CT-X AC7 container template; leave blank on CT-X700/800 to build an 8-part AC7 from scratch.</source>
+      <translation>Plantilla AC7 opcional de CT-X; déjala vacía en CT-X700/800 para crear un AC7 de 8 partes desde cero.</translation>
+    </message>
+    <message>
+      <source>Uses CASM chord tables (recommended) or adjusts Yamaha CMaj7 chord notes to Casio C major.</source>
+      <translation>Usa las tablas de acordes CASM (recomendado) o ajusta las notas de CMaj7 de Yamaha a Do mayor de Casio.</translation>
+    </message>
+    <message>
+      <source>Select a 12-element template AC7 file for 4-variation or split mode.</source>
+      <translation>Selecciona una plantilla AC7 de 12 elementos para el modo de 4 variaciones o división A+B.</translation>
+    </message>
+    <message>
+      <source>User rhythm slots (196–205):</source>
+      <translation>Ranuras de ritmos de usuario (196–205):</translation>
+    </message>
+    <message>
+      <source>Lists the 10 internal User Rhythm slots (196–205). Use Up/Down arrows to choose a slot, Enter to open in the AC7 Editor, and Tab to move to the next control.</source>
+      <translation>Lista las 10 ranuras internas de ritmos de usuario (196–205). Usa Flecha arriba/abajo para elegir una ranura, Enter para abrirla en el Editor AC7 y Tab para pasar al siguiente control.</translation>
+    </message>
+    <message>
+      <source>Scanned files:</source>
+      <translation>Archivos analizados:</translation>
+    </message>
+    <message>
+      <source>Lists AC7 and RBK files found in the folder. Use Up/Down arrows to browse, Enter to open, and Tab to move to the next control.</source>
+      <translation>Lista los archivos AC7 y RBK encontrados en la carpeta. Usa Flecha arriba/abajo para explorar, Enter para abrir y Tab para pasar al siguiente control.</translation>
+    </message>
+    <message>
+      <source>AC7 accompaniment parts:</source>
+      <translation>Partes de acompañamiento del AC7:</translation>
+    </message>
+    <message>
+      <source>Shows all 8 accompaniment parts with tone, compatibility, volume, pan, reverb, and chorus. Use Up/Down arrows to select a part and Tab to move to the next control.</source>
+      <translation>Muestra las 8 partes de acompañamiento con tono, compatibilidad, volumen, paneo, reverb y chorus. Usa Flecha arriba/abajo para elegir una parte y Tab para pasar al siguiente control.</translation>
+    </message>
+    <message>
+      <source>No quantization (preserve groove)</source>
+      <translation>Sin cuantizar (conservar groove)</translation>
+    </message>
+    <message>
+      <source>Quantize drums to 1/16</source>
+      <translation>Cuantizar batería a 1/16</translation>
+    </message>
+    <message>
+      <source>Quantize drums to 1/32</source>
+      <translation>Cuantizar batería a 1/32</translation>
+    </message>
+    <message>
+      <source>Drum quantization</source>
+      <translation>Cuantización de batería</translation>
+    </message>
+    <message>
+      <source>Optionally snaps drum hits to a 1/16 or 1/32 grid to tighten unquantized styles.</source>
+      <translation>Ajusta opcionalmente los golpes de batería a una rejilla de 1/16 o 1/32 para alinear estilos sin cuantizar.</translation>
+    </message>
+    <message>
+      <source>Drum timing:</source>
+      <translation>Tiempo de batería:</translation>
+    </message>
   </context>
   <context>
     <name>DSPDescriptions</name>

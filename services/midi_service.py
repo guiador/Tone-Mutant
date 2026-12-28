@@ -1,4 +1,5 @@
 import configparser
+import logging
 import threading
 import time
 from collections import deque
@@ -16,6 +17,7 @@ from utils.worker import Worker
 
 # TODO: group all params into enums; use for different log highlighting colors
 SYSEX_FIRST_BYTE = 0xF0
+logger = logging.getLogger(__name__)
 CC_FIRST_BYTE = 0xB0  # for channel 0
 CC_BANK_SELECT_MSB = 0x00
 CC_BANK_SELECT_LSB = 0x20  # transmit: 0x00, receive: ignored
@@ -185,7 +187,7 @@ class MidiService:
               + int_to_lsb_msb(parameter_set) + "00 00 00 00 00 00" + int_to_lsb_msb(block0) \
               + int_to_lsb_msb(param_number) + "00 00" + int_to_lsb_msb(size) + msg_value + "F7"
         if self.IS_DEBUG_MODE:
-            print(">> " + format_as_nice_hex(msg))
+            logger.debug(">> %s", format_as_nice_hex(msg))
         self.send_sysex(msg)
 
     def request_dsp_module(self, block0: int):
@@ -255,7 +257,7 @@ class MidiService:
                 return
 
         if self.IS_DEBUG_MODE:
-            print(format_as_nice_hex(list_to_hex_str(message)))
+            logger.debug("%s", format_as_nice_hex(list_to_hex_str(message)))
 
         if message[0] == SYSEX_FIRST_BYTE and message[1] == SysexId.CASIO and len(message) > (SYSEX_TYPE_INDEX + 1):
             block0 = lsb_msb_to_int(message[BLOCK_0_INDEX], message[BLOCK_0_INDEX + 1])

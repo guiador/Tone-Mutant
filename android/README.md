@@ -1,7 +1,13 @@
-# Tone Mutant Android 0.2.0
+# Tone Mutant Android 0.3.0
 
 Portado del motor Python a Java con interfaz Android nativa en español e inglés. La versión
 de escritorio permanece en la raíz del repositorio; Android está en esta carpeta.
+
+La revisión **0.3.0** (`versionCode 4`) añade el estudio completo **CT-X Studio** en Java puro (sin bibliotecas nativas):
+- **Conversor Yamaha STY → AC7** (SFF1/SFF2, `CASM`, generación limpia de 8 partes desde cero sin plantilla obligatoria, mapa oficial `yamaha-xg-ctx` + `twokit-std-latin`, kits `Bank 120`, mezcla `MIXR` por elemento, silencios `0xFF`, batería *one-shot*, antirebote de 4 ticks y cuantizador opcional `1/16` / `1/32`).
+- **Editor/Inspector AC7 y Ritmos USB en vivo** (lectura de las 10 ranuras `#196–#205`, respaldo automático antes de subir y verificación de lectura exacta byte a byte).
+- **Editor de bancos RBK** (`U1`/`U2`/`L`, volúmenes, paneos y recálculo de CRC-32).
+- **Correcciones TalkBack:** desplazamiento automático al inicio al cambiar de sección, eliminación de `contentDescription` redundante en `Spinner`s con `labelFor` (para que TalkBack anuncie siempre el valor seleccionado), y `minHeight ≥ 48 dp` + `hint` en el diálogo de nombre.
 
 La revisión 0.2.0 (`versionCode 3`) conserva todas las garantías de 0.1.1 (parámetro 228,
 guardado con modo `wt`, preservación de bytes DSP y validación numérica/ZIP) y añade

@@ -1,0 +1,1382 @@
+{
+  "started_utc": "2026-12-28T17:05:15.509455+00:00",
+  "mode": "hardware-read-only",
+  "phases": {
+    "A_device_inquiry": [],
+    "B_category_memory": [
+      {
+        "cat": 0,
+        "mem": 3,
+        "kind": "ipr_reply",
+        "data": [
+          67
+        ],
+        "hex": "F0 44 19 01 7F 01 00 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 43 F7"
+      },
+      {
+        "cat": 2,
+        "mem": 1,
+        "kind": "ipr_reply",
+        "data": [
+          0,
+          0
+        ],
+        "hex": "F0 44 19 01 7F 01 02 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 F7"
+      },
+      {
+        "cat": 2,
+        "mem": 2,
+        "kind": "ipr_reply",
+        "data": [
+          0,
+          4
+        ],
+        "hex": "F0 44 19 01 7F 01 02 02 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 F7"
+      },
+      {
+        "cat": 2,
+        "mem": 3,
+        "kind": "ipr_reply",
+        "data": [
+          0,
+          4
+        ],
+        "hex": "F0 44 19 01 7F 01 02 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 F7"
+      },
+      {
+        "cat": 3,
+        "mem": 0,
+        "kind": "ipr_reply",
+        "data": [
+          32
+        ],
+        "hex": "F0 44 19 01 7F 01 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 20 F7"
+      },
+      {
+        "cat": 3,
+        "mem": 1,
+        "kind": "ipr_reply",
+        "data": [
+          0
+        ],
+        "hex": "F0 44 19 01 7F 01 03 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 F7"
+      },
+      {
+        "cat": 3,
+        "mem": 2,
+        "kind": "ipr_reply",
+        "data": [
+          32
+        ],
+        "hex": "F0 44 19 01 7F 01 03 02 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 20 F7"
+      },
+      {
+        "cat": 3,
+        "mem": 3,
+        "kind": "ipr_reply",
+        "data": [
+          32
+        ],
+        "hex": "F0 44 19 01 7F 01 03 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 20 F7"
+      },
+      {
+        "cat": 4,
+        "mem": 0,
+        "kind": "ipr_reply",
+        "data": [
+          1
+        ],
+        "hex": "F0 44 19 01 7F 01 04 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 01 F7"
+      },
+      {
+        "cat": 5,
+        "mem": 1,
+        "kind": "ipr_reply",
+        "data": [
+          0,
+          0
+        ],
+        "hex": "F0 44 19 01 7F 01 05 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 F7"
+      },
+      {
+        "cat": 6,
+        "mem": 1,
+        "kind": "ipr_reply",
+        "data": [
+          0
+        ],
+        "hex": "F0 44 19 01 7F 01 06 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 F7"
+      },
+      {
+        "cat": 6,
+        "mem": 3,
+        "kind": "ipr_reply",
+        "data": [
+          0
+        ],
+        "hex": "F0 44 19 01 7F 01 06 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 F7"
+      },
+      {
+        "cat": 7,
+        "mem": 1,
+        "kind": "ipr_reply",
+        "data": [
+          0
+        ],
+        "hex": "F0 44 19 01 7F 01 07 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 F7"
+      },
+      {
+        "cat": 9,
+        "mem": 3,
+        "kind": "ipr_reply",
+        "data": [
+          0
+        ],
+        "hex": "F0 44 19 01 7F 01 09 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 F7"
+      },
+      {
+        "cat": 10,
+        "mem": 1,
+        "kind": "ipr_reply",
+        "data": [
+          0,
+          0
+        ],
+        "hex": "F0 44 19 01 7F 01 0A 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 F7"
+      },
+      {
+        "cat": 11,
+        "mem": 1,
+        "kind": "ipr_reply",
+        "data": [
+          0
+        ],
+        "hex": "F0 44 19 01 7F 01 0B 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 F7"
+      },
+      {
+        "cat": 11,
+        "mem": 3,
+        "kind": "ipr_reply",
+        "data": [
+          0
+        ],
+        "hex": "F0 44 19 01 7F 01 0B 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 F7"
+      },
+      {
+        "cat": 12,
+        "mem": 1,
+        "kind": "ipr_reply",
+        "data": [
+          0
+        ],
+        "hex": "F0 44 19 01 7F 01 0C 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 F7"
+      },
+      {
+        "cat": 13,
+        "mem": 1,
+        "kind": "ipr_reply",
+        "data": [
+          0,
+          0,
+          0
+        ],
+        "hex": "F0 44 19 01 7F 01 0D 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 F7"
+      },
+      {
+        "cat": 14,
+        "mem": 1,
+        "kind": "ipr_reply",
+        "data": [
+          0,
+          0,
+          0
+        ],
+        "hex": "F0 44 19 01 7F 01 0E 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 F7"
+      },
+      {
+        "cat": 15,
+        "mem": 1,
+        "kind": "ipr_reply",
+        "data": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "hex": "F0 44 19 01 7F 01 0F 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 F7"
+      },
+      {
+        "cat": 16,
+        "mem": 3,
+        "kind": "ipr_reply",
+        "data": [
+          0
+        ],
+        "hex": "F0 44 19 01 7F 01 10 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 F7"
+      },
+      {
+        "cat": 18,
+        "mem": 3,
+        "kind": "ipr_reply",
+        "data": [
+          0,
+          0,
+          4
+        ],
+        "hex": "F0 44 19 01 7F 01 12 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 F7"
+      },
+      {
+        "cat": 19,
+        "mem": 3,
+        "kind": "ipr_reply",
+        "data": [
+          0,
+          4,
+          0
+        ],
+        "hex": "F0 44 19 01 7F 01 13 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 00 F7"
+      },
+      {
+        "cat": 20,
+        "mem": 0,
+        "kind": "ipr_reply",
+        "data": [
+          0,
+          2,
+          0
+        ],
+        "hex": "F0 44 19 01 7F 01 14 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 00 F7"
+      },
+      {
+        "cat": 20,
+        "mem": 3,
+        "kind": "ipr_reply",
+        "data": [
+          0,
+          2,
+          0
+        ],
+        "hex": "F0 44 19 01 7F 01 14 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 00 F7"
+      },
+      {
+        "cat": 21,
+        "mem": 3,
+        "kind": "ipr_reply",
+        "data": [
+          0,
+          1
+        ],
+        "hex": "F0 44 19 01 7F 01 15 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 01 F7"
+      },
+      {
+        "cat": 22,
+        "mem": 3,
+        "kind": "ipr_reply",
+        "data": [
+          0,
+          4,
+          0
+        ],
+        "hex": "F0 44 19 01 7F 01 16 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 00 F7"
+      },
+      {
+        "cat": 23,
+        "mem": 3,
+        "kind": "ipr_reply",
+        "data": [
+          0
+        ],
+        "hex": "F0 44 19 01 7F 01 17 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 F7"
+      },
+      {
+        "cat": 30,
+        "mem": 1,
+        "kind": "ipr_reply",
+        "data": [
+          66
+        ],
+        "hex": "F0 44 19 01 7F 01 1E 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 42 F7"
+      },
+      {
+        "cat": 33,
+        "mem": 3,
+        "kind": "ipr_reply",
+        "data": [
+          0
+        ],
+        "hex": "F0 44 19 01 7F 01 21 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 F7"
+      },
+      {
+        "cat": 34,
+        "mem": 1,
+        "kind": "ipr_reply",
+        "data": [
+          85
+        ],
+        "hex": "F0 44 19 01 7F 01 22 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 55 F7"
+      },
+      {
+        "cat": 35,
+        "mem": 1,
+        "kind": "ipr_reply",
+        "data": [
+          0
+        ],
+        "hex": "F0 44 19 01 7F 01 23 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 F7"
+      }
+    ],
+    "C_system_mixer": {
+      "params_blk0": [
+        {
+          "param": 0,
+          "data": [
+            0,
+            4
+          ]
+        },
+        {
+          "param": 1,
+          "data": [
+            0,
+            4
+          ]
+        },
+        {
+          "param": 2,
+          "data": [
+            64
+          ]
+        },
+        {
+          "param": 3,
+          "data": [
+            127
+          ]
+        },
+        {
+          "param": 4,
+          "data": [
+            64
+          ]
+        },
+        {
+          "param": 5,
+          "data": [
+            1
+          ]
+        },
+        {
+          "param": 80,
+          "data": [
+            2
+          ]
+        },
+        {
+          "param": 81,
+          "data": [
+            6
+          ]
+        },
+        {
+          "param": 82,
+          "data": [
+            9
+          ]
+        },
+        {
+          "param": 83,
+          "data": [
+            0
+          ]
+        },
+        {
+          "param": 84,
+          "data": [
+            79
+          ]
+        },
+        {
+          "param": 85,
+          "data": [
+            0,
+            0,
+            4
+          ]
+        },
+        {
+          "param": 86,
+          "data": [
+            117
+          ]
+        },
+        {
+          "param": 87,
+          "data": [
+            64
+          ]
+        },
+        {
+          "param": 88,
+          "data": [
+            0
+          ]
+        },
+        {
+          "param": 89,
+          "data": [
+            0
+          ]
+        },
+        {
+          "param": 96,
+          "data": [
+            4
+          ]
+        },
+        {
+          "param": 97,
+          "data": [
+            0,
+            0
+          ]
+        },
+        {
+          "param": 98,
+          "data": [
+            127
+          ]
+        },
+        {
+          "param": 99,
+          "data": [
+            118
+          ]
+        },
+        {
+          "param": 100,
+          "data": [
+            127
+          ]
+        },
+        {
+          "param": 101,
+          "data": [
+            71
+          ]
+        },
+        {
+          "param": 102,
+          "data": [
+            40
+          ]
+        },
+        {
+          "param": 103,
+          "data": [
+            40
+          ]
+        },
+        {
+          "param": 104,
+          "data": [
+            40
+          ]
+        },
+        {
+          "param": 105,
+          "data": [
+            62
+          ]
+        },
+        {
+          "param": 106,
+          "data": [
+            4
+          ]
+        },
+        {
+          "param": 107,
+          "data": [
+            64
+          ]
+        },
+        {
+          "param": 108,
+          "data": [
+            0
+          ]
+        },
+        {
+          "param": 128,
+          "data": [
+            23
+          ]
+        },
+        {
+          "param": 129,
+          "data": [
+            64
+          ]
+        },
+        {
+          "param": 130,
+          "data": [
+            64
+          ]
+        },
+        {
+          "param": 131,
+          "data": [
+            103
+          ]
+        },
+        {
+          "param": 132,
+          "data": [
+            102
+          ]
+        },
+        {
+          "param": 133,
+          "data": [
+            0,
+            64,
+            4
+          ]
+        },
+        {
+          "param": 134,
+          "data": [
+            64
+          ]
+        },
+        {
+          "param": 135,
+          "data": [
+            0,
+            0
+          ]
+        },
+        {
+          "param": 160,
+          "data": [
+            1
+          ]
+        },
+        {
+          "param": 161,
+          "data": [
+            18
+          ]
+        },
+        {
+          "param": 162,
+          "data": [
+            0
+          ]
+        },
+        {
+          "param": 163,
+          "data": [
+            15
+          ]
+        },
+        {
+          "param": 164,
+          "data": [
+            5
+          ]
+        },
+        {
+          "param": 165,
+          "data": [
+            12
+          ]
+        },
+        {
+          "param": 166,
+          "data": [
+            1
+          ]
+        },
+        {
+          "param": 167,
+          "data": [
+            12
+          ]
+        },
+        {
+          "param": 168,
+          "data": [
+            74
+          ]
+        },
+        {
+          "param": 169,
+          "data": [
+            127
+          ]
+        },
+        {
+          "param": 192,
+          "data": [
+            4
+          ]
+        },
+        {
+          "param": 193,
+          "data": [
+            0
+          ]
+        },
+        {
+          "param": 194,
+          "data": [
+            53
+          ]
+        },
+        {
+          "param": 195,
+          "data": [
+            0
+          ]
+        },
+        {
+          "param": 196,
+          "data": [
+            127
+          ]
+        },
+        {
+          "param": 197,
+          "data": [
+            0,
+            0
+          ]
+        },
+        {
+          "param": 198,
+          "data": [
+            15
+          ]
+        },
+        {
+          "param": 199,
+          "data": [
+            15
+          ]
+        },
+        {
+          "param": 200,
+          "data": [
+            0
+          ]
+        },
+        {
+          "param": 224,
+          "data": [
+            1
+          ]
+        },
+        {
+          "param": 225,
+          "data": [
+            0
+          ]
+        },
+        {
+          "param": 226,
+          "data": [
+            0
+          ]
+        },
+        {
+          "param": 227,
+          "data": [
+            0
+          ]
+        },
+        {
+          "param": 228,
+          "data": [
+            0,
+            0
+          ]
+        },
+        {
+          "param": 229,
+          "data": [
+            0,
+            4
+          ]
+        },
+        {
+          "param": 230,
+          "data": [
+            64
+          ]
+        },
+        {
+          "param": 231,
+          "data": [
+            1
+          ]
+        },
+        {
+          "param": 232,
+          "data": [
+            1
+          ]
+        },
+        {
+          "param": 233,
+          "data": [
+            64
+          ]
+        },
+        {
+          "param": 234,
+          "data": [
+            127
+          ]
+        },
+        {
+          "param": 235,
+          "data": [
+            127
+          ]
+        },
+        {
+          "param": 236,
+          "data": [
+            64
+          ]
+        },
+        {
+          "param": 237,
+          "data": [
+            0
+          ]
+        },
+        {
+          "param": 238,
+          "data": [
+            30
+          ]
+        },
+        {
+          "param": 239,
+          "data": [
+            0
+          ]
+        },
+        {
+          "param": 240,
+          "data": [
+            2
+          ]
+        },
+        {
+          "param": 241,
+          "data": [
+            1
+          ]
+        },
+        {
+          "param": 242,
+          "data": [
+            0
+          ]
+        },
+        {
+          "param": 243,
+          "data": [
+            127
+          ]
+        },
+        {
+          "param": 244,
+          "data": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "param": 245,
+          "data": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "param": 246,
+          "data": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "param": 247,
+          "data": [
+            32
+          ]
+        },
+        {
+          "param": 248,
+          "data": [
+            127
+          ]
+        },
+        {
+          "param": 249,
+          "data": [
+            115
+          ]
+        },
+        {
+          "param": 250,
+          "data": [
+            127
+          ]
+        },
+        {
+          "param": 251,
+          "data": [
+            127
+          ]
+        },
+        {
+          "param": 252,
+          "data": [
+            127
+          ]
+        },
+        {
+          "param": 253,
+          "data": [
+            127
+          ]
+        },
+        {
+          "param": 254,
+          "data": [
+            127
+          ]
+        },
+        {
+          "param": 255,
+          "data": [
+            127
+          ]
+        }
+      ],
+      "mixer_16parts": [
+        {
+          "block": 0,
+          "tone_pair": [
+            0,
+            0
+          ],
+          "tone_name": "Piano1 G",
+          "volume": 127,
+          "pan": 0
+        },
+        {
+          "block": 1,
+          "tone_pair": [
+            1,
+            55
+          ],
+          "tone_name": "Unknown(B1:P55)",
+          "volume": 127,
+          "pan": 0
+        },
+        {
+          "block": 2,
+          "tone_pair": [
+            1,
+            9
+          ],
+          "tone_name": "Glocken.",
+          "volume": 127,
+          "pan": 0
+        },
+        {
+          "block": 3,
+          "tone_pair": [
+            3,
+            52
+          ],
+          "tone_name": "Unknown(B3:P52)",
+          "volume": 127,
+          "pan": 0
+        },
+        {
+          "block": 4,
+          "tone_pair": [
+            3,
+            52
+          ],
+          "tone_name": "Unknown(B3:P52)",
+          "volume": 100,
+          "pan": 0
+        },
+        {
+          "block": 5,
+          "tone_pair": [
+            3,
+            123
+          ],
+          "tone_name": "Unknown(B3:P123)",
+          "volume": 54,
+          "pan": 0
+        },
+        {
+          "block": 6,
+          "tone_pair": [
+            4,
+            97
+          ],
+          "tone_name": "Unknown(B4:P97)",
+          "volume": 127,
+          "pan": 0
+        },
+        {
+          "block": 7,
+          "tone_pair": [
+            4,
+            52
+          ],
+          "tone_name": "Unknown(B4:P52)",
+          "volume": 127,
+          "pan": 0
+        },
+        {
+          "block": 8,
+          "tone_pair": [
+            4,
+            62
+          ],
+          "tone_name": "Unknown(B4:P62)",
+          "volume": 68,
+          "pan": 0
+        },
+        {
+          "block": 9,
+          "tone_pair": [
+            4,
+            71
+          ],
+          "tone_name": "Unknown(B4:P71)",
+          "volume": 94,
+          "pan": 0
+        },
+        {
+          "block": 10,
+          "tone_pair": [
+            1,
+            16
+          ],
+          "tone_name": "ElecOrg1",
+          "volume": 88,
+          "pan": 0
+        },
+        {
+          "block": 11,
+          "tone_pair": [
+            3,
+            52
+          ],
+          "tone_name": "Unknown(B3:P52)",
+          "volume": 100,
+          "pan": 0
+        },
+        {
+          "block": 12,
+          "tone_pair": [
+            2,
+            21
+          ],
+          "tone_name": "Acordion",
+          "volume": 69,
+          "pan": 40
+        },
+        {
+          "block": 13,
+          "tone_pair": [
+            2,
+            21
+          ],
+          "tone_name": "Acordion",
+          "volume": 89,
+          "pan": 40
+        },
+        {
+          "block": 14,
+          "tone_pair": [
+            1,
+            8
+          ],
+          "tone_name": "Celesta",
+          "volume": 39,
+          "pan": 0
+        },
+        {
+          "block": 15,
+          "tone_pair": [
+            2,
+            91
+          ],
+          "tone_name": "Unknown(B2:P91)",
+          "volume": 64,
+          "pan": 56
+        }
+      ]
+    },
+    "D_live_tone_psets": [
+      {
+        "parameter_set": 0,
+        "name": "                ",
+        "octave": [
+          4
+        ],
+        "output_route": [
+          1
+        ],
+        "volume": [
+          90
+        ],
+        "dsp1_mod": [
+          1,
+          0
+        ]
+      },
+      {
+        "parameter_set": 1,
+        "name": "                ",
+        "octave": [
+          4
+        ],
+        "output_route": [
+          0
+        ],
+        "volume": [
+          100
+        ],
+        "dsp1_mod": [
+          1,
+          0
+        ]
+      },
+      {
+        "parameter_set": 2,
+        "name": "                ",
+        "octave": [
+          4
+        ],
+        "output_route": [
+          0
+        ],
+        "volume": [
+          100
+        ],
+        "dsp1_mod": [
+          0,
+          0
+        ]
+      },
+      {
+        "parameter_set": 3,
+        "name": "                ",
+        "octave": [
+          4
+        ],
+        "output_route": [
+          0
+        ],
+        "volume": [
+          90
+        ],
+        "dsp1_mod": [
+          1,
+          0
+        ]
+      }
+    ],
+    "E_hbr_rhythms": [
+      {
+        "category": 30,
+        "memory": 1,
+        "parameter_set": 0,
+        "sbs_reply": "F0 44 19 01 7F 0A 00 00 00 00 F7",
+        "chunks": 59,
+        "crc_ok": 59,
+        "crc_fail": 0,
+        "bytes_len": 7505,
+        "magic_hex": "41 43 30 37 51 1D 00 00 1C 00 00 00 85 01 00 00",
+        "got_ess": true,
+        "events": [
+          "ESS received"
+        ],
+        "ac7_parsed": true,
+        "ac7_exact_rt": true,
+        "ac7_name": "BalRanc1",
+        "ac7_elements": 6,
+        "ac7_tempo": 87,
+        "ac7_warnings": [],
+        "saved_to": "captures\\live_ctx800_slot0.ac7"
+      },
+      {
+        "category": 30,
+        "memory": 1,
+        "parameter_set": 1,
+        "sbs_reply": "F0 44 19 01 7F 0A 00 00 00 00 F7",
+        "chunks": 153,
+        "crc_ok": 153,
+        "crc_fail": 0,
+        "bytes_len": 19468,
+        "magic_hex": "41 43 30 37 0C 4C 00 00 1C 00 00 00 E9 01 00 00",
+        "got_ess": true,
+        "events": [
+          "ESS received"
+        ],
+        "ac7_parsed": true,
+        "ac7_exact_rt": true,
+        "ac7_name": "MagicPrinces",
+        "ac7_elements": 6,
+        "ac7_tempo": 72,
+        "ac7_warnings": [
+          "Internal name 'MagicPrinces' exceeds 8 characters for CT-X700/800.",
+          "Tones not available in CT-X700/800: chord3: Unknown (B25:P27) (B25:P27)"
+        ]
+      },
+      {
+        "category": 30,
+        "memory": 1,
+        "parameter_set": 2,
+        "sbs_reply": "F0 44 19 01 7F 0A 00 00 00 00 F7",
+        "chunks": 194,
+        "crc_ok": 194,
+        "crc_fail": 0,
+        "bytes_len": 24705,
+        "magic_hex": "41 43 30 37 81 60 00 00 1C 00 00 00 02 02 00 00",
+        "got_ess": true,
+        "events": [
+          "ESS received"
+        ],
+        "ac7_parsed": true,
+        "ac7_exact_rt": true,
+        "ac7_name": "OlvidaLizet",
+        "ac7_elements": 6,
+        "ac7_tempo": 96,
+        "ac7_warnings": [
+          "Internal name 'OlvidaLizet' exceeds 8 characters for CT-X700/800."
+        ]
+      },
+      {
+        "category": 30,
+        "memory": 1,
+        "parameter_set": 3,
+        "sbs_reply": "F0 44 19 01 7F 0A 00 00 00 00 F7",
+        "chunks": 80,
+        "crc_ok": 80,
+        "crc_fail": 0,
+        "bytes_len": 10198,
+        "magic_hex": "41 43 30 37 D6 27 00 00 1C 00 00 00 E4 01 00 00",
+        "got_ess": true,
+        "events": [
+          "ESS received"
+        ],
+        "ac7_parsed": true,
+        "ac7_exact_rt": true,
+        "ac7_name": "MentiYari",
+        "ac7_elements": 6,
+        "ac7_tempo": 95,
+        "ac7_warnings": [
+          "Internal name 'MentiYari' exceeds 8 characters for CT-X700/800."
+        ]
+      },
+      {
+        "category": 30,
+        "memory": 1,
+        "parameter_set": 4,
+        "sbs_reply": "F0 44 19 01 7F 0A 00 00 00 00 F7",
+        "chunks": 156,
+        "crc_ok": 156,
+        "crc_fail": 0,
+        "bytes_len": 19863,
+        "magic_hex": "41 43 30 37 97 4D 00 00 1C 00 00 00 F3 01 00 00",
+        "got_ess": true,
+        "events": [
+          "ESS received"
+        ],
+        "ac7_parsed": true,
+        "ac7_exact_rt": true,
+        "ac7_name": "Perdomar",
+        "ac7_elements": 6,
+        "ac7_tempo": 109,
+        "ac7_warnings": []
+      },
+      {
+        "category": 30,
+        "memory": 1,
+        "parameter_set": 5,
+        "sbs_reply": "F0 44 19 01 7F 0A 00 00 00 00 F7",
+        "chunks": 286,
+        "crc_ok": 286,
+        "crc_fail": 0,
+        "bytes_len": 36559,
+        "magic_hex": "41 43 30 37 CF 8E 00 00 1C 00 00 00 C3 04 00 00",
+        "got_ess": true,
+        "events": [
+          "ESS received"
+        ],
+        "ac7_parsed": true,
+        "ac7_exact_rt": true,
+        "ac7_name": "SloBd2X7",
+        "ac7_elements": 12,
+        "ac7_tempo": 108,
+        "ac7_warnings": [
+          "12-element rhythm on 2-variation model (CT-X700/800): only block 1 (V1/V2/F1/F2) plays directly.",
+          "Tones not available in CT-X700/800: chord3: Harp 2 (B34:P46)"
+        ]
+      },
+      {
+        "category": 30,
+        "memory": 1,
+        "parameter_set": 6,
+        "sbs_reply": "F0 44 19 01 7F 0A 00 00 00 00 F7",
+        "chunks": 98,
+        "crc_ok": 98,
+        "crc_fail": 0,
+        "bytes_len": 12505,
+        "magic_hex": "41 43 30 37 D9 30 00 00 1C 00 00 00 AD 07 00 00",
+        "got_ess": true,
+        "events": [
+          "ESS received"
+        ],
+        "ac7_parsed": true,
+        "ac7_exact_rt": true,
+        "ac7_name": "EleBldX7",
+        "ac7_elements": 12,
+        "ac7_tempo": 108,
+        "ac7_warnings": [
+          "12-element rhythm on 2-variation model (CT-X700/800): only block 1 (V1/V2/F1/F2) plays directly."
+        ]
+      },
+      {
+        "category": 30,
+        "memory": 1,
+        "parameter_set": 7,
+        "sbs_reply": "F0 44 19 01 7F 0A 00 00 00 00 F7",
+        "chunks": 216,
+        "crc_ok": 216,
+        "crc_fail": 0,
+        "bytes_len": 27613,
+        "magic_hex": "41 43 30 37 DD 6B 00 00 1C 00 00 00 09 09 00 00",
+        "got_ess": true,
+        "events": [
+          "ESS received"
+        ],
+        "ac7_parsed": true,
+        "ac7_exact_rt": true,
+        "ac7_name": "90sBldX7",
+        "ac7_elements": 12,
+        "ac7_tempo": 108,
+        "ac7_warnings": [
+          "12-element rhythm on 2-variation model (CT-X700/800): only block 1 (V1/V2/F1/F2) plays directly."
+        ]
+      },
+      {
+        "category": 30,
+        "memory": 1,
+        "parameter_set": 8,
+        "sbs_reply": "F0 44 19 01 7F 0A 00 00 00 00 F7",
+        "chunks": 219,
+        "crc_ok": 219,
+        "crc_fail": 0,
+        "bytes_len": 27917,
+        "magic_hex": "41 43 30 37 0D 6D 00 00 1C 00 00 00 F3 01 00 00",
+        "got_ess": true,
+        "events": [
+          "ESS received"
+        ],
+        "ac7_parsed": true,
+        "ac7_exact_rt": true,
+        "ac7_name": "Merengu2",
+        "ac7_elements": 6,
+        "ac7_tempo": 121,
+        "ac7_warnings": []
+      },
+      {
+        "category": 30,
+        "memory": 1,
+        "parameter_set": 9,
+        "sbs_reply": "F0 44 19 01 7F 0A 00 00 00 00 F7",
+        "chunks": 117,
+        "crc_ok": 117,
+        "crc_fail": 0,
+        "bytes_len": 14962,
+        "magic_hex": "41 43 30 37 72 3A 00 00 1C 00 00 00 11 02 00 00",
+        "got_ess": true,
+        "events": [
+          "ESS received"
+        ],
+        "ac7_parsed": true,
+        "ac7_exact_rt": true,
+        "ac7_name": "Bolero1",
+        "ac7_elements": 6,
+        "ac7_tempo": 183,
+        "ac7_warnings": []
+      }
+    ],
+    "E_hbr_registrations": [
+      {
+        "category": 31,
+        "memory": 1,
+        "parameter_set": 0,
+        "sbs_reply": "F0 44 19 01 7F 0A 00 00 00 00 F7",
+        "chunks": 0,
+        "crc_ok": 0,
+        "crc_fail": 0,
+        "bytes_len": 0,
+        "magic_hex": "",
+        "got_ess": false,
+        "events": []
+      },
+      {
+        "category": 32,
+        "memory": 1,
+        "parameter_set": 0,
+        "sbs_reply": "F0 44 19 01 7F 0A 00 00 00 00 F7",
+        "chunks": 0,
+        "crc_ok": 0,
+        "crc_fail": 0,
+        "bytes_len": 0,
+        "magic_hex": "",
+        "got_ess": false,
+        "events": []
+      }
+    ]
+  },
+  "selected_input": "CASIO USB-MIDI 0",
+  "selected_output": "CASIO USB-MIDI 1",
+  "post_probe_sanity": {
+    "kind": "ipr_reply",
+    "action": 1,
+    "data": [
+      90
+    ],
+    "hex": "F0 44 19 01 7F 01 03 03 00 00 00 00 00 00 00 00 00 00 2D 00 00 00 00 00 5A F7"
+  }
+}

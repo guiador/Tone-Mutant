@@ -19,6 +19,10 @@ class FileTable(QTableWidget):
 
         self.setEditTriggers(QAbstractItemView.NoEditTriggers)  # Prevent editing
         self.setSelectionBehavior(QAbstractItemView.SelectRows)  # Select entire rows
+        self.setCornerButtonEnabled(False)
+        self.setTabKeyNavigation(False)
+        self.horizontalHeader().setFocusPolicy(Qt.NoFocus)
+        self.verticalHeader().setFocusPolicy(Qt.NoFocus)
         self.setDragEnabled(True)
         self.setAcceptDrops(True)
         self.setDropIndicatorShown(True)

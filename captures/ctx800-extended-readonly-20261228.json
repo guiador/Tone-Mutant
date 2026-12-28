@@ -1,0 +1,472 @@
+{
+  "started_utc": "2026-12-28T17:04:17.649535+00:00",
+  "mode": "hardware-read-only",
+  "device_header_hex": "F0 44 19 01 7F",
+  "requests_planned": 28,
+  "results": [
+    {
+      "group": "sanity_tone",
+      "name": "Tone Name (cat=3,mem=3,p=0)",
+      "request_hex": "F0 44 19 01 7F 00 03 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 0F 00 F7",
+      "replies": [
+        {
+          "kind": "ipr_reply",
+          "category": 3,
+          "memory": 3,
+          "parameter_set": 0,
+          "block": 0,
+          "parameter": 0,
+          "data": [
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32
+          ]
+        }
+      ]
+    },
+    {
+      "group": "sanity_tone",
+      "name": "Tone Volume (cat=3,mem=3,p=45)",
+      "request_hex": "F0 44 19 01 7F 00 03 03 00 00 00 00 00 00 00 00 00 00 2D 00 00 00 00 00 F7",
+      "replies": [
+        {
+          "kind": "ipr_reply",
+          "category": 3,
+          "memory": 3,
+          "parameter_set": 0,
+          "block": 0,
+          "parameter": 45,
+          "data": [
+            90
+          ]
+        }
+      ]
+    },
+    {
+      "group": "system_mixer",
+      "name": "Sys/Mixer cat=2 mem=3 blk=0 p=0",
+      "request_hex": "F0 44 19 01 7F 00 02 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 F7",
+      "replies": [
+        {
+          "kind": "ipr_reply",
+          "category": 2,
+          "memory": 3,
+          "parameter_set": 0,
+          "block": 0,
+          "parameter": 0,
+          "data": [
+            0,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "group": "system_mixer",
+      "name": "Sys/Mixer cat=2 mem=3 blk=0 p=1",
+      "request_hex": "F0 44 19 01 7F 00 02 03 00 00 00 00 00 00 00 00 00 00 01 00 00 00 00 00 F7",
+      "replies": [
+        {
+          "kind": "ipr_reply",
+          "category": 2,
+          "memory": 3,
+          "parameter_set": 0,
+          "block": 0,
+          "parameter": 1,
+          "data": [
+            0,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "group": "system_mixer",
+      "name": "Sys/Mixer cat=2 mem=3 blk=0 p=2",
+      "request_hex": "F0 44 19 01 7F 00 02 03 00 00 00 00 00 00 00 00 00 00 02 00 00 00 00 00 F7",
+      "replies": [
+        {
+          "kind": "ipr_reply",
+          "category": 2,
+          "memory": 3,
+          "parameter_set": 0,
+          "block": 0,
+          "parameter": 2,
+          "data": [
+            64
+          ]
+        }
+      ]
+    },
+    {
+      "group": "system_mixer",
+      "name": "Sys/Mixer cat=2 mem=3 blk=0 p=3",
+      "request_hex": "F0 44 19 01 7F 00 02 03 00 00 00 00 00 00 00 00 00 00 03 00 00 00 00 00 F7",
+      "replies": [
+        {
+          "kind": "ipr_reply",
+          "category": 2,
+          "memory": 3,
+          "parameter_set": 0,
+          "block": 0,
+          "parameter": 3,
+          "data": [
+            127
+          ]
+        }
+      ]
+    },
+    {
+      "group": "system_mixer",
+      "name": "Sys/Mixer cat=2 mem=3 blk=0 p=4",
+      "request_hex": "F0 44 19 01 7F 00 02 03 00 00 00 00 00 00 00 00 00 00 04 00 00 00 00 00 F7",
+      "replies": [
+        {
+          "kind": "ipr_reply",
+          "category": 2,
+          "memory": 3,
+          "parameter_set": 0,
+          "block": 0,
+          "parameter": 4,
+          "data": [
+            64
+          ]
+        }
+      ]
+    },
+    {
+      "group": "system_mixer",
+      "name": "Sys/Mixer cat=2 mem=3 blk=0 p=5",
+      "request_hex": "F0 44 19 01 7F 00 02 03 00 00 00 00 00 00 00 00 00 00 05 00 00 00 00 00 F7",
+      "replies": [
+        {
+          "kind": "ipr_reply",
+          "category": 2,
+          "memory": 3,
+          "parameter_set": 0,
+          "block": 0,
+          "parameter": 5,
+          "data": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "group": "system_mixer",
+      "name": "Sys/Mixer cat=2 mem=3 blk=0 p=6",
+      "request_hex": "F0 44 19 01 7F 00 02 03 00 00 00 00 00 00 00 00 00 00 06 00 00 00 00 00 F7",
+      "replies": []
+    },
+    {
+      "group": "system_mixer",
+      "name": "Sys/Mixer cat=2 mem=3 blk=0 p=7",
+      "request_hex": "F0 44 19 01 7F 00 02 03 00 00 00 00 00 00 00 00 00 00 07 00 00 00 00 00 F7",
+      "replies": []
+    },
+    {
+      "group": "system_mixer",
+      "name": "Sys/Mixer cat=2 mem=3 blk=0 p=8",
+      "request_hex": "F0 44 19 01 7F 00 02 03 00 00 00 00 00 00 00 00 00 00 08 00 00 00 00 00 F7",
+      "replies": []
+    },
+    {
+      "group": "system_mixer",
+      "name": "Sys/Mixer cat=2 mem=3 blk=0 p=9",
+      "request_hex": "F0 44 19 01 7F 00 02 03 00 00 00 00 00 00 00 00 00 00 09 00 00 00 00 00 F7",
+      "replies": []
+    },
+    {
+      "group": "system_mixer",
+      "name": "Sys/Mixer cat=2 mem=3 blk=0 p=10",
+      "request_hex": "F0 44 19 01 7F 00 02 03 00 00 00 00 00 00 00 00 00 00 0A 00 00 00 00 00 F7",
+      "replies": []
+    },
+    {
+      "group": "system_mixer",
+      "name": "Sys/Mixer cat=2 mem=3 blk=0 p=228",
+      "request_hex": "F0 44 19 01 7F 00 02 03 00 00 00 00 00 00 00 00 00 00 64 01 00 00 00 00 F7",
+      "replies": [
+        {
+          "kind": "ipr_reply",
+          "category": 2,
+          "memory": 3,
+          "parameter_set": 0,
+          "block": 0,
+          "parameter": 228,
+          "data": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "group": "system_mixer",
+      "name": "Sys/Mixer cat=2 mem=3 blk=1 p=228",
+      "request_hex": "F0 44 19 01 7F 00 02 03 00 00 00 00 00 00 00 00 01 00 64 01 00 00 00 00 F7",
+      "replies": [
+        {
+          "kind": "ipr_reply",
+          "category": 2,
+          "memory": 3,
+          "parameter_set": 0,
+          "block": 1,
+          "parameter": 228,
+          "data": [
+            55,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "group": "system_mixer",
+      "name": "Sys/Mixer cat=2 mem=3 blk=2 p=228",
+      "request_hex": "F0 44 19 01 7F 00 02 03 00 00 00 00 00 00 00 00 02 00 64 01 00 00 00 00 F7",
+      "replies": [
+        {
+          "kind": "ipr_reply",
+          "category": 2,
+          "memory": 3,
+          "parameter_set": 0,
+          "block": 2,
+          "parameter": 228,
+          "data": [
+            9,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "group": "system_mixer",
+      "name": "Sys/Mixer cat=2 mem=3 blk=3 p=228",
+      "request_hex": "F0 44 19 01 7F 00 02 03 00 00 00 00 00 00 00 00 03 00 64 01 00 00 00 00 F7",
+      "replies": [
+        {
+          "kind": "ipr_reply",
+          "category": 2,
+          "memory": 3,
+          "parameter_set": 0,
+          "block": 3,
+          "parameter": 228,
+          "data": [
+            52,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "group": "system_mixer",
+      "name": "Sys/Mixer cat=2 mem=3 blk=0 p=234",
+      "request_hex": "F0 44 19 01 7F 00 02 03 00 00 00 00 00 00 00 00 00 00 6A 01 00 00 00 00 F7",
+      "replies": [
+        {
+          "kind": "ipr_reply",
+          "category": 2,
+          "memory": 3,
+          "parameter_set": 0,
+          "block": 0,
+          "parameter": 234,
+          "data": [
+            127
+          ]
+        }
+      ]
+    },
+    {
+      "group": "system_mixer",
+      "name": "Sys/Mixer cat=2 mem=3 blk=1 p=234",
+      "request_hex": "F0 44 19 01 7F 00 02 03 00 00 00 00 00 00 00 00 01 00 6A 01 00 00 00 00 F7",
+      "replies": [
+        {
+          "kind": "ipr_reply",
+          "category": 2,
+          "memory": 3,
+          "parameter_set": 0,
+          "block": 1,
+          "parameter": 234,
+          "data": [
+            127
+          ]
+        }
+      ]
+    },
+    {
+      "group": "system_mixer",
+      "name": "Sys/Mixer cat=2 mem=3 blk=2 p=234",
+      "request_hex": "F0 44 19 01 7F 00 02 03 00 00 00 00 00 00 00 00 02 00 6A 01 00 00 00 00 F7",
+      "replies": [
+        {
+          "kind": "ipr_reply",
+          "category": 2,
+          "memory": 3,
+          "parameter_set": 0,
+          "block": 2,
+          "parameter": 234,
+          "data": [
+            127
+          ]
+        }
+      ]
+    },
+    {
+      "group": "system_mixer",
+      "name": "Sys/Mixer cat=2 mem=3 blk=3 p=234",
+      "request_hex": "F0 44 19 01 7F 00 02 03 00 00 00 00 00 00 00 00 03 00 6A 01 00 00 00 00 F7",
+      "replies": [
+        {
+          "kind": "ipr_reply",
+          "category": 2,
+          "memory": 3,
+          "parameter_set": 0,
+          "block": 3,
+          "parameter": 234,
+          "data": [
+            127
+          ]
+        }
+      ]
+    },
+    {
+      "group": "system_mixer",
+      "name": "Sys/Mixer cat=2 mem=3 blk=0 p=237",
+      "request_hex": "F0 44 19 01 7F 00 02 03 00 00 00 00 00 00 00 00 00 00 6D 01 00 00 00 00 F7",
+      "replies": [
+        {
+          "kind": "ipr_reply",
+          "category": 2,
+          "memory": 3,
+          "parameter_set": 0,
+          "block": 0,
+          "parameter": 237,
+          "data": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "group": "system_mixer",
+      "name": "Sys/Mixer cat=2 mem=3 blk=1 p=237",
+      "request_hex": "F0 44 19 01 7F 00 02 03 00 00 00 00 00 00 00 00 01 00 6D 01 00 00 00 00 F7",
+      "replies": [
+        {
+          "kind": "ipr_reply",
+          "category": 2,
+          "memory": 3,
+          "parameter_set": 0,
+          "block": 1,
+          "parameter": 237,
+          "data": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "group": "system_mixer",
+      "name": "Sys/Mixer cat=2 mem=3 blk=2 p=237",
+      "request_hex": "F0 44 19 01 7F 00 02 03 00 00 00 00 00 00 00 00 02 00 6D 01 00 00 00 00 F7",
+      "replies": [
+        {
+          "kind": "ipr_reply",
+          "category": 2,
+          "memory": 3,
+          "parameter_set": 0,
+          "block": 2,
+          "parameter": 237,
+          "data": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "group": "system_mixer",
+      "name": "Sys/Mixer cat=2 mem=3 blk=3 p=237",
+      "request_hex": "F0 44 19 01 7F 00 02 03 00 00 00 00 00 00 00 00 03 00 6D 01 00 00 00 00 F7",
+      "replies": [
+        {
+          "kind": "ipr_reply",
+          "category": 2,
+          "memory": 3,
+          "parameter_set": 0,
+          "block": 3,
+          "parameter": 237,
+          "data": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "group": "bulk_read_probe",
+      "name": "HBR User Rhythm slot 0 (cat=30, mem=1, set=0)",
+      "request_hex": "F0 44 19 01 7F 04 1E 01 00 00 F7",
+      "replies": [
+        {
+          "kind": "action_0x0A",
+          "action": 10,
+          "length": 11,
+          "raw_hex": "F0 44 19 01 7F 0A 00 00 00 00 F7"
+        },
+        {
+          "kind": "action_0x05",
+          "action": 5,
+          "length": 165,
+          "raw_hex": "F0 44 19 01 7F 05 1E 01 00 00 00 01 41 06 41 39 13 2A 07 00 00 38 00 00 00 20 61 00 00 00 3C 1B 00 00 40 3C 03 00 00 78 7F 7F 7F 7F 7F 7F 7F 3F 10 2D 00 03 35 00 00 00 60 0F 00 00 00 48 02 00 00 60 33 00 00 00 54 07 00 00 00 10 01 00 00 00 40 41 50 30 6C 24 05 73 36 2C 0C 10 20 40 00 11 10 60 55 00 01 44 7C 07 50 08 53 26 54 12 01 30 10 20 42 00 01 44 1C 08 20 01 08 0A 00 00 16 00 18 00 20 03 00 05 00 3C 00 70 00 40 08 00 12 00 18 01 60 10 14 04 00 7C 7F 7F 00 40 7F 7F 03 52 72 53 56 0D F7"
+        }
+      ]
+    },
+    {
+      "group": "bulk_read_probe",
+      "name": "HBR Registration cat=31 slot 0 (cat=31, mem=1, set=0)",
+      "request_hex": "F0 44 19 01 7F 04 1F 01 00 00 F7",
+      "replies": [
+        {
+          "kind": "action_0x0F",
+          "action": 15,
+          "length": 8,
+          "raw_hex": "F0 44 19 01 7F 0F 01 F7"
+        },
+        {
+          "kind": "action_0x0A",
+          "action": 10,
+          "length": 11,
+          "raw_hex": "F0 44 19 01 7F 0A 00 00 00 00 F7"
+        }
+      ]
+    },
+    {
+      "group": "bulk_read_probe",
+      "name": "HBR Registration cat=32 slot 0 (cat=32, mem=1, set=0)",
+      "request_hex": "F0 44 19 01 7F 04 20 01 00 00 F7",
+      "replies": [
+        {
+          "kind": "action_0x0A",
+          "action": 10,
+          "length": 11,
+          "raw_hex": "F0 44 19 01 7F 0A 00 00 00 00 F7"
+        }
+      ]
+    }
+  ],
+  "selected_input": "CASIO USB-MIDI 0",
+  "selected_output": "CASIO USB-MIDI 1"
+}

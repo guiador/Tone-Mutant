@@ -23,6 +23,7 @@ public final class MainActivity extends Activity {
     private ToneApp app;
     private Engine engine;
     private LinearLayout root, body;
+    private ScrollView scroll;
     private TextView status;
     private ProgressBar progress;
     private Button syncButton, cancel;
@@ -49,6 +50,9 @@ public final class MainActivity extends Activity {
             I18n.t("Memoria del teclado", "Keyboard memory"),
             "Experimental",
             I18n.t("MIDI y registro", "MIDI & log"),
+            I18n.t("Conversor Yamaha STY", "Yamaha STY converter"),
+            I18n.t("Ritmos AC7 y USB", "AC7 & USB rhythms"),
+            I18n.t("Bancos RBK", "RBK registration banks"),
             I18n.t("Ayuda y licencias", "Help & licenses")
         };
     }
@@ -120,7 +124,7 @@ public final class MainActivity extends Activity {
         syncButton.setContentDescription(I18n.t("Sincronizar: leer los parámetros actuales del teclado", "Sync: read current keyboard parameters"));
         cancel = button(actions, I18n.t("Cancelar operación", "Cancel operation"), () -> app.cancel());
 
-        ScrollView scroll = new ScrollView(this);
+        scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         body = new LinearLayout(this);
@@ -257,7 +261,6 @@ public final class MainActivity extends Activity {
         Spinner s = new Spinner(this);
         s.setId(View.generateViewId());
         t.setLabelFor(s.getId());
-        s.setContentDescription(label);
         s.setMinimumHeight(dp(48));
         s.setAdapter(adapter(choices));
         if (selected >= 0 && selected < choices.size()) s.setSelection(selected);
@@ -335,9 +338,46 @@ public final class MainActivity extends Activity {
             case 9: memory(); break;
             case 10: experimental(); break;
             case 11: midi(); break;
+            case 12: CtxStudioUi.renderStyConverter(studioHost()); break;
+            case 13: CtxStudioUi.renderAc7AndUsb(studioHost()); break;
+            case 14: CtxStudioUi.renderRbk(studioHost()); break;
             default: help();
         }
+        if (scroll != null) scroll.scrollTo(0, 0);
         refresh();
+    }
+
+    private CtxStudioUi.Host studioHost() {
+        return new CtxStudioUi.Host() {
+            public ToneApp app() { return app; }
+            public Engine engine() { return engine; }
+            public LinearLayout body() { return body; }
+            public TextView text(LinearLayout p, String v) { return MainActivity.this.text(p, v); }
+            public TextView heading(String v) { return MainActivity.this.heading(v); }
+            public Button button(LinearLayout p, String n, Runnable a) { return MainActivity.this.button(p, n, a); }
+            public Spinner spinner(LinearLayout p, String l, List<?> c, int s) { return MainActivity.this.spinner(p, l, c, s); }
+            public EditText edit(LinearLayout p, String l, String v, boolean n) { return MainActivity.this.edit(p, l, v, n); }
+            public CheckBox check(LinearLayout p, String l, boolean s) { return MainActivity.this.check(p, l, s); }
+            public void confirm(String t, String d, Runnable a) { MainActivity.this.confirm(t, d, a); }
+            public void run(String l, ToneApp.Work a) { MainActivity.this.run(l, a); }
+            public void openDoc(int m, String mime) { MainActivity.this.open(m, mime); }
+            public void savePrepared() { MainActivity.this.savePreparedDoc(); }
+            public void showText(String t, String c) { MainActivity.this.showText(t, c); }
+            public void refreshUi() { MainActivity.this.render(); }
+        };
+    }
+
+    private void savePreparedDoc() {
+        idle();
+        if (app.output == null) {
+            error(I18n.t("No hay ningún archivo preparado para guardar", "No file prepared to save"));
+            return;
+        }
+        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType(app.outputMime)
+            .putExtra(Intent.EXTRA_TITLE, app.outputName);
+        startActivityForResult(intent, SAVE);
     }
 
     private void refresh() {
@@ -1253,6 +1293,8 @@ public final class MainActivity extends Activity {
     private void promptName(String title, Consumer<String> callback) {
         EditText e = new EditText(this);
         e.setSingleLine(true);
+        e.setMinHeight(dp(48));
+        e.setHint(title);
         e.setContentDescription(title);
         e.setText(engine.state.name.length() <= 8 ? engine.state.name : engine.state.name.substring(0, 8));
         AlertDialog dialog = new AlertDialog.Builder(this)
@@ -1326,6 +1368,24 @@ public final class MainActivity extends Activity {
                     app.memoryImport = entries;
                     app.memoryImportModel = engine.state.model;
                     app.status = I18n.t("Copia ZIP validada. En Memoria pulse Aplicar importación de memoria preparada para revisar las posiciones.", "ZIP backup validated. In Memory tap Apply staged memory import to review slots.");
+                } else if (mode == 5) {
+                    SmfYamaha.parse(bytes, queryDisplayName(uri, "style.sty"));
+                    app.loadedStyBytes = bytes;
+                    app.loadedStyName = queryDisplayName(uri, "style.sty");
+                    app.status = I18n.f("Estilo cargado: %s (%d bytes).", "Loaded style: %s (%d bytes).", app.loadedStyName, bytes.length);
+                } else if (mode == 6) {
+                    Ac7Codec.parse(bytes);
+                    app.loadedTemplateBytes = bytes;
+                    app.loadedTemplateName = queryDisplayName(uri, "template.AC7");
+                    app.status = I18n.f("Plantilla AC7 cargada: %s.", "Loaded template AC7: %s.", app.loadedTemplateName);
+                } else if (mode == 7) {
+                    app.loadedAc7 = Ac7Codec.parse(bytes);
+                    app.loadedAc7Name = queryDisplayName(uri, "rhythm.AC7");
+                    app.status = I18n.f("Ritmo AC7 cargado: %s.", "Loaded AC7 rhythm: %s.", app.loadedAc7Name);
+                } else if (mode == 8) {
+                    app.loadedRbk = RbkCodec.parse(bytes);
+                    app.loadedRbkName = queryDisplayName(uri, "BANK.RBK");
+                    app.status = I18n.f("Banco RBK cargado: %s.", "Loaded RBK bank: %s.", app.loadedRbkName);
                 } else {
                     byte[] raw = Protocol.unwrap(bytes);
                     if (mode == 3) {
@@ -1340,5 +1400,15 @@ public final class MainActivity extends Activity {
                 }
             });
         }
+    }
+
+    private String queryDisplayName(Uri uri, String fallback) {
+        try (android.database.Cursor c = getContentResolver().query(uri, new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (c != null && c.moveToFirst()) {
+                String n = c.getString(0);
+                if (n != null && !n.trim().isEmpty()) return n.trim();
+            }
+        } catch (Exception ignored) {}
+        return fallback;
     }
 }

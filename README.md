@@ -18,6 +18,15 @@ El portado Android en Java, sus controles nativos y la construcción desde Windo
   See [translation instructions](docs/TRANSLATIONS.md) to add another language.
 * Experimental CT-X700/800 readings and snapshots, available after enabling Expert Mode in Settings and restarting. Experimental editing is disabled by default.
 * A read-only JSON inspection tab is available in Expert Mode. Opening and saving JSON tones works in either mode.
+* **CT-X Studio** (`Ctrl+R`, modular package `ui/ctx_studio/`): unified accessible dialog with 5 tabs for
+  **MUSICDAT** inspection (with optional subfolder/`.STY` scanning) and batch conversion, **.AC7** editing /
+  cross-model remapping (CT-X700/800, CT-X3000/5000, CT-X8000IN/9000IN) / 4→2 variation adaptation,
+  **Yamaha `.STY` / MIDI / JSON → `.AC7`** conversion (including PSR-E463 SFF1 `Intro B`/`Ending B`
+  promotion, `CASM` ch 1–8 recovery & root normalization, smart 8-character Casio naming, per-element
+  chord-slot folding, and background batch folder conversion with duplicate skipping and reports),
+  **.RBK** registration bank mixing, and non-blocking **CT-X800 USB Live** transfers (HBR read of User
+  Rhythm slots 196–205, SHA-256 backups, HBS upload with automatic timestamped backup in user app-data
+  and readback verification, plus raw live 16-part mixer snapshots).
 
 ![Application screenshot](screenshot.png)
 
@@ -97,6 +106,13 @@ Initially, I only aimed to make the interface of his program a bit more user-fri
 This project is licensed under the LGPLv3 License - see the [LICENSE.md](LICENSE.md) file for details.
 
 This project includes some code adapted from Tone Tyrant for Casio, which is licensed under the [MIT License](https://github.com/michgz/tonetyrant/blob/master/LICENSE).
+
+CT-X Studio integrates and adapts components preserving their original licenses (see `licenses/`):
+- **yamaha2casio** (`services/y2c/`): MIT License (`licenses/yamaha2casio-MIT.txt`).
+- **casio-registrations** (`services/casio_rbk/`): LGPL-2.1 (`licenses/casio-registrations-LGPL-2.1.txt`).
+- **ac7maker** (`services/ac7maker_engine/`): GPL-3.0 (`licenses/GPL-3.0.txt`).
+- **ctx800-editor** tone catalog (`constants/ctx800_tone_catalog.json`): GPL-3.0 (`licenses/GPL-3.0.txt`).
+- **AC7Editor** community remap table (`constants/ac7editor_remap.txt`).
 
 This software uses PySide6. For licensing details, see [Qt for Python Licensing](https://wiki.qt.io/Qt_for_Python_Licensing) and the [Qt Licensing page](https://www.qt.io/licensing/).
 

@@ -209,6 +209,33 @@ public final class Engine {
         upload(to,originals.get(from));
     }
     public void currentToMemory(int number,String name)throws Exception{index(number);byte[] raw=midi.readCurrent(name,progress);upload(number,raw);}
+    public byte[] downloadRhythm(int slot)throws Exception{return midi.downloadRhythm(slot);}
+    public Map<Integer,byte[]> downloadAllRhythms()throws Exception {
+        Map<Integer,byte[]> out=new LinkedHashMap<>();
+        for(int slot=0;slot<10;slot++){
+            progress.accept(I18n.f("Leyendo ritmo %d de 10 (#%d)", "Reading rhythm %d of 10 (#%d)", slot+1, 196+slot));
+            out.put(slot,midi.downloadRhythm(slot));
+        }
+        return out;
+    }
+    public File uploadRhythmVerified(int slot,byte[] ac7Bytes,File backupDir)throws Exception {
+        Protocol.range(slot,9);
+        File backupFile=null;
+        if(backupDir!=null){
+            if(!backupDir.exists())backupDir.mkdirs();
+            progress.accept(I18n.f("Respaldando ranura #%d antes de subir", "Backing up slot #%d before upload", 196+slot));
+            byte[] prev=midi.downloadRhythm(slot);
+            String ts=new SimpleDateFormat("yyyyMMdd_HHmmss_SSS",Locale.ROOT).format(new Date());
+            backupFile=new File(backupDir,"slot"+slot+"_"+ts+".AC7");
+            try(FileOutputStream fos=new FileOutputStream(backupFile)){fos.write(prev);}
+        }
+        progress.accept(I18n.f("Subiendo ritmo a ranura #%d", "Uploading rhythm to slot #%d", 196+slot));
+        midi.uploadRhythm(slot,ac7Bytes);
+        progress.accept(I18n.f("Verificando lectura exacta de ranura #%d", "Verifying exact readback of slot #%d", 196+slot));
+        byte[] readback=midi.downloadRhythm(slot);
+        if(!Arrays.equals(ac7Bytes,readback))throw new IOException(I18n.f("La lectura posterior de la ranura #%d no coincide con el archivo enviado.", "Readback of slot #%d does not match uploaded bytes.", 196+slot));
+        return backupFile;
+    }
     public synchronized JSONObject snapshot()throws JSONException{return new JSONObject().put("format","ToneMutant experimental v1").put("created_utc",utc()).put("values",new JSONArray(new ArrayList<>(state.observations.values())));}
     public synchronized String compare(JSONObject file)throws JSONException {
         if(!file.optString("format").equals("ToneMutant experimental v1"))throw new IllegalArgumentException(I18n.t("El archivo no es una instantánea experimental", "The file is not an experimental snapshot"));

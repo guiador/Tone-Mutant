@@ -47,6 +47,10 @@ class ExperimentalPage(QWidget):
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.table.setSelectionMode(QAbstractItemView.SingleSelection)
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
+        self.table.setCornerButtonEnabled(False)
+        self.table.setTabKeyNavigation(False)
+        self.table.horizontalHeader().setFocusPolicy(Qt.NoFocus)
+        self.table.verticalHeader().setFocusPolicy(Qt.NoFocus)
         self.table.horizontalHeader().setStretchLastSection(True)
         for column, width in enumerate((100, 65, 185, 185)):
             self.table.setColumnWidth(column, width)
@@ -81,6 +85,7 @@ class ExperimentalPage(QWidget):
             buttons.addWidget(button)
         layout.addLayout(buttons)
         self.result = QTextBrowser()
+        self.result.setTabChangesFocus(True)
         self.result.setAccessibleName(tr('Experimental read or comparison result'))
         self.result.setMaximumHeight(130)
         self.result.setPlainText(tr('Initial readings are from the October 19, 2026 session. Read a parameter to update it. You can change a setting on the keyboard and compare snapshots.'))

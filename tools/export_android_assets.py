@@ -69,6 +69,12 @@ def export():
     (target / "catalog.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (target / "empty-tone.bin").write_bytes(c.EMPTY_TONE)
     shutil.copy2(ROOT / "captures/ctx800-survey-20261019.json", target / "ctx800-survey.json")
+    shutil.copy2(ROOT / "constants/ctx800_tone_catalog.json", target / "ctx800_tone_catalog.json")
+    shutil.copy2(ROOT / "constants/ac7editor_remap.txt", target / "ac7editor_remap.txt")
+    maps_dir = target / "maps"
+    maps_dir.mkdir(exist_ok=True)
+    for map_name in ("yamaha-xg-ctx.json", "twokit-std-latin.json"):
+        shutil.copy2(ROOT / "services/y2c/maps" / map_name, maps_dir / map_name)
     shutil.copy2(ROOT / "LICENSE.md", target / "LICENSE-desktop.md")
     licenses = target / "licenses"
     licenses.mkdir(exist_ok=True)
@@ -77,7 +83,10 @@ def export():
             shutil.copy2(source, licenses / source.name)
     (target / "NOTICE.txt").write_text(
         "Tone Mutant Android deriva de Tone Mutant de Barsik-Barbosik y de la adaptación local en español.\n"
-        "El protocolo y el constructor TON derivan también de Tone Tyrant/ac7maker de michgz.\n"
+        "El protocolo y el constructor TON derivan también de Tone Tyrant/ac7maker de michgz (MIT).\n"
+        "La conversión de ritmos Yamaha STY a AC7 incluye código/tablas portadas de yamaha2casio (MIT),\n"
+        "el manejo de bancos RBK de casio-registrations (LGPL-2.1), la tabla comunitaria AC7Editor remap.txt\n"
+        "y el catálogo enriquecido de tonos CT-X800 de ctx800-editor (GPL-3.0).\n"
         "Consulte LICENSE-desktop.md y licenses/ para las licencias y avisos originales.\n"
         "Se conservan las condiciones aplicables al código derivado. No se relicencian recursos de terceros.\n"
         "La aplicación Android usa Java y controles Android; no incluye el entorno Python ni Qt.\n",

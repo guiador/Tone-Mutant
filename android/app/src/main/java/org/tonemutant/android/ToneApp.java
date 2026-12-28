@@ -19,6 +19,7 @@ public final class ToneApp extends Application {
 
     public AndroidMidi transport;public Engine engine;public MidiSession session;
     public ToneLibrary library;
+    public CtxCatalog ctxCatalog;
     public final Handler main=new Handler(Looper.getMainLooper());
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     public final AtomicBoolean busy=new AtomicBoolean();
@@ -32,6 +33,16 @@ public final class ToneApp extends Application {
     public volatile ToneState imported;
     public volatile java.util.Map<Integer,byte[]> memoryImport;
     public volatile String memoryImportModel;
+    public volatile Ac7Codec.Ac7 loadedAc7;
+    public volatile String loadedAc7Name="";
+    public volatile RbkCodec.RbkBank loadedRbk;
+    public volatile String loadedRbkName="";
+    public volatile byte[] loadedStyBytes;
+    public volatile String loadedStyName="";
+    public volatile byte[] loadedTemplateBytes;
+    public volatile String loadedTemplateName="";
+    public volatile java.util.Map<Integer,byte[]> usbRhythms=new java.util.LinkedHashMap<>();
+    public volatile String lastStudioLog="";
     private final StringBuilder log=new StringBuilder();
     private boolean notifyQueued;
     private volatile long lastProgressNotifyMs=0;
@@ -47,7 +58,15 @@ public final class ToneApp extends Application {
         lastOutPort=prefs.getString(KEY_OUT_PORT,"");
         status=I18n.t("Sin conexión MIDI. Puede revisar los controles y abrir archivos.","No MIDI connection. You can inspect controls and open files.");
         library=new ToneLibrary(new File(getFilesDir(),"library"));
-        Catalog catalog=new Catalog(asset("catalog.json"));transport=new AndroidMidi(this);session=new MidiSession(transport);transport.session=session;
+        Catalog catalog=new Catalog(asset("catalog.json"));
+        ctxCatalog=new CtxCatalog(
+            catalog,
+            optionalAsset("ctx800_tone_catalog.json"),
+            optionalAsset("ac7editor_remap.txt"),
+            optionalAsset("maps/yamaha-xg-ctx.json"),
+            optionalAsset("maps/twokit-std-latin.json")
+        );
+        transport=new AndroidMidi(this);session=new MidiSession(transport);transport.session=session;
         engine=new Engine(catalog,session);engine.loadCapture(asset("ctx800-survey.json"));engine.changed=this::notifyChanged;
         engine.progress=s->{status=s;long now=SystemClock.uptimeMillis();if(now-lastProgressNotifyMs>=1000L){lastProgressNotifyMs=now;notifyChanged();}};
         engine.autoSync=this::scheduleAutoRead;session.log=this::appendLog;
@@ -72,6 +91,7 @@ public final class ToneApp extends Application {
     }
     private void scheduleAutoRead(){main.removeCallbacks(autoRead);main.removeCallbacks(autoReadAgain);main.postDelayed(autoRead,350);}
     public String asset(String name)throws IOException {return new String(read(getAssets().open(name),4_000_000),StandardCharsets.UTF_8);}
+    private String optionalAsset(String name){try{return asset(name);}catch(IOException e){return "";}}
     public static byte[] read(InputStream input,int limit)throws IOException {if(input==null)throw new IOException(I18n.t("No se pudo abrir el archivo","Could not open file"));try(InputStream in=input;ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] buf=new byte[8192];int n;while((n=in.read(buf))!=-1){if(out.size()+n>limit)throw new IOException(I18n.t("Archivo demasiado grande","File is too large"));out.write(buf,0,n);}return out.toByteArray();}}
     public void run(String label,Work action){
         if(!busy.compareAndSet(false,true)){status=I18n.f("Hay una operación en curso: %s","Operation in progress: %s",job);notifyChanged();return;}

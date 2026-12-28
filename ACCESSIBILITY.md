@@ -20,6 +20,20 @@ selection is saved in `config.cfg` and takes effect after restarting the applica
 | Ctrl+Shift+S | Export TON (experimental on CT-X800) |
 | Alt | Access menus |
 | F2 or Enter in the memory table | Rename the selected tone on models with user memory |
+| Ctrl+R | Open CT-X Studio (MUSICDAT Library tab) |
+| Ctrl+Shift+A | Open CT-X Studio (AC7 Editor & Converter tab) |
+| Ctrl+Shift+Y | Open CT-X Studio (Yamaha STY to AC7 tab) |
+| Ctrl+Shift+B | Open CT-X Studio (RBK Registration Mixer tab) |
+| Ctrl+Shift+U | Open CT-X Studio (CT-X800 USB Live tab) |
+| Enter in CT-X Studio MUSICDAT / USB tables | Open the selected file or slot in its editor |
+
+In **CT-X Studio**, `F6` / `Shift+F6` cycles between the tab bar, the active tab content, and the
+status message; `F8` focuses the latest status message, and `Escape` returns focus to the previous
+control without closing the dialog (`Escape` closes the dialog when focus is outside the status area).
+All form labels are explicitly paired with their primary controls (`setBuddy`), table corner buttons are
+disabled, and file-dependent edit controls stay disabled until a file is loaded. USB-MIDI transfers run
+on a background `QThread` with live progress updates, Qt accessibility value-change notifications, and
+a **Cancel USB Operation** button.
 
 Numeric fields have accessible names, descriptions, and ranges. Tab stops on the numeric field
 associated with each dial to avoid duplicate stops. Values are confirmed with Enter or when leaving

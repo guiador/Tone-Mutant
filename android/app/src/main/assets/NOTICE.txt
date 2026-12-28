@@ -1,5 +1,8 @@
 Tone Mutant Android deriva de Tone Mutant de Barsik-Barbosik y de la adaptación local en español.
-El protocolo y el constructor TON derivan también de Tone Tyrant/ac7maker de michgz.
+El protocolo y el constructor TON derivan también de Tone Tyrant/ac7maker de michgz (MIT).
+La conversión de ritmos Yamaha STY a AC7 incluye código/tablas portadas de yamaha2casio (MIT),
+el manejo de bancos RBK de casio-registrations (LGPL-2.1), la tabla comunitaria AC7Editor remap.txt
+y el catálogo enriquecido de tonos CT-X800 de ctx800-editor (GPL-3.0).
 Consulte LICENSE-desktop.md y licenses/ para las licencias y avisos originales.
 Se conservan las condiciones aplicables al código derivado. No se relicencian recursos de terceros.
 La aplicación Android usa Java y controles Android; no incluye el entorno Python ni Qt.

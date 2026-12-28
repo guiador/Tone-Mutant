@@ -11,6 +11,7 @@ from constants.constants import HOW_TO_SAVE_TONE, CALIBRATION_TONES
 from core import Core
 from models.instrument import Instrument
 from ui.central_widget import CentralWidget
+from ui.ctx_studio_window import CtxStudioWindow
 from ui.delete_tone_window import DeleteToneWindow
 from ui.deque_log import DequeLog
 from ui.file_dialogs import FileDialogHelper
@@ -78,6 +79,7 @@ class MainWindow(QMainWindow):
         self.delete_tone_window = None
         self.user_tone_manager_window = None
         self.request_parameter_window = None
+        self.ctx_studio_window = None
 
         # Dimming overlay
         self.overlay = QWidget(self)
@@ -187,6 +189,39 @@ class MainWindow(QMainWindow):
             user_tone_manager_action.setEnabled(False)
 
         self.menu_bar.addMenu(tools_menu)
+
+        ctx_studio_menu = QMenu(tr("&CT-X Studio"), self)
+        open_studio_action = QAction(tr("Open CT-X Studio (MUSICDAT / AC7 / STY / RBK)"), self)
+        open_studio_action.setShortcut("Ctrl+R")
+        open_studio_action.setStatusTip(tr("Open unified studio for MUSICDAT, AC7 rhythms, Yamaha STY conversion, and RBK banks"))
+        open_studio_action.triggered.connect(partial(self.show_ctx_studio_window, 0))
+        ctx_studio_menu.addAction(open_studio_action)
+
+        open_ac7_action = QAction(tr("AC7 Rhythm Editor & Converter"), self)
+        open_ac7_action.setShortcut("Ctrl+Shift+A")
+        open_ac7_action.setStatusTip(tr("Inspect, edit, remap tones, and adapt AC7 rhythm files"))
+        open_ac7_action.triggered.connect(partial(self.show_ctx_studio_window, 1))
+        ctx_studio_menu.addAction(open_ac7_action)
+
+        open_sty_action = QAction(tr("Yamaha STY to AC7 Converter"), self)
+        open_sty_action.setShortcut("Ctrl+Shift+Y")
+        open_sty_action.setStatusTip(tr("Convert Yamaha .sty/.prs/.bcs style files into Casio .AC7 rhythms"))
+        open_sty_action.triggered.connect(partial(self.show_ctx_studio_window, 2))
+        ctx_studio_menu.addAction(open_sty_action)
+
+        open_rbk_action = QAction(tr("RBK Registration Mixer"), self)
+        open_rbk_action.setShortcut("Ctrl+Shift+B")
+        open_rbk_action.setStatusTip(tr("Edit Upper 1, Upper 2, and Lower volume, pan, and tones in .RBK registration banks"))
+        open_rbk_action.triggered.connect(partial(self.show_ctx_studio_window, 3))
+        ctx_studio_menu.addAction(open_rbk_action)
+
+        open_usb_action = QAction(tr("CT-X800 USB Live Manager"), self)
+        open_usb_action.setShortcut("Ctrl+Shift+U")
+        open_usb_action.setStatusTip(tr("Read, back up, and upload CT-X800 user rhythms and inspect the live 16-part mixer over USB-MIDI"))
+        open_usb_action.triggered.connect(partial(self.show_ctx_studio_window, 4))
+        ctx_studio_menu.addAction(open_usb_action)
+
+        self.menu_bar.addMenu(ctx_studio_menu)
 
         help_menu = QMenu(tr("&Help"), self)
         help_menu.addAction(how_to_save_action)
@@ -349,6 +384,12 @@ class MainWindow(QMainWindow):
 
     def show_request_parameter_dialog(self):
         self.request_parameter_window = RequestParameterWindow(self)
+
+    def show_ctx_studio_window(self, initial_tab: int = 0):
+        self.ctx_studio_window = CtxStudioWindow(self, initial_tab=initial_tab)
+        self.ctx_studio_window.show()
+        self.ctx_studio_window.raise_()
+        self.ctx_studio_window.activateWindow()
 
     def show_save_ton_dialog(self):
         self.core.tone.name = self.top_widget.tone_name_input.text()
