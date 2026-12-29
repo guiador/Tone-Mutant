@@ -82,7 +82,7 @@ def build():
                 original = metadata.locate_file(file)
                 if original.is_file(): shutil.copy2(original, target / file.name)
     for directory, folders, filenames in os.walk(root):
-        folders[:] = [name for name in folders if name not in (".git", ".runtime", "dist", "__pycache__", ".venv", "registros")]
+        folders[:] = [name for name in folders if name not in (".git", ".runtime", "dist", "__pycache__", ".venv", "registros", ".gradle", "build")]
         for filename in filenames:
             source = Path(directory) / filename
             if source.is_symlink() or source.name == "config.cfg" or source.suffix == ".pyc":

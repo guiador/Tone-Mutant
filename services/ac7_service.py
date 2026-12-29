@@ -17,6 +17,8 @@ from services.ctx_tables import (
     MAX_AC7_BYTES,
     classify_tone_for_model,
     get_model_spec,
+    is_dsp_tone,
+    is_forced_stereo_tone,
     map_tone_to_model,
 )
 from services.y2c import ac7 as y2c_ac7
@@ -176,6 +178,12 @@ class Ac7Report:
     parts: List[Ac7PartSummary]
     warnings: List[str] = field(default_factory=list)
     ac7_obj: y2c_ac7.Ac7 | None = None
+    has_eq_filters: bool = False
+    has_drum_overrides: bool = False
+    has_header_dsp: bool = False
+    dsp_tone_parts: List[str] = field(default_factory=list)
+    dsp_dropout_parts: List[str] = field(default_factory=list)
+    forced_stereo_panned_parts: List[str] = field(default_factory=list)
 
 
 def sanitize_fat_filename(filename: str, max_base: int = 24) -> str:
@@ -302,6 +310,63 @@ def inspect_ac7(
             + (" ..." if len(incompatible) > 6 else "")
         )
 
+    # Extended binary & hardware diagnostics (EQ filters, drum overrides, header DSP, DSP drop-out, forced stereo)
+    has_header_dsp = any(pid in (0x46, 0x48) for pid, _occ, _val in y2c_ac7.file_params(a))
+    has_eq_filters = False
+    has_drum_overrides = False
+    for el in a.elements:
+        if len(el.raw) < 8:
+            continue
+        o = 6
+        seen_fe = False
+        while o < len(el.raw):
+            pid = el.raw[o]
+            if pid == y2c_ac7.META or o + 1 >= len(el.raw):
+                break
+            ln = el.raw[o + 1]
+            if pid == 0xFE:
+                seen_fe = True
+            elif pid == 0x36:
+                has_eq_filters = True
+            elif seen_fe and pid in (0x31, 0x32, 0x33):
+                has_drum_overrides = True
+            o += 2 + ln
+
+    dsp_tone_parts: List[str] = []
+    dsp_dropout_parts: List[str] = []
+    forced_stereo_panned_parts: List[str] = []
+    active_n = min(6, len(a.elements)) if spec["variations"] == 2 else len(a.elements)
+    if lay is not None:
+        _base, _count = lay
+        n_el = min(active_n, _count // y2c_ac7.MIXR_PARTS)
+        for p in range(y2c_ac7.MIXR_PARTS):
+            role = y2c_ac7.PART_ROLE.get(p, f"part{p}")
+            dsp_pairs = set()
+            for e in range(n_el):
+                row = y2c_ac7.mixer_row(a, e, p)
+                if not row:
+                    continue
+                prog, bank = row[0], row[1]
+                if is_dsp_tone(bank, prog):
+                    dsp_pairs.add((bank, prog))
+            if dsp_pairs:
+                dsp_tone_parts.append(role)
+            if len(dsp_pairs) >= 2:
+                dsp_dropout_parts.append(role)
+                warnings.append(
+                    f"DSP drop-out risk on {role}: switches between different DSP tones across variations."
+                )
+    if len(dsp_tone_parts) > 2:
+        warnings.append(
+            f"Uses {len(dsp_tone_parts)} DSP tones across parts (CT-X hardware limit is 2 simultaneous DSPs)."
+        )
+    for psum in parts:
+        if abs(psum.pan - 64) >= 16 and is_forced_stereo_tone(psum.bank, psum.program):
+            forced_stereo_panned_parts.append(psum.role)
+            warnings.append(
+                f"Forced stereo tone panned off-center: {psum.role} ({psum.tone_name}, pan={psum.pan})."
+            )
+
     return Ac7Report(
         filename=filename,
         size_bytes=len(raw),
@@ -315,6 +380,12 @@ def inspect_ac7(
         parts=parts,
         warnings=warnings,
         ac7_obj=a,
+        has_eq_filters=has_eq_filters,
+        has_drum_overrides=has_drum_overrides,
+        has_header_dsp=has_header_dsp,
+        dsp_tone_parts=dsp_tone_parts,
+        dsp_dropout_parts=dsp_dropout_parts,
+        forced_stereo_panned_parts=forced_stereo_panned_parts,
     )
 
 
@@ -422,12 +493,29 @@ def _clone_track_with_index(tr: y2c_ac7.Track) -> y2c_ac7.Track:
         frames=[y2c_ac7.Frame(f.dt, f.code, f.val) for f in tr.frames],
         section=tr.section,
         stream_idx=None,
-        raw_bytes=tr.raw_bytes,
+        raw_bytes=bytes(tr.raw_bytes) if tr.raw_bytes is not None else None,
+        starter=bytes(tr.starter) if tr.starter is not None else None,
     )
+
+
+def _has_shared_streams(a: y2c_ac7.Ac7) -> bool:
+    for sec in ("DRUM", "OTHR"):
+        want_drum = sec == "DRUM"
+        seen = set()
+        for el in a.elements:
+            for tr in el.tracks:
+                if tr.in_drum_section != want_drum or tr.stream_idx is None:
+                    continue
+                if tr.stream_idx in seen:
+                    return True
+                seen.add(tr.stream_idx)
+    return False
 
 
 def _reindex_streams(a: y2c_ac7.Ac7) -> None:
     """Rewrite TLV 0x20 stream index tables sequentially for DRUM and OTHR."""
+    a.drum_streams = []
+    a.othr_streams = []
     di = oi = 0
     for el in a.elements:
         drum_tracks = [t for t in el.tracks if t.in_drum_section]
@@ -520,7 +608,339 @@ def unlock_fixed_tracks(ac7_obj: y2c_ac7.Ac7) -> int:
             tr.frames = filtered
             tr.raw_bytes = None
             unlocked += 1
+    if unlocked and _has_shared_streams(ac7_obj):
+        _reindex_streams(ac7_obj)
     return unlocked
+
+
+def swap_variation_blocks(ac7_obj: y2c_ac7.Ac7) -> y2c_ac7.Ac7:
+    """Swap V1/V2/F1/F2 (elements 1..4) with V3/V4/F3/F4 (elements 7..10) and their MIXR rows."""
+    if len(ac7_obj.elements) < 12:
+        raise ValueError("Need a 12-element AC7 rhythm to swap variation blocks.")
+    out = copy.deepcopy(ac7_obj)
+    lay = y2c_ac7.mixr_layout(out)
+    new_mixr = bytearray(out.mixr)
+    row_len = y2c_ac7.MIXR_PARTS * 6
+    for a_idx, b_idx in ((1, 7), (2, 8), (3, 9), (4, 10)):
+        ea, eb = out.elements[a_idx], out.elements[b_idx]
+        ea.index, eb.index = b_idx, a_idx
+        out.elements[a_idx], out.elements[b_idx] = eb, ea
+        if lay is not None:
+            base, count = lay
+            n_el = count // y2c_ac7.MIXR_PARTS
+            if a_idx < n_el and b_idx < n_el:
+                off_a = base + a_idx * row_len
+                off_b = base + b_idx * row_len
+                tmp = bytes(new_mixr[off_a:off_a + row_len])
+                new_mixr[off_a:off_a + row_len] = new_mixr[off_b:off_b + row_len]
+                new_mixr[off_b:off_b + row_len] = tmp
+    out.mixr = bytes(new_mixr)
+    _reindex_streams(out)
+    return out
+
+
+def _extract_controllers(frames: List[y2c_ac7.Frame]) -> List[Tuple[int, int, int]]:
+    """Extract timed non-note controllers (pitch bend, mod, expression, cutoff, resonance)."""
+    keep_codes = {0x8E, 0xB0, 0xB5, 0xBA, 0xBB}
+    out: List[Tuple[int, int, int]] = []
+    t = 0
+    for f in frames:
+        t += (f.dt + (f.val << 8)) if f.code == y2c_ac7.META else f.dt
+        if f.code in keep_codes and not (f.code == 0xB5 and t == 0):
+            out.append((t, f.code, f.val))
+    return out
+
+
+def apply_ac7_fade(
+    ac7_obj: y2c_ac7.Ac7,
+    target: str = "ending",
+    source: str = "self",
+    repeats: int = 1,
+    min_vel_pct: int = 12,
+) -> y2c_ac7.Ac7:
+    """Return a copy of ac7_obj with Intro fade-in and/or Ending fade-out velocity ramps."""
+    if target not in ("intro", "ending", "both"):
+        raise ValueError(f"Invalid fade target '{target}'. Expected 'intro', 'ending', or 'both'.")
+    if source not in ("self", "var1", "var2"):
+        raise ValueError(f"Invalid fade source '{source}'. Expected 'self', 'var1', or 'var2'.")
+    out = copy.deepcopy(ac7_obj)
+    meter = out.meter or (4, 4)
+    tpb = y2c_ac7.ticks_per_bar(*meter)
+    reps = max(1, min(4, int(repeats)))
+    min_ratio = max(0.05, min(0.80, float(min_vel_pct) / 100.0))
+
+    targets: List[Tuple[int, bool]] = []
+    if target in ("intro", "both") and len(out.elements) > 0:
+        targets.append((0, True))
+    if target in ("ending", "both") and len(out.elements) > 5:
+        targets.append((5, False))
+
+    lay = y2c_ac7.mixr_layout(out)
+    src_mixr = bytes(out.mixr)
+    new_mixr = bytearray(src_mixr)
+    row_len = y2c_ac7.MIXR_PARTS * 6
+
+    for dst_idx, is_fade_in in targets:
+        if source in ("var1", "var2"):
+            src_idx = 1 if source == "var1" else 2
+            if src_idx >= len(out.elements):
+                continue
+            se = out.elements[src_idx]
+            de = y2c_ac7.Element(
+                index=dst_idx,
+                raw=bytes(se.raw),
+                bars=se.bars,
+                codes=list(se.codes),
+                tracks=[_clone_track_with_index(t) for t in se.tracks],
+            )
+            out.elements[dst_idx] = de
+            if lay is not None:
+                base, count = lay
+                n_el = count // y2c_ac7.MIXR_PARTS
+                if src_idx < n_el and dst_idx < n_el:
+                    s_off = base + src_idx * row_len
+                    d_off = base + dst_idx * row_len
+                    new_mixr[d_off:d_off + row_len] = src_mixr[s_off:s_off + row_len]
+            unit_ticks = max(1, se.bars * tpb)
+            new_bars = min(16, max(1, se.bars * reps))
+            y2c_ac7.set_bars(de, new_bars)
+            total_ticks = max(1, new_bars * tpb)
+            eff_reps = reps
+        else:
+            de = out.elements[dst_idx]
+            unit_ticks = max(1, de.bars * tpb)
+            total_ticks = unit_ticks
+            eff_reps = 1
+
+        for tr in de.tracks:
+            base_notes = tr.notes()
+            base_ctrls = _extract_controllers(tr.frames) if not tr.in_drum_section else []
+            prefix = tr.prefix()
+            faded_notes = []
+            rep_ctrls = []
+            for r in range(eff_reps):
+                offset = r * unit_ticks
+                for tick, dur, key, vel in base_notes:
+                    nt = tick + offset
+                    if nt >= total_ticks:
+                        continue
+                    pos = min(1.0, nt / float(total_ticks))
+                    factor = (min_ratio + (1.0 - min_ratio) * pos) if is_fade_in else (1.0 - (1.0 - min_ratio) * pos)
+                    new_vel = max(8, min(127, int(round(vel * factor))))
+                    new_dur = max(1, min(dur, total_ticks - nt))
+                    faded_notes.append((nt, new_dur, key, new_vel))
+                for ct, ccode, cval in base_ctrls:
+                    nct = ct + offset
+                    if nct < total_ticks:
+                        rep_ctrls.append((nct, ccode, cval))
+            tr.frames = y2c_ac7.encode_track(
+                faded_notes, prefix, total_ticks, is_drum=tr.in_drum_section, controllers=rep_ctrls
+            )
+            tr.raw_bytes = None
+
+    out.mixr = bytes(new_mixr)
+    _reindex_streams(out)
+    return out
+
+
+def get_ac7_track_settings(ac7_obj: y2c_ac7.Ac7, part_index: int) -> dict:
+    """Decode Casio OTHR starter parameters and high note limit (0xE6) for a harmonic part."""
+    if part_index < 2 or part_index >= y2c_ac7.MIXR_PARTS:
+        raise ValueError("Track chord/limit settings apply only to harmonic parts (Bass, Chord 1-5).")
+    target_track = None
+    for el_idx in [1, 2, 0] + list(range(len(ac7_obj.elements))):
+        if el_idx >= len(ac7_obj.elements):
+            continue
+        for tr in ac7_obj.elements[el_idx].tracks:
+            if tr.part == part_index and not tr.in_drum_section:
+                target_track = tr
+                break
+        if target_track is not None:
+            break
+    if target_track is None:
+        return {
+            "chord_table": 0 if part_index == 2 else 2,
+            "breakpoint": 4 if part_index == 2 else 7,
+            "inversion": 0,
+            "retrigger": 0,
+            "f_root": part_index == 2,
+            "low_limit": 28 if part_index == 2 else 0,
+            "high_limit": 0,
+            "found": False,
+        }
+    st = target_track.starter or b"\x02\x70\x00"
+    high_limit = next((f.val for f in target_track.frames if f.code == 0xE6), 0)
+    return {
+        "chord_table": st[0] & 0xFF,
+        "breakpoint": (st[1] >> 4) & 0x0F,
+        "inversion": (st[1] >> 2) & 0x03,
+        "retrigger": st[1] & 0x03,
+        "f_root": bool(st[2] & 0x80),
+        "low_limit": st[2] & 0x7F,
+        "high_limit": int(high_limit),
+        "found": True,
+    }
+
+
+def edit_ac7_track_settings(
+    ac7_obj: y2c_ac7.Ac7,
+    part_index: int,
+    chord_table: Optional[int] = None,
+    breakpoint_pc: Optional[int] = None,
+    inversion: Optional[int] = None,
+    retrigger: Optional[int] = None,
+    f_root: Optional[bool] = None,
+    low_limit: Optional[int] = None,
+    high_limit: Optional[int] = None,
+    element_indices: Optional[List[int]] = None,
+) -> int:
+    """Update OTHR 3-byte starter parameters and optional 0xE6 high note limit for a harmonic part."""
+    if part_index < 2 or part_index >= y2c_ac7.MIXR_PARTS:
+        raise ValueError("Track chord/limit settings apply only to harmonic parts (Bass, Chord 1-5).")
+    modified = 0
+    for el in ac7_obj.elements:
+        if element_indices is not None and el.index not in element_indices:
+            continue
+        for tr in el.tracks:
+            if tr.part != part_index or tr.in_drum_section:
+                continue
+            st = bytearray(tr.starter if tr.starter and len(tr.starter) == 3 else b"\x02\x70\x00")
+            cur_tbl = st[0] & 0xFF
+            cur_brk = (st[1] >> 4) & 0x0F
+            cur_inv = (st[1] >> 2) & 0x03
+            cur_ret = st[1] & 0x03
+            cur_fr = 1 if (st[2] & 0x80) else 0
+            cur_low = st[2] & 0x7F
+
+            new_tbl = cur_tbl if chord_table is None else max(0, min(14, int(chord_table)))
+            new_brk = cur_brk if breakpoint_pc is None else (int(breakpoint_pc) & 0x0F)
+            new_inv = cur_inv if inversion is None else max(0, min(2, int(inversion)))
+            new_ret = cur_ret if retrigger is None else (int(retrigger) & 0x03)
+            new_fr = cur_fr if f_root is None else (1 if f_root else 0)
+            new_low = cur_low if low_limit is None else max(0, min(127, int(low_limit)))
+            tr.starter = bytes([new_tbl, (new_brk << 4) | (new_inv << 2) | new_ret, (new_fr << 7) | new_low])
+
+            if high_limit is not None:
+                hl = max(0, min(127, int(high_limit)))
+                frames = list(tr.frames)
+                if hl == 0:
+                    frames = [f for f in frames if f.code != 0xE6]
+                else:
+                    found_e6 = False
+                    for idx, f in enumerate(frames):
+                        if f.code == 0xE6:
+                            frames[idx] = y2c_ac7.Frame(f.dt, 0xE6, hl)
+                            found_e6 = True
+                            break
+                    if not found_e6:
+                        insert_at = 0
+                        while insert_at < len(frames) and frames[insert_at].code in (0xE5, 0xB5) and frames[insert_at].dt == 0:
+                            insert_at += 1
+                        frames.insert(insert_at, y2c_ac7.Frame(0, 0xE6, hl))
+                tr.frames = frames
+
+            tr.raw_bytes = None
+            modified += 1
+    if modified and _has_shared_streams(ac7_obj):
+        _reindex_streams(ac7_obj)
+    return modified
+
+
+def shift_or_mirror_ac7_part(
+    ac7_obj: y2c_ac7.Ac7,
+    part_index: int,
+    octave_shift: int = 0,
+    mirror_octave: int = 0,
+    elements: Optional[List[int]] = None,
+) -> int:
+    """Shift notes by octave(s) and/or add mirrored octave notes for a harmonic part."""
+    if part_index < 2 or part_index >= y2c_ac7.MIXR_PARTS:
+        raise ValueError("Octave shift/mirror applies only to harmonic parts (Bass, Chord 1-5).")
+    if octave_shift == 0 and mirror_octave == 0:
+        return 0
+    meter = ac7_obj.meter or (4, 4)
+    tpb = y2c_ac7.ticks_per_bar(*meter)
+    modified = 0
+    for el in ac7_obj.elements:
+        if elements is not None and el.index not in elements:
+            continue
+        for tr in el.tracks:
+            if tr.part != part_index or tr.in_drum_section:
+                continue
+            notes = tr.notes()
+            if not notes:
+                continue
+            prefix = tr.prefix()
+            ctrls = _extract_controllers(tr.frames)
+            total_ticks = max(el.bars * tpb, tr.total_ticks())
+            out_notes = []
+            seen = set()
+            for tick, dur, key, vel in notes:
+                nk = key + 12 * int(octave_shift)
+                if 12 <= nk <= 108:
+                    pair = (tick, nk)
+                    if pair not in seen:
+                        seen.add(pair)
+                        out_notes.append((tick, dur, nk, vel))
+                else:
+                    nk = max(12, min(108, nk))
+                    pair = (tick, nk)
+                    if pair not in seen:
+                        seen.add(pair)
+                        out_notes.append((tick, dur, nk, vel))
+                if mirror_octave:
+                    mk = nk + 12 * int(mirror_octave)
+                    if 12 <= mk <= 108:
+                        mpair = (tick, mk)
+                        if mpair not in seen:
+                            seen.add(mpair)
+                            out_notes.append((tick, dur, mk, vel))
+            tr.frames = y2c_ac7.encode_track(out_notes, prefix, total_ticks, is_drum=False, controllers=ctrls)
+            tr.raw_bytes = None
+            modified += 1
+    if modified and _has_shared_streams(ac7_obj):
+        _reindex_streams(ac7_obj)
+    return modified
+
+
+def merge_ac7_element(
+    dst_ac7: y2c_ac7.Ac7,
+    src_ac7: y2c_ac7.Ac7,
+    src_element_idx: int,
+    dst_element_idx: int,
+) -> y2c_ac7.Ac7:
+    """Copy one element (tracks + MIXR row) from src_ac7 into dst_ac7 (requires matching meter)."""
+    if dst_ac7.meter != src_ac7.meter:
+        dm = f"{dst_ac7.meter[0]}/{dst_ac7.meter[1]}" if dst_ac7.meter else "?"
+        sm = f"{src_ac7.meter[0]}/{src_ac7.meter[1]}" if src_ac7.meter else "?"
+        raise ValueError(f"Cannot merge elements with different time signatures ({dm} vs {sm}).")
+    if not (0 <= src_element_idx < len(src_ac7.elements)):
+        raise ValueError(f"Invalid source element index: {src_element_idx}")
+    if not (0 <= dst_element_idx < len(dst_ac7.elements)):
+        raise ValueError(f"Invalid destination element index: {dst_element_idx}")
+    out = copy.deepcopy(dst_ac7)
+    se = src_ac7.elements[src_element_idx]
+    out.elements[dst_element_idx] = y2c_ac7.Element(
+        index=dst_element_idx,
+        raw=bytes(se.raw),
+        bars=se.bars,
+        codes=list(se.codes),
+        tracks=[_clone_track_with_index(t) for t in se.tracks],
+    )
+    dst_lay = y2c_ac7.mixr_layout(out)
+    src_lay = y2c_ac7.mixr_layout(src_ac7)
+    if dst_lay is not None and src_lay is not None:
+        d_base, d_cnt = dst_lay
+        s_base, s_cnt = src_lay
+        row_len = y2c_ac7.MIXR_PARTS * 6
+        if dst_element_idx < (d_cnt // y2c_ac7.MIXR_PARTS) and src_element_idx < (s_cnt // y2c_ac7.MIXR_PARTS):
+            new_mixr = bytearray(out.mixr)
+            s_off = s_base + src_element_idx * row_len
+            d_off = d_base + dst_element_idx * row_len
+            new_mixr[d_off:d_off + row_len] = src_ac7.mixr[s_off:s_off + row_len]
+            out.mixr = bytes(new_mixr)
+    _reindex_streams(out)
+    return out
 
 
 def split_4var_ac7(

@@ -202,5 +202,34 @@ class ExtendedProbeSafetyTests(unittest.TestCase):
             self.assertIn("E_hbr_rhythms", loaded["phases"])
 
 
+class MusicdatSubfoldersRoundtripTests(unittest.TestCase):
+    @unittest.skipUnless((MUSICDAT_DIR / "CT-X700 Rhythm Archive").is_dir(), "MUSICDAT archive not present")
+    def test_musicdat_archive_and_expansion_248_roundtrip(self):
+        total = 0
+        for sub in ("CT-X700 Rhythm Archive", "CT-X700 Rhythm Expansion Pack"):
+            files = sorted((MUSICDAT_DIR / sub).rglob("*.ac7"))
+            self.assertGreater(len(files), 0, sub)
+            for p in files:
+                raw = p.read_bytes()
+                parsed = y2c_ac7.parse(raw)
+                rebuilt = y2c_ac7.build(parsed)
+                self.assertEqual(rebuilt, raw, f"Roundtrip mismatch on {p}")
+                total += 1
+        self.assertGreaterEqual(total, 248)
+
+    @unittest.skipUnless((MUSICDAT_DIR / "CT-X700 X800 Utility Banks").is_dir(), "MUSICDAT utility banks not present")
+    def test_musicdat_utility_rbk_roundtrip_and_presets(self):
+        from services import rbk_service
+        rbk_files = sorted((MUSICDAT_DIR / "CT-X700 X800 Utility Banks").glob("*.RBK"))
+        self.assertEqual(len(rbk_files), 5)
+        with tempfile.TemporaryDirectory() as tmp:
+            for p in rbk_files:
+                raw = p.read_bytes()
+                model = rbk_service.load_rbk(p)
+                out = Path(tmp) / p.name
+                rbk_service.save_rbk(model, out)
+                self.assertEqual(out.read_bytes(), raw, f"RBK roundtrip mismatch on {p.name}")
+
+
 if __name__ == "__main__":
     unittest.main()

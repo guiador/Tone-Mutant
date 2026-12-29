@@ -103,11 +103,28 @@ final class CtxStudioUi {
         Spinner chordSp = h.spinner(body, I18n.t("Corrección de acordes", "Chord fix"), chordLabels, 0);
 
         List<String> drumLabels = Arrays.asList(
-            I18n.t("Yamaha XG → Casio CT-X (recomendado)", "Yamaha XG -> Casio CT-X (recommended)"),
+            I18n.t("Auto-kit según kit Yamaha (recomendado)", "Auto-kit per Yamaha kit (recommended)"),
+            I18n.t("Yamaha XG → Casio CT-X", "Yamaha XG -> Casio CT-X"),
+            I18n.t("Yamaha Brush → Casio BrushSet", "Yamaha Brush -> Casio BrushSet"),
+            I18n.t("Yamaha Electronic/Dance → CT-X", "Yamaha Electronic/Dance -> CT-X"),
+            I18n.t("Yamaha Orchestra → Casio Orch.Set", "Yamaha Orchestra -> Casio Orch.Set"),
+            I18n.t("Percusión latina (LatinSt1)", "Latin Percussion (LatinSt1)"),
             I18n.t("Estándar + Latino (doble kit)", "Standard + Latin (two-kit)"),
             I18n.t("Identidad (sin remapeo)", "Identity (no remapping)")
         );
         Spinner drumSp = h.spinner(body, I18n.t("Mapa de batería", "Drum map"), drumLabels, 0);
+
+        List<String> effectLabels = Arrays.asList(
+            I18n.t("Auto (Casio Stage #1, recomendado)", "Auto (Casio Stage #1, recommended)"),
+            I18n.t("Ninguno (seco / conservar plantilla)", "None (dry / keep template)"),
+            I18n.t("Balada (Warm Hall #2)", "Ballad (Warm Hall #2)"),
+            I18n.t("Latino / Cumbia (Stage #1)", "Latin / Cumbia (Stage #1)"),
+            I18n.t("Rock (Tight Room #5)", "Rock (Tight Room #5)"),
+            I18n.t("Dance / Electrónico (Tight Room #5)", "Dance / Electronic (Tight Room #5)"),
+            I18n.t("Jazz (Stage #1)", "Jazz (Stage #1)"),
+            I18n.t("Pop (Stage #1)", "Pop (Stage #1)")
+        );
+        Spinner effectSp = h.spinner(body, I18n.t("Perfil de efectos Casio", "Casio effect profile"), effectLabels, 0);
 
         List<String> quantLabels = Arrays.asList(
             I18n.t("Sin cuantizar (conservar groove)", "No quantization (preserve groove)"),
@@ -118,11 +135,12 @@ final class CtxStudioUi {
 
         EditText trEdit = h.edit(body, I18n.t("Transposición (-12 a +12)", "Transpose (-12 to +12)"), "0", true);
         CheckBox remapChk = h.check(body, I18n.t("Usar tabla comunitaria AC7Editor remap.txt", "Use AC7Editor community remap.txt"), true);
+        CheckBox dspChk = h.check(body, I18n.t("Aplicar límite de 2 DSP del CT-X (evita cortes)", "Enforce CT-X 2-DSP limit (prevent drop-out)"), true);
         Spinner slotSp = h.spinner(body, I18n.t("Ranura CT-X para subida directa", "CT-X slot for direct upload"), slotLabels(), 6);
 
         h.button(body, I18n.t("Convertir y preparar archivo AC7", "Convert & prepare AC7 file"), () -> {
             if (app.loadedStyBytes == null) throw new IllegalStateException(I18n.t("Abra primero un archivo .STY", "Open a .STY file first"));
-            StyConverter.Options opt = buildOptions(app, modelSp, nameEdit, varSp, chordSp, drumSp, quantSp, trEdit, remapChk);
+            StyConverter.Options opt = buildOptions(app, modelSp, nameEdit, varSp, chordSp, drumSp, effectSp, quantSp, trEdit, remapChk, dspChk);
             byte[] styData = app.loadedStyBytes;
             String styName = app.loadedStyName;
             h.run(I18n.t("Convertir estilo Yamaha", "Convert Yamaha style"), () -> {
@@ -141,7 +159,7 @@ final class CtxStudioUi {
         h.button(body, I18n.t("Convertir y subir directo al CT-X800", "Convert & upload directly to CT-X800"), () -> {
             if (app.loadedStyBytes == null) throw new IllegalStateException(I18n.t("Abra primero un archivo .STY", "Open a .STY file first"));
             int slot = slotSp.getSelectedItemPosition();
-            StyConverter.Options opt = buildOptions(app, modelSp, nameEdit, varSp, chordSp, drumSp, quantSp, trEdit, remapChk);
+            StyConverter.Options opt = buildOptions(app, modelSp, nameEdit, varSp, chordSp, drumSp, effectSp, quantSp, trEdit, remapChk, dspChk);
             if ("split".equals(opt.variationMode)) opt.variationMode = "v1_v2";
             h.confirm(
                 I18n.t("Confirmar subida de ritmo", "Confirm rhythm upload"),
@@ -170,19 +188,21 @@ final class CtxStudioUi {
     }
 
     private static StyConverter.Options buildOptions(ToneApp app, Spinner modelSp, EditText nameEdit, Spinner varSp,
-            Spinner chordSp, Spinner drumSp, Spinner quantSp, EditText trEdit, CheckBox remapChk) {
+            Spinner chordSp, Spinner drumSp, Spinner effectSp, Spinner quantSp, EditText trEdit, CheckBox remapChk, CheckBox dspChk) {
         StyConverter.Options opt = new StyConverter.Options();
         opt.targetModel = (String) modelSp.getSelectedItem();
         opt.rhythmName = nameEdit.getText().toString().trim();
         opt.variationMode = StyConverter.VARIATION_MODES[varSp.getSelectedItemPosition()];
         opt.chordFix = StyConverter.CHORD_FIX_CHOICES[chordSp.getSelectedItemPosition()];
         opt.drumMapName = StyConverter.DRUM_MAP_CHOICES[drumSp.getSelectedItemPosition()];
+        opt.effectProfile = StyConverter.EFFECT_PROFILE_CHOICES[effectSp.getSelectedItemPosition()];
         opt.drumQuantize = StyConverter.DRUM_QUANTIZE_CHOICES[quantSp.getSelectedItemPosition()];
         String ts = trEdit.getText().toString().trim();
         int trVal = ts.isEmpty() ? 0 : Integer.parseInt(ts);
         if (trVal < -12 || trVal > 12) throw new IllegalArgumentException(I18n.t("Transposición: -12 a +12", "Transpose: -12 to +12"));
         opt.transpose = trVal;
         opt.useCommunityRemap = remapChk.isChecked();
+        opt.enforceDspBudget = dspChk.isChecked();
         opt.templateAc7 = app.loadedTemplateBytes;
         opt.drumDedupeWindow = 4;
         return opt;
@@ -231,6 +251,85 @@ final class CtxStudioUi {
                 app.status = I18n.f("Se remapearon %d registros de tono.", "Remapped %d tone records.", ch);
                 h.refreshUi();
             });
+            if (ac7.elements.size() >= 12) {
+                h.button(body, I18n.t("Intercambiar variaciones (V3/V4 ↔ V1/V2)", "Swap variations (V3/V4 <-> V1/V2)"), () -> {
+                    app.loadedAc7 = Ac7Codec.swapVariationBlocks(ac7);
+                    app.status = I18n.t("Bloques V3/V4 y V1/V2 intercambiados.", "Swapped V3/V4 and V1/V2 blocks.");
+                    h.refreshUi();
+                });
+            }
+            h.heading(I18n.t("Fade-In / Fade-Out (Intro/Final)", "Intro/Ending Fade-In / Fade-Out"));
+            List<String> fadeTargets = Arrays.asList(
+                I18n.t("Final (Fade-Out)", "Ending (Fade-Out)"),
+                I18n.t("Intro (Fade-In)", "Intro (Fade-In)"),
+                I18n.t("Ambos (Intro + Final)", "Both (Intro + Ending)")
+            );
+            Spinner ftSp = h.spinner(body, I18n.t("Destino del fade", "Fade target"), fadeTargets, 0);
+            List<String> fadeSources = Arrays.asList(
+                I18n.t("Intro/Final existentes", "Existing Intro/Ending"),
+                I18n.t("Copiar Variación 1", "Copy Variation 1"),
+                I18n.t("Copiar Variación 2", "Copy Variation 2")
+            );
+            Spinner fsSp = h.spinner(body, I18n.t("Origen del fade", "Fade source"), fadeSources, 0);
+            EditText repEd = h.edit(body, I18n.t("Repeticiones (1–4)", "Repeats (1–4)"), "2", true);
+            EditText minVelEd = h.edit(body, I18n.t("Velocidad mínima (%)", "Min velocity (%)"), "12", true);
+            h.button(body, I18n.t("Aplicar fade y preparar copia AC7", "Apply fade & prepare AC7 copy"), () -> {
+                String[] tKeys = {"ending", "intro", "both"};
+                String[] sKeys = {"self", "var1", "var2"};
+                Ac7Codec.Ac7 faded = Ac7Codec.applyFade(
+                    ac7,
+                    tKeys[ftSp.getSelectedItemPosition()],
+                    sKeys[fsSp.getSelectedItemPosition()],
+                    Integer.parseInt(repEd.getText().toString().trim()),
+                    Integer.parseInt(minVelEd.getText().toString().trim())
+                );
+                String fn = CtxCatalog.sanitizeFatFilename((ac7.name().isEmpty() ? "RHYTHM" : ac7.name()) + "_fade.AC7");
+                app.publish(Ac7Codec.build(faded), fn, "application/octet-stream");
+                h.savePrepared();
+            });
+
+            h.heading(I18n.t("Ajustes de pista y octava (partes armónicas)", "Track Settings & Octave (harmonic parts)"));
+            int initPart = Math.max(2, partSp.getSelectedItemPosition());
+            Ac7Codec.TrackSettings ts = Ac7Codec.getTrackSettings(ac7, initPart);
+            EditText tblEd = h.edit(body, I18n.t("Tabla de acordes (0–14)", "Chord table (0–14)"), Integer.toString(ts.chordTable), true);
+            EditText brkEd = h.edit(body, I18n.t("Punto de quiebre (0=C..11=B)", "Breakpoint (0=C..11=B)"), Integer.toString(ts.breakpoint), true);
+            EditText lowEd = h.edit(body, I18n.t("Límite bajo MIDI (0–127)", "Low limit MIDI (0–127)"), Integer.toString(ts.lowLimit), true);
+            EditText highEd = h.edit(body, I18n.t("Límite alto MIDI (0=no)", "High limit MIDI (0=off)"), Integer.toString(ts.highLimit), true);
+            CheckBox frootChk = h.check(body, I18n.t("Forzar fundamental (F-Root)", "Force root (F-Root)"), ts.fRoot);
+            EditText octEd = h.edit(body, I18n.t("Cambio de octava (-2 a +2)", "Octave shift (-2 to +2)"), "0", true);
+            EditText mirEd = h.edit(body, I18n.t("Octava espejo (-2 a +2, 0=no)", "Mirror octave (-2 to +2, 0=off)"), "0", true);
+            h.button(body, I18n.t("Aplicar ajustes de pista/octava", "Apply track/octave settings"), () -> {
+                int pi = partSp.getSelectedItemPosition();
+                if (pi < 2) throw new IllegalArgumentException(I18n.t("Elija Bajo o Acorde 1–5.", "Select Bass or Chord 1–5."));
+                int n1 = Ac7Codec.editTrackSettings(ac7, pi,
+                    Integer.parseInt(tblEd.getText().toString().trim()),
+                    Integer.parseInt(brkEd.getText().toString().trim()),
+                    null, null, frootChk.isChecked(),
+                    Integer.parseInt(lowEd.getText().toString().trim()),
+                    Integer.parseInt(highEd.getText().toString().trim()));
+                int oShift = Integer.parseInt(octEd.getText().toString().trim());
+                int mShift = Integer.parseInt(mirEd.getText().toString().trim());
+                int n2 = (oShift != 0 || mShift != 0) ? Ac7Codec.shiftOrMirrorPart(ac7, pi, oShift, mShift) : 0;
+                app.status = I18n.f("Actualizadas %d pista(s); octava aplicada en %d.", "Updated %d track(s); octave applied to %d.", n1, n2);
+                h.refreshUi();
+            });
+
+            h.heading(I18n.t("Combinar variación desde otro AC7", "Merge variation from another AC7"));
+            h.button(body, I18n.t("Elegir AC7 de origen...", "Choose source AC7..."), () -> h.openDoc(9, "*/*"));
+            if (app.loadedMergeAc7Bytes != null) {
+                h.text(body, I18n.t("Origen: ", "Source: ") + app.loadedMergeAc7Name);
+                List<String> elNames = Arrays.asList(Ac7Codec.ELEMENT_ROLES);
+                Spinner srcElSp = h.spinner(body, I18n.t("Elemento origen", "Source element"), elNames, 1);
+                Spinner dstElSp = h.spinner(body, I18n.t("Elemento destino", "Destination element"),
+                    elNames.subList(0, Math.min(elNames.size(), ac7.elements.size())), Math.min(1, ac7.elements.size() - 1));
+                h.button(body, I18n.t("Combinar elemento seleccionado", "Merge selected element"), () -> {
+                    Ac7Codec.Ac7 srcAc7 = Ac7Codec.parse(app.loadedMergeAc7Bytes);
+                    app.loadedAc7 = Ac7Codec.mergeElement(ac7, srcAc7, srcElSp.getSelectedItemPosition(), dstElSp.getSelectedItemPosition());
+                    app.status = I18n.t("Variación combinada correctamente.", "Variation merged successfully.");
+                    h.refreshUi();
+                });
+            }
+
             h.button(body, I18n.t("Preparar AC7 para guardar...", "Prepare AC7 to save..."), () -> {
                 byte[] out = Ac7Codec.build(ac7);
                 String fn = CtxCatalog.sanitizeFatFilename(app.loadedAc7Name.isEmpty() ? ac7.name() : app.loadedAc7Name);
@@ -313,7 +412,24 @@ final class CtxStudioUi {
         int[] v = slot.getVolumes();
         int[] pan = slot.getPans();
         String model = bank.toneModel();
-        h.text(body, "U1: " + patchName(app, model, p[1], p[0]) + " | U2: " + patchName(app, model, p[3], p[2]) + " | L: " + patchName(app, model, p[5], p[4]));
+        boolean isCdp = bank.keyboard != null && bank.keyboard.startsWith("CDP");
+        h.text(body, "U1: " + patchName(app, model, p[1], p[0]) + (app.ctxCatalog.isForcedStereo(p[1], p[0], isCdp) ? " [FS]" : "")
+            + " | U2: " + patchName(app, model, p[3], p[2]) + (app.ctxCatalog.isForcedStereo(p[3], p[2], isCdp) ? " [FS]" : "")
+            + " | L: " + patchName(app, model, p[5], p[4]) + (app.ctxCatalog.isForcedStereo(p[5], p[4], isCdp) ? " [FS]" : ""));
+        List<String> presetLabels = Arrays.asList(I18n.isSpanish() ? RbkCodec.UTILITY_PRESET_LABELS_ES : RbkCodec.UTILITY_PRESET_LABELS_EN);
+        Spinner presetSp = h.spinner(body, I18n.t("Plantilla de utilidad (U1/U2/L)", "Utility preset (U1/U2/L)"), presetLabels, 0);
+        h.button(body, I18n.t("Aplicar plantilla de utilidad", "Apply utility preset"), () -> {
+            String key = RbkCodec.UTILITY_PRESET_KEYS[presetSp.getSelectedItemPosition()];
+            List<String> warns = RbkCodec.applyUtilityPreset(bank, key, app.ctxCatalog);
+            app.status = warns.isEmpty()
+                ? I18n.t("Plantilla de utilidad aplicada sin advertencias.", "Utility preset applied with no warnings.")
+                : I18n.f("Plantilla aplicada con %d aviso(s) de estéreo forzado.", "Preset applied with %d forced-stereo warning(s).", warns.size());
+            h.refreshUi();
+        });
+        List<String> fsWarnings = RbkCodec.auditForcedStereo(bank, app.ctxCatalog);
+        if (!fsWarnings.isEmpty()) {
+            h.text(body, "⚠ " + String.join(" | ", fsWarnings));
+        }
         EditText vu1 = h.edit(body, "U1 " + I18n.t("Volumen (0–127)", "Volume (0–127)"), Integer.toString(v[0]), true);
         EditText pu1 = h.edit(body, "U1 " + I18n.t("Paneo (0–127)", "Pan (0–127)"), Integer.toString(pan[0]), true);
         EditText vu2 = h.edit(body, "U2 " + I18n.t("Volumen (0–127)", "Volume (0–127)"), Integer.toString(v[1]), true);

@@ -6,8 +6,21 @@ import java.util.*;
 public final class StyConverter {
     public static final String[] VARIATION_MODES = {"v1_v2", "v3_v4", "v1_v4", "split", "all_4var"};
     public static final String[] CHORD_FIX_CHOICES = {"casm-7th", "maj7-to-maj", "maj7-drop", "none"};
-    public static final String[] DRUM_MAP_CHOICES = {"yamaha-xg-ctx", "twokit-std-latin", "identity"};
+    public static final String[] DRUM_MAP_CHOICES = {
+        "auto-kit",
+        "yamaha-xg-ctx",
+        "yamaha-brush-ctx",
+        "yamaha-elec-dance-ctx",
+        "yamaha-orch-ctx",
+        "yamaha-latin-perc-ctx",
+        "twokit-std-latin",
+        "identity"
+    };
     public static final String[] DRUM_QUANTIZE_CHOICES = {"none", "1/16", "1/32"};
+    public static final String[] EFFECT_PROFILE_CHOICES = {"auto", "none", "ballad", "latin", "rock", "dance", "jazz", "pop"};
+    private static final Set<Integer> LATIN_PERC_KEYS = new HashSet<>(Arrays.asList(
+        54, 56, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 73, 74, 75, 76, 77, 82
+    ));
 
     private static final Map<String, String> ELEMENT_MAP;
     static {
@@ -29,12 +42,14 @@ public final class StyConverter {
         public String rhythmName = "";
         public String variationMode = "v1_v2";
         public String chordFix = "casm-7th";
-        public String drumMapName = "yamaha-xg-ctx";
+        public String drumMapName = "auto-kit";
         public int drumDedupeWindow = 4;
         public String drumQuantize = "none";
         public int transpose = 0;
         public boolean useCommunityRemap = true;
         public boolean preserveControllers = true;
+        public String effectProfile = "auto";
+        public boolean enforceDspBudget = true;
         public byte[] templateAc7 = null;
     }
 
@@ -537,10 +552,16 @@ public final class StyConverter {
             }
         }
 
-        CtxCatalog.DrumMap dmap = cat.getDrumMap(opt.drumMapName);
-        int[] dr = remapDrums(r, dmap, Math.max(0, opt.drumDedupeWindow));
-        res.log.add(String.format(Locale.ROOT, "Drum map '%s' (dedupe=%dt): dropped=%d, merged=%d, moved=%d",
-            dmap.name, opt.drumDedupeWindow, dr[0], dr[1], dr[2]));
+        Map<String, Integer> autoKits = null;
+        CtxCatalog.DrumMap dmap = null;
+        if ("auto-kit".equals(opt.drumMapName)) {
+            autoKits = applyAutoKitDrums(r, cat, opt.targetModel, Math.max(0, opt.drumDedupeWindow), res.log);
+        } else {
+            dmap = cat.getDrumMap(opt.drumMapName);
+            int[] dr = remapDrums(r, dmap, Math.max(0, opt.drumDedupeWindow));
+            res.log.add(String.format(Locale.ROOT, "Drum map '%s' (dedupe=%dt): dropped=%d, merged=%d, moved=%d",
+                dmap.name, opt.drumDedupeWindow, dr[0], dr[1], dr[2]));
+        }
         if (opt.drumQuantize != null && !"none".equals(opt.drumQuantize)) {
             int q = quantizeDrums(r, opt.drumQuantize);
             res.log.add("Quantized drums to " + opt.drumQuantize + ": shifted " + q + " hit(s).");
@@ -557,11 +578,13 @@ public final class StyConverter {
         int oct = clampOctaves(r);
         if (oct > 0) res.log.add("Normalized melodic octaves: folded " + oct + " note(s).");
 
-        // Map melodic tones + optional AC7Editor remap.txt + drum kits
-        Map<String, Integer> explicitKits = dmap.partKits;
+        // Map melodic tones + optional AC7Editor remap.txt + PSR/XG voice table + drum kits
+        Map<String, Integer> explicitKits = autoKits != null ? autoKits : (dmap != null ? dmap.partKits : Collections.emptyMap());
+        int psrHits = 0;
         for (IrEl el : r.elements.values()) {
             for (Part p : el.parts.values()) {
                 if (p.isDrum()) {
+                    if (autoKits != null && p.casioBank >= 0 && p.casioProg >= 0) continue;
                     CtxCatalog.ToneMapping km = explicitKits.containsKey(p.role)
                         ? cat.mapToneToModel(CtxCatalog.DRUM_BANK, explicitKits.get(p.role), opt.targetModel)
                         : cat.mapYamahaDrumKit(p.msb, p.lsb, p.tone, opt.targetModel);
@@ -569,9 +592,11 @@ public final class StyConverter {
                 } else {
                     CtxCatalog.ToneMapping tm = cat.mapToneToModel(0, p.tone, opt.targetModel);
                     p.casioBank = tm.dstBank; p.casioProg = tm.dstProgram; p.casioName = tm.dstName;
+                    boolean hitRemap = false;
                     if (opt.useCommunityRemap) {
                         CtxCatalog.RemapEntry re = cat.lookupCommunityRemap(p.msb, p.lsb, p.tone);
                         if (re != null) {
+                            hitRemap = true;
                             CtxCatalog.ToneMapping cm = cat.mapToneToModel(re.dstBank, re.dstProg, opt.targetModel);
                             p.casioBank = cm.dstBank; p.casioProg = cm.dstProgram; p.casioName = cm.dstName;
                             if (re.megaVoice && re.maxVelocity != null) {
@@ -588,9 +613,19 @@ public final class StyConverter {
                             }
                         }
                     }
+                    if (!hitRemap) {
+                        int[] psrPair = cat.lookupPsrVoice(p.msb, p.lsb, p.tone);
+                        if (psrPair != null && psrPair.length == 2) {
+                            CtxCatalog.ToneMapping pm = cat.mapToneToModel(psrPair[0], psrPair[1], opt.targetModel);
+                            p.casioBank = pm.dstBank; p.casioProg = pm.dstProgram; p.casioName = pm.dstName;
+                            psrHits++;
+                        }
+                    }
                 }
             }
         }
+        if (psrHits > 0) res.log.add("PSR/XG voice table refined " + psrHits + " melodic part(s).");
+        if (opt.enforceDspBudget) enforceDspBudget(r, cat, opt.targetModel, res.log);
 
         // Write rhythm tracks into AC7
         int tpb = Ac7Codec.ticksPerBar(r.num, r.den);
@@ -667,6 +702,7 @@ public final class StyConverter {
                 if (p.casioProg >= 0 && p.casioBank >= 0) Ac7Codec.setTone(ac7, p.role, p.casioProg, p.casioBank, only);
             }
         }
+        applyEffectProfile(ac7, cat, opt.effectProfile, res.log);
 
         int maxLen = cat.displayNameLen(opt.targetModel);
         String stem = sourceName == null ? "RHYTHM" : sourceName.replaceFirst("\\.[^.]+$", "");
@@ -699,5 +735,134 @@ public final class StyConverter {
             res.log.add("Built " + fn + " (" + b.length + " bytes, name=" + finalName + ")");
         }
         return res;
+    }
+
+    private static Map<String, Integer> applyAutoKitDrums(Rhythm r, CtxCatalog cat, String targetModel,
+                                                          int dedupeWindow, List<String> log) {
+        Map<String, Integer> resolved = new HashMap<>();
+        for (String role : new String[]{"perc", "drum"}) {
+            Map<Integer, Integer> hist = new HashMap<>();
+            Map<String, Integer> votes = new HashMap<>();
+            int totalNotes = 0;
+            for (IrEl el : r.elements.values()) {
+                Part p = el.parts.get(role);
+                if (p == null || !p.isDrum() || p.notes.isEmpty()) continue;
+                String vk = p.msb + ":" + p.lsb + ":" + p.tone;
+                votes.put(vk, votes.getOrDefault(vk, 0) + p.notes.size());
+                for (Note n : p.notes) { hist.put(n.key, hist.getOrDefault(n.key, 0) + 1); totalNotes++; }
+            }
+            if (votes.isEmpty()) continue;
+            String topKey = Collections.max(votes.entrySet(), Map.Entry.comparingByValue()).getKey();
+            String[] seg = topKey.split(":");
+            int msb = Integer.parseInt(seg[0]), lsb = Integer.parseInt(seg[1]), prog = Integer.parseInt(seg[2]);
+            CtxCatalog.ToneMapping km = cat.mapYamahaDrumKit(msb, lsb, prog, targetModel);
+            int dstBank = km.dstBank, dstProg = km.dstProgram;
+            String dstName = km.dstName;
+
+            int latinCount = 0;
+            for (Map.Entry<Integer, Integer> en : hist.entrySet()) {
+                if (LATIN_PERC_KEYS.contains(en.getKey())) latinCount += en.getValue();
+            }
+            boolean promoted = false;
+            if ("perc".equals(role) && totalNotes >= 6 && (latinCount / (double) totalNotes) >= 0.65
+                && msb == 127 && (prog == 0 || prog == 1 || prog == 8 || prog == 16 || prog == 24 || prog == 80)) {
+                Catalog.Instrument latinInst = cat.lookup(targetModel, CtxCatalog.DRUM_BANK, 49);
+                if (latinInst != null) {
+                    dstBank = CtxCatalog.DRUM_BANK; dstProg = latinInst.program; dstName = latinInst.name;
+                    promoted = true;
+                }
+            }
+
+            String mapName = "yamaha-xg-ctx";
+            if (msb == 127 && prog == 40) mapName = "yamaha-brush-ctx";
+            else if (msb == 127 && prog == 48) mapName = "yamaha-orch-ctx";
+            else if (msb == 127 && (prog == 24 || prog == 25 || prog == 27 || prog == 58 || prog == 59 || prog == 64 || prog == 112)) {
+                mapName = "yamaha-elec-dance-ctx";
+            }
+            CtxCatalog.DrumMap dm = cat.getDrumMap(mapName);
+            int dropped = 0, merged = 0;
+            for (IrEl el : r.elements.values()) {
+                Part p = el.parts.get(role);
+                if (p == null || !p.isDrum()) continue;
+                List<Note> kept = new ArrayList<>();
+                for (Note n : p.notes) {
+                    Object mapped = dm.apply(n.key, role);
+                    if (mapped == null) dropped++;
+                    else if (mapped instanceof CtxCatalog.MoveTarget) {
+                        n.key = ((CtxCatalog.MoveTarget) mapped).key;
+                        kept.add(n);
+                    } else {
+                        n.key = (Integer) mapped;
+                        kept.add(n);
+                    }
+                }
+                int before = kept.size();
+                p.notes = dedupe(kept, dedupeWindow);
+                merged += Math.max(0, before - p.notes.size());
+                p.casioBank = dstBank; p.casioProg = dstProg; p.casioName = dstName;
+            }
+            resolved.put(role, dstProg);
+            log.add(String.format(Locale.ROOT, "Auto-kit %s: Yamaha (%d/%d/%d) -> %s (B%d:P%d) via '%s'%s (dropped=%d, merged=%d)",
+                role, msb, lsb, prog, dstName, dstBank, dstProg, mapName, promoted ? " [Latin auto-promoted]" : "", dropped, merged));
+        }
+        return resolved;
+    }
+
+    private static void enforceDspBudget(Rhythm r, CtxCatalog cat, String targetModel, List<String> log) {
+        List<String[]> dspRoles = new ArrayList<>(); // [role, totalNotes, prog]
+        for (String role : new String[]{"bass", "chord1", "chord2", "chord3", "chord4", "chord5"}) {
+            Map<Integer, Integer> dspVotes = new HashMap<>();
+            int totalNotes = 0;
+            for (IrEl el : r.elements.values()) {
+                Part p = el.parts.get(role);
+                if (p == null || p.isDrum() || p.casioBank < 0 || p.casioProg < 0) continue;
+                totalNotes += p.notes.size();
+                if (cat.isDspTone(p.casioBank, p.casioProg)) {
+                    int key = (p.casioBank << 8) | p.casioProg;
+                    dspVotes.put(key, dspVotes.getOrDefault(key, 0) + Math.max(1, p.notes.size()));
+                }
+            }
+            if (dspVotes.isEmpty()) continue;
+            int bestKey = Collections.max(dspVotes.entrySet(), Map.Entry.comparingByValue()).getKey();
+            int bestBank = bestKey >> 8, bestProg = bestKey & 0xFF;
+            if (dspVotes.size() >= 2) {
+                Catalog.Instrument inst = cat.lookup(targetModel, bestBank, bestProg);
+                String bname = inst != null ? inst.name : ("B" + bestBank + ":P" + bestProg);
+                for (IrEl el : r.elements.values()) {
+                    Part p = el.parts.get(role);
+                    if (p != null && !p.isDrum() && p.casioBank >= 0) {
+                        p.casioBank = bestBank; p.casioProg = bestProg; p.casioName = bname;
+                    }
+                }
+                log.add("DSP drop-out prevention on " + role + ": unified to " + bname);
+            }
+            dspRoles.add(new String[]{role, Integer.toString(totalNotes), Integer.toString(bestProg)});
+        }
+        if (dspRoles.size() > 2) {
+            dspRoles.sort((a, b) -> Integer.compare(Integer.parseInt(b[1]), Integer.parseInt(a[1])));
+            for (int i = 2; i < dspRoles.size(); i++) {
+                String role = dspRoles.get(i)[0];
+                int prog = Integer.parseInt(dspRoles.get(i)[2]);
+                CtxCatalog.ToneMapping nd = cat.bestNonDspTone(targetModel, prog);
+                for (IrEl el : r.elements.values()) {
+                    Part p = el.parts.get(role);
+                    if (p != null && !p.isDrum() && p.casioBank >= 0 && cat.isDspTone(p.casioBank, p.casioProg)) {
+                        p.casioBank = nd.dstBank; p.casioProg = nd.dstProgram; p.casioName = nd.dstName;
+                    }
+                }
+                log.add("DSP budget (max 2): downgraded " + role + " -> non-DSP " + nd.dstName);
+            }
+        }
+    }
+
+    private static void applyEffectProfile(Ac7Codec.Ac7 ac7, CtxCatalog cat, String effectProfile, List<String> log) {
+        if (effectProfile == null || effectProfile.isEmpty() || "none".equals(effectProfile)) return;
+        CtxCatalog.EffectProfile ep = cat.effectProfiles.get(effectProfile);
+        if (ep == null) return;
+        if (ep.headerTlv != null && ep.headerTlv.length > 0) Ac7Codec.setHeaderDspTlv(ac7, ep.headerTlv);
+        for (Map.Entry<String, int[]> en : ep.mix.entrySet()) {
+            Ac7Codec.setMix(ac7, en.getKey(), null, null, null, en.getValue()[0], en.getValue()[1]);
+        }
+        log.add("Applied Casio effect profile '" + effectProfile + "' (" + ep.label + ").");
     }
 }

@@ -253,6 +253,8 @@ class Ac7:
     drum_head: bytes = b""           # DRUM tag+len+unknown, rebuilt on write
     othr_head: bytes = b""
     elements: list = field(default_factory=list)
+    drum_streams: list = field(default_factory=list)
+    othr_streams: list = field(default_factory=list)
 
     @property
     def name(self):
@@ -480,11 +482,15 @@ def parse(data: bytes) -> Ac7:
 
     _, _, dspans = _section(data, drum_o)
     _, _, ospans = _section(data, othr_o)
+    ac7.drum_streams = [data[so:so + ss] for so, ss in dspans]
+    ac7.othr_streams = [data[so:so + ss] for so, ss in ospans]
 
     di = oi = 0
     for i, off in enumerate(eoffs):
         ln = struct.unpack_from("<H", data, off + 4)[0]
-        body, _ = read_tlv(data, off + 6, off + ln)
+        span_end = eoffs[i + 1] if i + 1 < count else mixr_o
+        el_len = max(ln, span_end - off) if span_end > off else ln
+        body, _ = read_tlv(data, off + 6, off + el_len)
         fields = {}
         for pid, val in body:
             fields.setdefault(pid, []).append(val)
@@ -493,7 +499,7 @@ def parse(data: bytes) -> Ac7:
         p20 = fields.get(0x20, [b""])[0]
         idx = stream_index(p20)
         use_idx = len(idx) == len(codes)
-        el = Element(i, data[off:off + ln], bars, codes)
+        el = Element(i, data[off:off + el_len], bars, codes)
         in_drum = _drum_positions(codes, p20, di, oi, len(dspans), len(ospans))
         for j, c in enumerate(codes):
             if j in in_drum:
@@ -516,7 +522,7 @@ def parse(data: bytes) -> Ac7:
                                    stream_idx=sidx, raw_bytes=data[so:so + ss],
                                    starter=starter))
         ac7.elements.append(el)
-    if di != len(dspans) or oi != len(ospans):
+    if di > len(dspans) or oi > len(ospans):
         raise ValueError(f"stream allocation mismatch: DRUM {di}/{len(dspans)} "
                          f"OTHR {oi}/{len(ospans)}")
     return ac7
@@ -526,11 +532,26 @@ def parse(data: bytes) -> Ac7:
 # build
 # --------------------------------------------------------------------------
 
-def _build_section(head, tracks):
+def _section_bodies(ac7: Ac7, section: str) -> list[bytes]:
+    """Return ordered raw stream payloads for DRUM or OTHR, preserving shared/orphan streams."""
+    want_drum = section == "DRUM"
+    base = ac7.drum_streams if want_drum else ac7.othr_streams
+    tracks = [t for el in ac7.elements for t in el.tracks if t.in_drum_section == want_drum]
+    if base and all(t.stream_idx is not None and 0 <= t.stream_idx < len(base) for t in tracks):
+        bodies = list(base)
+        for t in tracks:
+            tb = (t.raw_bytes if t.raw_bytes is not None
+                  else (t.starter or b"") + b"".join(f.bytes() for f in t.frames))
+            if t.raw_bytes is None or tb != bodies[t.stream_idx]:
+                bodies[t.stream_idx] = tb
+        return bodies
+    return [t.raw_bytes if t.raw_bytes is not None
+            else (t.starter or b"") + b"".join(f.bytes() for f in t.frames)
+            for t in ac7.tracks_in(section)]
+
+
+def _build_section(head, bodies):
     """tag+len+unknown from `head`, then count, offset table and payload."""
-    bodies = [t.raw_bytes if t.raw_bytes is not None
-              else (t.starter or b"") + b"".join(f.bytes() for f in t.frames)
-              for t in tracks]
     cnt = len(bodies)
     table_at = 10
     data_at = table_at + 4 * cnt
@@ -573,10 +594,10 @@ def build(ac7: Ac7) -> bytes:
             struct.pack_into("<I", mixr_bytes, 10 + 4 * i, mixr_off + m_base + 6 * i)
     body += mixr_bytes
     drum_off = head_len + len(body)
-    drum, doffs, _ = _build_section(ac7.drum_head, ac7.tracks_in("DRUM"))
+    drum, doffs, _ = _build_section(ac7.drum_head, _section_bodies(ac7, "DRUM"))
     body += drum
     othr_off = head_len + len(body)
-    othr, ooffs, _ = _build_section(ac7.othr_head, ac7.tracks_in("OTHR"))
+    othr, ooffs, _ = _build_section(ac7.othr_head, _section_bodies(ac7, "OTHR"))
     body += othr
 
     out = bytearray(MAGIC)
@@ -942,6 +963,42 @@ def set_tempo(ac7: Ac7, bpm):
         o += 2 + ln
     ac7.file_params = bytes(fp)
     return hits
+
+
+def set_header_dsp_tlv(ac7: Ac7, dsp_tlv_bytes: bytes) -> bool:
+    """Replace file-level TLV atoms >= 0x40 (Master Reverb/Chorus/Delay) and update dir_head."""
+    if not dsp_tlv_bytes:
+        return False
+    kept = bytearray()
+    fp = ac7.file_params
+    o = 0
+    while o < len(fp):
+        pid = fp[o]
+        if pid == META:
+            break
+        if o + 1 >= len(fp):
+            break
+        ln = fp[o + 1]
+        end = o + 2 + ln
+        if end > len(fp):
+            break
+        if pid < 0x40:
+            kept.extend(fp[o:end])
+        o = end
+    kept.extend(dsp_tlv_bytes)
+    kept.extend(bytes([META, 0x00]))
+    ac7.file_params = bytes(kept)
+    if len(ac7.dir_head) >= 7:
+        common_size = (
+            len(ac7.dir_head)
+            + 4 * len(ac7.elements)
+            + len(ac7.file_params)
+            + sum(len(el.raw) for el in ac7.elements)
+        )
+        dh = bytearray(ac7.dir_head)
+        struct.pack_into("<H", dh, 4, common_size)
+        ac7.dir_head = bytes(dh)
+    return True
 
 
 # --------------------------------------------------------------------------

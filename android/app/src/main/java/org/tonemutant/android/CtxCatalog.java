@@ -14,20 +14,47 @@ public final class CtxCatalog {
     public static final int MAX_AC7_BYTES = 65536;
 
     public static final Map<Integer, Integer> YAMAHA_TO_CTX_DRUM_KIT;
+    public static final Map<Integer, Integer> YAMAHA_MSB126_TO_CTX_DRUM_KIT;
     static {
         Map<Integer, Integer> m = new HashMap<>();
-        m.put(0, 0);    // Standard Kit 1 -> Standrd1
-        m.put(1, 1);    // Standard Kit 2 -> Standrd2
-        m.put(8, 8);    // Room Kit       -> Room Set
-        m.put(16, 16);  // Power Kit      -> PowerSet
-        m.put(24, 24);  // Electronic Kit -> Elec.Set
-        m.put(25, 25);  // Analog Kit     -> DrmMchn1
-        m.put(27, 27);  // Dance Kit      -> Dance 2
-        m.put(32, 32);  // Jazz Kit       -> Jazz Set
-        m.put(40, 40);  // Brush Kit      -> BrushSet
-        m.put(48, 48);  // Orchestra Kit  -> Orch.Set
-        m.put(80, 0);   // SFX Kit        -> Standrd1
+        m.put(0, 0);     // Standard Kit 1 -> Standrd1
+        m.put(1, 1);     // Standard Kit 2 -> Standrd2
+        m.put(8, 8);     // Room Kit       -> Room Set
+        m.put(16, 16);   // Power Kit      -> PowerSet
+        m.put(17, 17);   // Rock Kit       -> Rock Set
+        m.put(24, 24);   // Electronic Kit -> Elec.Set
+        m.put(25, 25);   // Analog Kit     -> DrmMchn1
+        m.put(27, 27);   // Dance Kit      -> Dance 2
+        m.put(32, 32);   // Jazz Kit       -> Jazz Set
+        m.put(40, 40);   // Brush Kit      -> BrushSet
+        m.put(48, 48);   // Orchestra Kit  -> Orch.Set
+        m.put(58, 25);   // T8 Kit (808)   -> DrmMchn1
+        m.put(59, 30);   // T9 Kit (909)   -> DrmMchn2
+        m.put(64, 26);   // House Kit      -> Dance 1
+        m.put(80, 1);    // PSR-463 Studio/Live Std -> Standrd2
+        m.put(87, 16);   // Power Kit alt  -> PowerSet
+        m.put(112, 27);  // Dance Kit alt  -> Dance 2
+        m.put(126, 51);  // China Kit 2    -> ChinaSet
         YAMAHA_TO_CTX_DRUM_KIT = Collections.unmodifiableMap(m);
+
+        Map<Integer, Integer> m126 = new HashMap<>();
+        m126.put(0, 0);    // SFX Kit 1      -> Standrd1
+        m126.put(1, 0);    // SFX Kit 2      -> Standrd1
+        m126.put(36, 52);  // Arabic Kit     -> ArabicSt
+        m126.put(39, 54);  // Indian Kit 1   -> IndianSt
+        m126.put(40, 49);  // Cuban Kit      -> LatinSt1
+        m126.put(114, 54); // Indian Kit 2   -> IndianSt
+        m126.put(124, 51); // China Kit 1    -> ChinaSet
+        YAMAHA_MSB126_TO_CTX_DRUM_KIT = Collections.unmodifiableMap(m126);
+    }
+
+    public static final class EffectProfile {
+        public final String key, label;
+        public final byte[] headerTlv;
+        public final Map<String, int[]> mix = new HashMap<>(); // role -> [reverb, chorus]
+        public EffectProfile(String key, String label, byte[] headerTlv) {
+            this.key = key; this.label = label; this.headerTlv = headerTlv;
+        }
     }
 
     public static final class ToneMapping {
@@ -123,11 +150,27 @@ public final class CtxCatalog {
     private final Map<String, Map<Long, Catalog.Instrument>> byModel = new HashMap<>();
     private final Map<String, List<Catalog.Instrument>> listsByModel = new HashMap<>();
     private final Map<Long, String> fullNames = new HashMap<>();
+    private final Set<Long> dspTones = new HashSet<>();
+    private final Map<Long, boolean[]> forcedStereo = new HashMap<>();
+    private final Map<String, int[]> psrVoices = new HashMap<>();
+    private final Map<Integer, int[]> gmFallbackAix = new HashMap<>();
+    public final Map<String, EffectProfile> effectProfiles = new LinkedHashMap<>();
     private final Map<String, RemapEntry> remapTable = new HashMap<>();
     public final Map<String, DrumMap> drumMaps = new LinkedHashMap<>();
 
     public CtxCatalog(Catalog baseCatalog, String ctx800CatalogJson, String remapTxt,
                       String xgDrumMapJson, String twoKitDrumMapJson) {
+        this(baseCatalog, ctx800CatalogJson, remapTxt, xgDrumMapJson, twoKitDrumMapJson, null);
+    }
+
+    public CtxCatalog(Catalog baseCatalog, String ctx800CatalogJson, String remapTxt,
+                      String xgDrumMapJson, String twoKitDrumMapJson, String forcedStereoJson) {
+        this(baseCatalog, ctx800CatalogJson, remapTxt, xgDrumMapJson, twoKitDrumMapJson, forcedStereoJson, null, null);
+    }
+
+    public CtxCatalog(Catalog baseCatalog, String ctx800CatalogJson, String remapTxt,
+                      String xgDrumMapJson, String twoKitDrumMapJson, String forcedStereoJson,
+                      String psrVoicesJson, String effectProfilesJson) {
         this.baseCatalog = baseCatalog;
         for (String m : baseCatalog.models) {
             try {
@@ -146,11 +189,73 @@ public final class CtxCatalog {
                 JSONArray arr = new JSONArray(ctx800CatalogJson);
                 for (int i = 0; i < arr.length(); i++) {
                     JSONObject o = arr.getJSONObject(i);
-                    fullNames.put(bpKey(o.getInt("bank"), o.getInt("program")), o.optString("name", ""));
+                    long k = bpKey(o.getInt("bank"), o.getInt("program"));
+                    fullNames.put(k, o.optString("name", ""));
+                    if (o.optBoolean("dsp", false)) dspTones.add(k);
+                }
+            } catch (JSONException ignored) {}
+        }
+        if (forcedStereoJson != null && !forcedStereoJson.isEmpty()) {
+            try {
+                JSONArray arr = new JSONArray(forcedStereoJson);
+                for (int i = 0; i < arr.length(); i++) {
+                    JSONObject o = arr.getJSONObject(i);
+                    forcedStereo.put(
+                        bpKey(o.getInt("bank"), o.getInt("program")),
+                        new boolean[]{o.optBoolean("mono_ctx", false), o.optBoolean("mono_cdp", false)}
+                    );
                 }
             } catch (JSONException ignored) {}
         }
         if (remapTxt != null && !remapTxt.isEmpty()) parseRemapTable(remapTxt);
+        if (psrVoicesJson != null && !psrVoicesJson.isEmpty()) {
+            try {
+                JSONObject root = new JSONObject(psrVoicesJson);
+                JSONObject vObj = root.optJSONObject("voices");
+                if (vObj != null) {
+                    Iterator<String> ki = vObj.keys();
+                    while (ki.hasNext()) {
+                        String k = ki.next();
+                        JSONArray pair = vObj.getJSONArray(k);
+                        if (pair.length() == 2) psrVoices.put(k, new int[]{pair.getInt(0), pair.getInt(1)});
+                    }
+                }
+                JSONObject gmObj = root.optJSONObject("gm_fallback_aix");
+                if (gmObj != null) {
+                    Iterator<String> ki = gmObj.keys();
+                    while (ki.hasNext()) {
+                        String k = ki.next();
+                        JSONArray pair = gmObj.getJSONArray(k);
+                        if (pair.length() == 2) gmFallbackAix.put(Integer.parseInt(k), new int[]{pair.getInt(0), pair.getInt(1)});
+                    }
+                }
+            } catch (JSONException ignored) {}
+        }
+        if (effectProfilesJson != null && !effectProfilesJson.isEmpty()) {
+            try {
+                JSONObject root = new JSONObject(effectProfilesJson);
+                JSONObject pObj = root.optJSONObject("profiles");
+                if (pObj != null) {
+                    Iterator<String> ki = pObj.keys();
+                    while (ki.hasNext()) {
+                        String k = ki.next();
+                        JSONObject po = pObj.getJSONObject(k);
+                        byte[] hdr = hexToBytes(po.optString("header_tlv_hex", ""));
+                        EffectProfile ep = new EffectProfile(k, po.optString("label", k), hdr);
+                        JSONObject mx = po.optJSONObject("mix");
+                        if (mx != null) {
+                            Iterator<String> ri = mx.keys();
+                            while (ri.hasNext()) {
+                                String role = ri.next();
+                                JSONArray rc = mx.getJSONArray(role);
+                                if (rc.length() == 2) ep.mix.put(role, new int[]{rc.getInt(0), rc.getInt(1)});
+                            }
+                        }
+                        effectProfiles.put(k, ep);
+                    }
+                }
+            } catch (JSONException ignored) {}
+        }
         try {
             if (xgDrumMapJson != null && !xgDrumMapJson.isEmpty()) {
                 drumMaps.put("yamaha-xg-ctx", DrumMap.fromJson(xgDrumMapJson));
@@ -214,6 +319,16 @@ public final class CtxCatalog {
         return (fn != null && !fn.isEmpty()) ? fn : fallback;
     }
 
+    public boolean isDspTone(int bank, int prog) {
+        return dspTones.contains(bpKey(bank, prog));
+    }
+
+    public boolean isForcedStereo(int bank, int prog, boolean isCdp) {
+        boolean[] entry = forcedStereo.get(bpKey(bank, prog));
+        if (entry == null) return false;
+        return !(isCdp ? entry[1] : entry[0]);
+    }
+
     public RemapEntry lookupCommunityRemap(int msb, int lsb, int prog) {
         RemapEntry e = remapTable.get(msb + ":" + lsb + ":" + prog);
         if (e != null) return e;
@@ -255,9 +370,48 @@ public final class CtxCatalog {
         return new ToneMapping(bank, prog, 0, 0, p0 != null ? p0.name : "Piano 1", "legacy_fallback");
     }
 
+    public void registerDrumMapJson(String name, String jsonText) {
+        if (jsonText == null || jsonText.isEmpty()) return;
+        try { drumMaps.put(name, DrumMap.fromJson(jsonText)); } catch (JSONException ignored) {}
+    }
+
+    private static byte[] hexToBytes(String hex) {
+        if (hex == null || hex.trim().isEmpty()) return new byte[0];
+        String s = hex.trim();
+        int n = s.length() / 2;
+        byte[] out = new byte[n];
+        for (int i = 0; i < n; i++) out[i] = (byte) Integer.parseInt(s.substring(2 * i, 2 * i + 2), 16);
+        return out;
+    }
+
+    public int[] lookupPsrVoice(int msb, int lsb, int prog) {
+        int[] v = psrVoices.get(msb + ":" + lsb + ":" + prog);
+        if (v != null) return v;
+        return gmFallbackAix.get(prog);
+    }
+
+    public ToneMapping bestNonDspTone(String model, int prog) {
+        List<Catalog.Instrument> list = listsByModel.getOrDefault(model, Collections.emptyList());
+        Catalog.Instrument best = null;
+        int bestScore = Integer.MAX_VALUE;
+        for (Catalog.Instrument cand : list) {
+            if (cand.bank == DRUM_BANK || cand.bank == USER_TONE_BANK || cand.program != prog) continue;
+            if (isDspTone(cand.bank, cand.program)) continue;
+            int pref = (cand.bank >= 1 && cand.bank < 40) ? 0 : (cand.bank == 0 ? 1000 : 2000);
+            int score = pref + cand.bank;
+            if (score < bestScore) { bestScore = score; best = cand; }
+        }
+        if (best != null) return new ToneMapping(best.bank, best.program, best.bank, best.program, best.name, "non_dsp");
+        Catalog.Instrument gm0 = lookup(model, 0, Math.max(0, Math.min(127, prog)));
+        if (gm0 != null) return new ToneMapping(0, prog, 0, prog, gm0.name, "gm_fallback");
+        return new ToneMapping(0, prog, 0, Math.max(0, Math.min(127, prog)), "P" + prog, "gm_fallback");
+    }
+
     public ToneMapping mapYamahaDrumKit(int msb, int lsb, int prog, String targetModel) {
         if (msb == 0) return mapToneToModel(0, prog, targetModel);
-        int dstProg = YAMAHA_TO_CTX_DRUM_KIT.getOrDefault(prog, 0);
+        int dstProg = (msb == 126)
+            ? YAMAHA_MSB126_TO_CTX_DRUM_KIT.getOrDefault(prog, 0)
+            : YAMAHA_TO_CTX_DRUM_KIT.getOrDefault(prog, 0);
         Catalog.Instrument inst = lookup(targetModel, DRUM_BANK, dstProg);
         if (inst != null) return new ToneMapping(DRUM_BANK, prog, DRUM_BANK, inst.program, inst.name, "drum_kit");
         Catalog.Instrument fb = lookup(targetModel, DRUM_BANK, 0);

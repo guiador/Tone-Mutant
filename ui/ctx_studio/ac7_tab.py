@@ -4,13 +4,17 @@ from __future__ import annotations
 from pathlib import Path
 
 from PySide6.QtWidgets import (
+    QCheckBox,
     QComboBox,
+    QDialog,
+    QDialogButtonBox,
     QFileDialog,
     QFormLayout,
     QHBoxLayout,
     QHeaderView,
     QLabel,
     QLineEdit,
+    QMessageBox,
     QPushButton,
     QSpinBox,
     QTableWidget,
@@ -22,13 +26,20 @@ from PySide6.QtWidgets import (
 from constants.constants import CTX_700_800
 from services.ac7_service import (
     adapt_variations_for_2var,
+    apply_ac7_fade,
     edit_ac7_metadata,
     edit_ac7_part,
+    edit_ac7_track_settings,
+    get_ac7_track_settings,
     inspect_ac7,
+    load_ac7,
+    merge_ac7_element,
     remap_ac7_tones,
     sanitize_fat_filename,
     save_ac7,
+    shift_or_mirror_ac7_part,
     split_4var_ac7,
+    swap_variation_blocks,
     unlock_fixed_tracks,
 )
 from services.ctx_tables import (
@@ -123,6 +134,28 @@ class Ac7TabMixin:
         meta_row.addWidget(lbl_var)
         meta_row.addWidget(self.ac7_var_combo)
         layout.addLayout(meta_row)
+
+        diag_row = QHBoxLayout()
+        lbl_diag = QLabel(tr("Diagnostics:"))
+        self.ac7_diag_label = QLineEdit()
+        self.ac7_diag_label.setReadOnly(True)
+        _set_a11y(
+            self.ac7_diag_label,
+            tr("AC7 diagnostics summary"),
+            tr("Reports DSP drop-out risks, EQ filters, drum overrides, Forced Stereo panning, and compatibility warnings."),
+        )
+        lbl_diag.setBuddy(self.ac7_diag_label)
+        self.ac7_btn_diag_details = QPushButton(tr("Details..."))
+        _set_a11y(
+            self.ac7_btn_diag_details,
+            tr("Show AC7 diagnostics details"),
+            tr("Opens a dialog listing all warnings and structural details found in the loaded AC7 file."),
+        )
+        self.ac7_btn_diag_details.clicked.connect(self._show_ac7_diagnostics)
+        diag_row.addWidget(lbl_diag)
+        diag_row.addWidget(self.ac7_diag_label, 1)
+        diag_row.addWidget(self.ac7_btn_diag_details)
+        layout.addLayout(diag_row)
 
         lbl_parts = QLabel(tr("AC7 accompaniment parts:"))
         self.ac7_parts_table = QTableWidget(0, 7)
@@ -266,6 +299,46 @@ class Ac7TabMixin:
         actions.addStretch(1)
         layout.addLayout(actions)
 
+        adv_actions = QHBoxLayout()
+        self.ac7_btn_swap = QPushButton(tr("Swap V3/V4 <-> V1/V2"))
+        _set_a11y(
+            self.ac7_btn_swap,
+            tr("Swap variation blocks"),
+            tr("Swaps Variations/Fills 3 and 4 into block 1 so 2-variation keyboards like CT-X700/800 can play them."),
+        )
+        self.ac7_btn_swap.clicked.connect(self._swap_ac7_blocks)
+
+        self.ac7_btn_fade = QPushButton(tr("Fade Intro/Ending..."))
+        _set_a11y(
+            self.ac7_btn_fade,
+            tr("Create Intro/Ending fade"),
+            tr("Applies velocity Fade-In to Intro and/or Fade-Out to Ending, optionally replacing them with repeated variations."),
+        )
+        self.ac7_btn_fade.clicked.connect(self._open_ac7_fade_dialog)
+
+        self.ac7_btn_track = QPushButton(tr("Track Settings & Octave..."))
+        _set_a11y(
+            self.ac7_btn_track,
+            tr("Track chord limits and octave tools"),
+            tr("Edit chord table, Breakpoint, Inversion, Retrigger, F-Root, Low/High note limits, octave shift, or octave mirror for the selected harmonic part."),
+        )
+        self.ac7_btn_track.clicked.connect(self._open_ac7_track_dialog)
+
+        self.ac7_btn_merge = QPushButton(tr("Merge Variation..."))
+        _set_a11y(
+            self.ac7_btn_merge,
+            tr("Merge variation from another AC7"),
+            tr("Copies one element (tracks and mixer row) from another AC7 file with the same time signature."),
+        )
+        self.ac7_btn_merge.clicked.connect(self._open_ac7_merge_dialog)
+
+        adv_actions.addWidget(self.ac7_btn_swap)
+        adv_actions.addWidget(self.ac7_btn_fade)
+        adv_actions.addWidget(self.ac7_btn_track)
+        adv_actions.addWidget(self.ac7_btn_merge)
+        adv_actions.addStretch(1)
+        layout.addLayout(adv_actions)
+
         self._set_ac7_controls_enabled(False)
         return page
 
@@ -283,8 +356,14 @@ class Ac7TabMixin:
             self.ac7_btn_remap,
             self.ac7_btn_unlock,
             self.ac7_btn_save,
+            self.ac7_btn_diag_details,
+            self.ac7_btn_fade,
+            self.ac7_btn_track,
+            self.ac7_btn_merge,
         ):
             w.setEnabled(enabled)
+        has_12 = bool(enabled and self._ac7_report and self._ac7_report.element_count >= 12)
+        self.ac7_btn_swap.setEnabled(has_12)
 
     def _on_ac7_target_model_changed(self):
         self._populate_ac7_categories()
@@ -338,12 +417,66 @@ class Ac7TabMixin:
             self.ac7_tempo_spin.setValue(rep.tempo_bpm)
         self._set_ac7_controls_enabled(True)
         self._refresh_ac7_parts_table()
+        self._refresh_ac7_diagnostics()
         msg = tr("Loaded AC7 '{name}' ({el} elements, {kb:.1f} KB).").format(
             name=rep.internal_name, el=rep.element_count, kb=rep.size_bytes / 1024
         )
         if rep.warnings:
             msg += " " + rep.warnings[0]
         self._set_status(msg)
+
+    def _refresh_ac7_diagnostics(self):
+        rep = self._ac7_report
+        if not rep or not hasattr(self, "ac7_diag_label"):
+            return
+        flags = []
+        if rep.has_header_dsp:
+            flags.append(tr("Header DSP"))
+        if rep.has_eq_filters:
+            flags.append(tr("EQ filters"))
+        if rep.has_drum_overrides:
+            flags.append(tr("Drum overrides"))
+        if rep.dsp_dropout_parts:
+            flags.append(tr("DSP drop-out: {}").format(", ".join(rep.dsp_dropout_parts)))
+        if rep.forced_stereo_panned_parts:
+            flags.append(tr("Forced stereo panned: {}").format(", ".join(rep.forced_stereo_panned_parts)))
+        if rep.warnings and not rep.dsp_dropout_parts and not rep.forced_stereo_panned_parts:
+            flags.append(tr("{} warning(s)").format(len(rep.warnings)))
+        self.ac7_diag_label.setText(" | ".join(flags) if flags else tr("OK (no issues detected)"))
+        self.ac7_btn_swap.setEnabled(rep.element_count >= 12)
+
+    def _show_ac7_diagnostics(self):
+        rep = self._ac7_report
+        if not rep:
+            return
+        lines = [
+            tr("Name: {name} | Tempo: {tempo} BPM | Meter: {meter} | Elements: {el} | Size: {kb:.1f} KB").format(
+                name=rep.internal_name, tempo=rep.tempo_bpm, meter=rep.time_signature,
+                el=rep.element_count, kb=rep.size_bytes / 1024,
+            ),
+            tr("Header DSP: {h} | EQ filters: {eq} | Drum overrides: {do}").format(
+                h=tr("Yes") if rep.has_header_dsp else tr("No"),
+                eq=tr("Yes") if rep.has_eq_filters else tr("No"),
+                do=tr("Yes") if rep.has_drum_overrides else tr("No"),
+            ),
+            tr("Parts using DSP tones: {}").format(", ".join(rep.dsp_tone_parts) if rep.dsp_tone_parts else tr("None")),
+        ]
+        if rep.warnings:
+            lines.append("")
+            lines.append(tr("Warnings:"))
+            for w in rep.warnings:
+                lines.append(f"- {w}")
+        else:
+            lines.append("")
+            lines.append(tr("No warnings detected."))
+        QMessageBox.information(self, tr("AC7 Diagnostics"), "\n".join(lines))
+
+    def _reload_ac7_obj(self, ac7_obj):
+        from services.y2c import ac7 as y2c_ac7
+        model = self.ac7_target_model.currentData() or CTX_700_800
+        self._ac7_report = inspect_ac7(y2c_ac7.build(ac7_obj), target_model=model)
+        self._refresh_ac7_parts_table()
+        self._refresh_ac7_diagnostics()
 
     def _refresh_ac7_parts_table(self):
         if not self._ac7_report:
@@ -472,3 +605,221 @@ class Ac7TabMixin:
             obj = adapt_variations_for_2var(self._ac7_report.ac7_obj, pair=var_mode)
             save_ac7(obj, path)
             self._set_status(tr("Saved AC7 file: {}.").format(Path(path).name))
+
+    def _swap_ac7_blocks(self):
+        if not self._ac7_report or self._ac7_report.ac7_obj is None:
+            return
+        try:
+            swapped = swap_variation_blocks(self._ac7_report.ac7_obj)
+        except Exception as exc:
+            self._set_status(tr("Error swapping blocks: {}").format(exc))
+            return
+        self._reload_ac7_obj(swapped)
+        self._set_status(tr("Swapped variation blocks (V3/V4 <-> V1/V2)."))
+
+    def _open_ac7_fade_dialog(self):
+        if not self._ac7_report or self._ac7_report.ac7_obj is None:
+            return
+        dlg = QDialog(self)
+        dlg.setWindowTitle(tr("Fade Intro/Ending"))
+        form = QFormLayout(dlg)
+
+        target_cb = QComboBox(dlg)
+        target_cb.addItem(tr("Ending (Fade-Out)"), "ending")
+        target_cb.addItem(tr("Intro (Fade-In)"), "intro")
+        target_cb.addItem(tr("Both (Intro + Ending)"), "both")
+        _set_a11y(target_cb, tr("Fade target"), tr("Choose whether to apply fade to Intro, Ending, or both."))
+        add_labeled_row(form, tr("Target:"), target_cb, target_cb)
+
+        src_cb = QComboBox(dlg)
+        src_cb.addItem(tr("Existing Intro/Ending"), "self")
+        src_cb.addItem(tr("Copy from Variation 1"), "var1")
+        src_cb.addItem(tr("Copy from Variation 2"), "var2")
+        _set_a11y(src_cb, tr("Fade source"), tr("Keep existing tracks or replace Intro/Ending with a repeated variation."))
+        add_labeled_row(form, tr("Source:"), src_cb, src_cb)
+
+        reps_sp = QSpinBox(dlg)
+        reps_sp.setRange(1, 4)
+        reps_sp.setValue(2)
+        _set_a11y(reps_sp, tr("Variation repeats"), tr("Number of times to repeat Variation 1 or 2 when used as source."))
+        add_labeled_row(form, tr("Repeats:"), reps_sp, reps_sp)
+
+        min_sp = QSpinBox(dlg)
+        min_sp.setRange(5, 80)
+        min_sp.setValue(12)
+        min_sp.setSuffix("%")
+        _set_a11y(min_sp, tr("Minimum velocity percent"), tr("Lowest velocity percentage at the start of fade-in or end of fade-out."))
+        add_labeled_row(form, tr("Min velocity:"), min_sp, min_sp)
+
+        buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel, dlg)
+        buttons.accepted.connect(dlg.accept)
+        buttons.rejected.connect(dlg.reject)
+        form.addRow(buttons)
+        if dlg.exec() != QDialog.Accepted:
+            return
+        try:
+            faded = apply_ac7_fade(
+                self._ac7_report.ac7_obj,
+                target=target_cb.currentData(),
+                source=src_cb.currentData(),
+                repeats=reps_sp.value(),
+                min_vel_pct=min_sp.value(),
+            )
+        except Exception as exc:
+            self._set_status(tr("Error applying fade: {}").format(exc))
+            return
+        suggested = sanitize_fat_filename(f"{(self._ac7_report.internal_name or 'RHYTHM')[:18]}_fade.AC7")
+        path, _ = QFileDialog.getSaveFileName(
+            self, tr("Save Faded AC7 Copy"), suggested, tr("Casio Rhythm Files (*.AC7 *.ac7)")
+        )
+        if not path:
+            return
+        save_ac7(faded, path)
+        self._set_status(tr("Saved faded AC7 copy: {}.").format(Path(path).name))
+
+    def _open_ac7_track_dialog(self):
+        if not self._ac7_report or self._ac7_report.ac7_obj is None:
+            return
+        row = self.ac7_parts_table.currentRow()
+        if not (0 <= row < len(self._ac7_report.parts)):
+            return
+        part_idx = self._ac7_report.parts[row].part_index
+        if part_idx < 2:
+            self._set_status(tr("Select a harmonic part (Bass or Chord 1-5) for chord/limit and octave tools."))
+            return
+        cur = get_ac7_track_settings(self._ac7_report.ac7_obj, part_idx)
+        dlg = QDialog(self)
+        dlg.setWindowTitle(tr("Track Settings & Octave ({})").format(part_role_label(self._ac7_report.parts[row].role)))
+        form = QFormLayout(dlg)
+
+        note_names = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
+        tbl_sp = QSpinBox(dlg)
+        tbl_sp.setRange(0, 14)
+        tbl_sp.setValue(cur["chord_table"])
+        _set_a11y(tbl_sp, tr("Chord conversion table"), tr("Casio OTHR chord table index (0..14)."))
+        add_labeled_row(form, tr("Chord table (0-14):"), tbl_sp, tbl_sp)
+
+        brk_cb = QComboBox(dlg)
+        for i, nm in enumerate(note_names):
+            brk_cb.addItem(f"{nm} ({i})", i)
+        brk_cb.setCurrentIndex(min(11, cur["breakpoint"]))
+        _set_a11y(brk_cb, tr("Breakpoint note"), tr("Note where accompaniment drops down an octave."))
+        add_labeled_row(form, tr("Breakpoint:"), brk_cb, brk_cb)
+
+        inv_cb = QComboBox(dlg)
+        inv_cb.addItem(tr("Off (0)"), 0)
+        inv_cb.addItem(tr("On (1)"), 1)
+        inv_cb.addItem(tr("On 2 (2)"), 2)
+        inv_cb.setCurrentIndex(min(2, cur["inversion"]))
+        _set_a11y(inv_cb, tr("Inversion"), tr("Casio chord inversion mode."))
+        add_labeled_row(form, tr("Inversion:"), inv_cb, inv_cb)
+
+        ret_sp = QSpinBox(dlg)
+        ret_sp.setRange(0, 3)
+        ret_sp.setValue(cur["retrigger"])
+        _set_a11y(ret_sp, tr("Retrigger"), tr("Casio note retrigger setting (0..3)."))
+        add_labeled_row(form, tr("Retrigger (0-3):"), ret_sp, ret_sp)
+
+        froot_chk = QCheckBox(tr("Force root note (F-Root)"), dlg)
+        froot_chk.setChecked(cur["f_root"])
+        _set_a11y(froot_chk, tr("Force root note"), tr("Forces the track to play the chord root note when changing chords."))
+        form.addRow(froot_chk)
+
+        low_sp = QSpinBox(dlg)
+        low_sp.setRange(0, 127)
+        low_sp.setValue(cur["low_limit"])
+        _set_a11y(low_sp, tr("Low note limit"), tr("MIDI note below which notes transpose up by an octave (0..127)."))
+        add_labeled_row(form, tr("Low limit (MIDI):"), low_sp, low_sp)
+
+        high_sp = QSpinBox(dlg)
+        high_sp.setRange(0, 127)
+        high_sp.setValue(cur["high_limit"])
+        _set_a11y(high_sp, tr("High note limit"), tr("MIDI note above which notes transpose down (0 removes 0xE6 frame)."))
+        add_labeled_row(form, tr("High limit (MIDI, 0=off):"), high_sp, high_sp)
+
+        oct_sp = QSpinBox(dlg)
+        oct_sp.setRange(-2, 2)
+        oct_sp.setValue(0)
+        _set_a11y(oct_sp, tr("Octave shift"), tr("Shift existing notes in this part by -2 to +2 octaves."))
+        add_labeled_row(form, tr("Octave shift:"), oct_sp, oct_sp)
+
+        mir_cb = QComboBox(dlg)
+        for val, lbl in ((0, tr("Off")), (-2, "-2"), (-1, "-1"), (1, "+1"), (2, "+2")):
+            mir_cb.addItem(lbl, val)
+        _set_a11y(mir_cb, tr("Mirror octave"), tr("Add duplicate octave-doubled notes (e.g., 12-string guitar effect)."))
+        add_labeled_row(form, tr("Mirror octave:"), mir_cb, mir_cb)
+
+        buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel, dlg)
+        buttons.accepted.connect(dlg.accept)
+        buttons.rejected.connect(dlg.reject)
+        form.addRow(buttons)
+        if dlg.exec() != QDialog.Accepted:
+            return
+        n_set = edit_ac7_track_settings(
+            self._ac7_report.ac7_obj,
+            part_idx,
+            chord_table=tbl_sp.value(),
+            breakpoint_pc=brk_cb.currentData(),
+            inversion=inv_cb.currentData(),
+            retrigger=ret_sp.value(),
+            f_root=froot_chk.isChecked(),
+            low_limit=low_sp.value(),
+            high_limit=high_sp.value(),
+        )
+        n_oct = 0
+        if oct_sp.value() != 0 or mir_cb.currentData() != 0:
+            n_oct = shift_or_mirror_ac7_part(
+                self._ac7_report.ac7_obj,
+                part_idx,
+                octave_shift=oct_sp.value(),
+                mirror_octave=mir_cb.currentData(),
+            )
+        self._reload_ac7_obj(self._ac7_report.ac7_obj)
+        self._set_status(tr("Updated {} track(s) (octave transformed: {}).").format(n_set, n_oct))
+
+    def _open_ac7_merge_dialog(self):
+        if not self._ac7_report or self._ac7_report.ac7_obj is None:
+            return
+        src_path, _ = QFileDialog.getOpenFileName(
+            self, tr("Select source AC7 to merge from"), "", tr("Casio Rhythm Files (*.ac7 *.AC7);;All Files (*)")
+        )
+        if not src_path:
+            return
+        try:
+            src_obj, _fn, _raw = load_ac7(src_path)
+        except Exception as exc:
+            self._set_status(tr("Error opening source AC7: {}").format(exc))
+            return
+        dst_obj = self._ac7_report.ac7_obj
+        if dst_obj.meter != src_obj.meter:
+            self._set_status(tr("Cannot merge: different time signatures ({} vs {}).").format(dst_obj.meter, src_obj.meter))
+            return
+        dlg = QDialog(self)
+        dlg.setWindowTitle(tr("Merge Variation"))
+        form = QFormLayout(dlg)
+
+        src_cb = QComboBox(dlg)
+        for el in src_obj.elements:
+            src_cb.addItem(f"{el.index + 1}: {el.role} ({el.bars} bars)", el.index)
+        _set_a11y(src_cb, tr("Source element"), tr("Choose the element to copy from the source AC7 file."))
+        add_labeled_row(form, tr("Source element:"), src_cb, src_cb)
+
+        dst_cb = QComboBox(dlg)
+        for el in dst_obj.elements:
+            dst_cb.addItem(f"{el.index + 1}: {el.role} ({el.bars} bars)", el.index)
+        _set_a11y(dst_cb, tr("Destination element"), tr("Choose which element to overwrite in the current AC7 file."))
+        add_labeled_row(form, tr("Destination element:"), dst_cb, dst_cb)
+
+        buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel, dlg)
+        buttons.accepted.connect(dlg.accept)
+        buttons.rejected.connect(dlg.reject)
+        form.addRow(buttons)
+        if dlg.exec() != QDialog.Accepted:
+            return
+        try:
+            merged = merge_ac7_element(dst_obj, src_obj, src_cb.currentData(), dst_cb.currentData())
+        except Exception as exc:
+            self._set_status(tr("Error merging variation: {}").format(exc))
+            return
+        self._reload_ac7_obj(merged)
+        self._set_status(tr("Merged element {} into {}.").format(src_cb.currentText(), dst_cb.currentText()))

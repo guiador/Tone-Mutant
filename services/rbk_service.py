@@ -9,7 +9,37 @@ from typing import Dict, List, Tuple
 
 from constants.constants import CTX_3000_5000, CTX_700_800
 from services.casio_rbk import Part, REGISTRATION_FORMATS, RegistrationBank
-from services.ctx_tables import lookup_instrument
+from services.ctx_tables import is_forced_stereo_tone, lookup_instrument
+
+
+# Official CT-X700/800 Utility Bank presets (verified against MIDICtr1..2.RBK & PanBank1..3.RBK).
+RBK_UTILITY_PRESETS: Dict[str, dict] = {
+    "midi_ctrl_1": {
+        "label": "MIDI Control Bank 1",
+        "volumes": [(0, 127, 127), (127, 0, 127), (127, 127, 0), (0, 0, 127)],
+        "pans": [(64, 64, 64), (64, 64, 64), (64, 64, 64), (64, 64, 64)],
+    },
+    "midi_ctrl_2": {
+        "label": "MIDI Control Bank 2",
+        "volumes": [(0, 127, 0), (127, 0, 0), (0, 0, 0), (127, 127, 127)],
+        "pans": [(64, 64, 64), (64, 64, 64), (64, 64, 64), (64, 64, 64)],
+    },
+    "pan_bank_1": {
+        "label": "Panning Bank 1",
+        "volumes": [(127, 127, 127), (127, 127, 127), (127, 127, 127), (127, 127, 127)],
+        "pans": [(0, 0, 127), (127, 127, 0), (0, 127, 0), (127, 0, 127)],
+    },
+    "pan_bank_2": {
+        "label": "Panning Bank 2",
+        "volumes": [(127, 127, 127), (127, 127, 127), (127, 127, 127), (127, 127, 127)],
+        "pans": [(0, 0, 0), (127, 127, 127), (127, 0, 0), (0, 127, 127)],
+    },
+    "pan_bank_3": {
+        "label": "Panning Bank 3",
+        "volumes": [(127, 0, 127), (127, 0, 127), (127, 127, 0), (0, 127, 127)],
+        "pans": [(0, 64, 127), (127, 64, 0), (127, 0, 64), (64, 127, 0)],
+    },
+}
 
 
 @dataclass
@@ -81,6 +111,50 @@ def load_rbk(path: str | Path) -> RbkBankModel:
 
 def _clamp_midi(value: int) -> int:
     return max(0, min(127, int(value)))
+
+
+def refresh_slot_mono_compatibility(bank_model: RbkBankModel, slot_index: int) -> Dict[str, bool]:
+    """Recompute mono compatibility and patch names for one slot after tone edits."""
+    slot = bank_model.slots[slot_index]
+    is_cdp = bank_model.keyboard.startswith("CDP")
+    tone_model = bank_model.tone_model
+    for key in ("U1", "U2", "L"):
+        bank, prog = slot.patches[key]
+        slot.patch_names[key] = _resolve_patch_name(tone_model, bank, prog)
+        slot.mono_compatible[key.lower()] = not is_forced_stereo_tone(bank, prog, is_cdp=is_cdp)
+    return dict(slot.mono_compatible)
+
+
+def audit_rbk_forced_stereo(bank_model: RbkBankModel) -> List[str]:
+    """Return warnings for every active non-centered layer that uses a forced-stereo tone."""
+    warnings: List[str] = []
+    for slot in bank_model.slots:
+        refresh_slot_mono_compatibility(bank_model, slot.index)
+        for key in ("U1", "U2", "L"):
+            vol = slot.volumes.get(key, 0)
+            pan = slot.pans.get(key, 64)
+            mono_ok = slot.mono_compatible.get(key.lower(), True)
+            if vol > 0 and pan != 64 and not mono_ok:
+                tname = slot.patch_names.get(key, f"B{slot.patches[key][0]}:P{slot.patches[key][1]}")
+                warnings.append(
+                    f"Slot {slot.index + 1} {key}: '{tname}' is Forced Stereo (pan={pan} will bleed across L/R)."
+                )
+    return warnings
+
+
+def apply_utility_preset(bank_model: RbkBankModel, preset_key: str) -> List[str]:
+    """Apply one of the 5 CT-X700/800 Utility Bank presets to the first 4 slots and return warnings."""
+    preset = RBK_UTILITY_PRESETS.get(preset_key)
+    if preset is None:
+        raise ValueError(f"Unknown RBK utility preset '{preset_key}'. Expected one of {sorted(RBK_UTILITY_PRESETS)}.")
+    count = min(4, len(bank_model.slots))
+    for i in range(count):
+        slot = bank_model.slots[i]
+        u1_v, u2_v, l_v = preset["volumes"][i]
+        u1_p, u2_p, l_p = preset["pans"][i]
+        slot.volumes = {"U1": u1_v, "U2": u2_v, "L": l_v}
+        slot.pans = {"U1": u1_p, "U2": u2_p, "L": l_p}
+    return audit_rbk_forced_stereo(bank_model)
 
 
 def save_rbk(bank_model: RbkBankModel, output_path: str | Path) -> Path:

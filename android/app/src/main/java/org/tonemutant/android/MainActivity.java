@@ -1386,6 +1386,11 @@ public final class MainActivity extends Activity {
                     app.loadedRbk = RbkCodec.parse(bytes);
                     app.loadedRbkName = queryDisplayName(uri, "BANK.RBK");
                     app.status = I18n.f("Banco RBK cargado: %s.", "Loaded RBK bank: %s.", app.loadedRbkName);
+                } else if (mode == 9) {
+                    Ac7Codec.parse(bytes);
+                    app.loadedMergeAc7Bytes = bytes;
+                    app.loadedMergeAc7Name = queryDisplayName(uri, "source.AC7");
+                    app.status = I18n.f("AC7 de origen listo para combinar: %s.", "Source AC7 ready to merge: %s.", app.loadedMergeAc7Name);
                 } else {
                     byte[] raw = Protocol.unwrap(bytes);
                     if (mode == 3) {

@@ -28,7 +28,9 @@ from services.ctx_tables import (
     DRUM_BANK,
     MAX_AC7_BYTES,
     build_y2c_tone_table,
+    get_instruments_for_model,
     get_model_spec,
+    is_dsp_tone,
     lookup_instrument,
     map_tone_to_model,
 )
@@ -54,27 +56,103 @@ def _resolve_maps_dir() -> Path:
     return Path(__file__).resolve().parent / "y2c" / "maps"
 
 
-MAPS_DIR = _resolve_maps_dir()
+def _resolve_resource(rel_path: str) -> Path:
+    try:
+        from utils.utils import resource_path
+        p = Path(resource_path(rel_path))
+        if p.exists():
+            return p
+    except Exception as exc:
+        logger.debug("Fallback resource resolution for %s: %s", rel_path, exc)
+    return Path(__file__).resolve().parents[1] / rel_path
 
-DRUM_MAP_CHOICES = ("yamaha-xg-ctx", "twokit-std-latin", "identity", "ctx-oriental", "persian")
+
+MAPS_DIR = _resolve_maps_dir()
+_PSR_VOICES_PATH = _resolve_resource("constants/yamaha_psr_ctx_voices.json")
+_EFFECT_PROFILES_PATH = _resolve_resource("constants/ctx_effect_profiles.json")
+_PSR_VOICES_CACHE: Optional[dict] = None
+_EFFECT_PROFILES_CACHE: Optional[dict] = None
+
+DRUM_MAP_CHOICES = (
+    "auto-kit",
+    "yamaha-xg-ctx",
+    "yamaha-brush-ctx",
+    "yamaha-elec-dance-ctx",
+    "yamaha-orch-ctx",
+    "yamaha-latin-perc-ctx",
+    "twokit-std-latin",
+    "identity",
+    "ctx-oriental",
+    "persian",
+)
 DRUM_QUANTIZE_CHOICES = ("none", "1/16", "1/32")
 CHORD_FIX_CHOICES = ("casm-7th", "maj7-to-maj", "maj7-drop", "none")
 VARIATION_MODES = ("v1_v2", "v3_v4", "v1_v4", "split", "all_4var")
+EFFECT_PROFILE_CHOICES = ("auto", "none", "ballad", "latin", "rock", "dance", "jazz", "pop")
+
+_LATIN_PERC_KEYS = frozenset({
+    54, 56, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 73, 74, 75, 76, 77, 82
+})
 
 # Official Yamaha XG/PSR drum kit program (0-based, MSB=127) -> Casio CT-X Bank 120 program.
 YAMAHA_TO_CTX_DRUM_KIT: Dict[int, int] = {
-    0: 0,    # Standard Kit 1 -> Standrd1
-    1: 1,    # Standard Kit 2 -> Standrd2
-    8: 8,    # Room Kit       -> Room Set
-    16: 16,  # Power Kit      -> PowerSet
-    24: 24,  # Electronic Kit -> Elec.Set
-    25: 25,  # Analog Kit     -> DrmMchn1
-    27: 27,  # Dance Kit      -> Dance 2
-    32: 32,  # Jazz Kit       -> Jazz Set
-    40: 40,  # Brush Kit      -> BrushSet
-    48: 48,  # Orchestra Kit  -> Orch.Set
-    80: 0,   # SFX Kit (GM notes 35..69) -> Standrd1
+    0: 0,     # Standard Kit 1 -> Standrd1
+    1: 1,     # Standard Kit 2 -> Standrd2
+    8: 8,     # Room Kit       -> Room Set
+    16: 16,   # Power Kit      -> PowerSet
+    17: 17,   # Rock Kit       -> Rock Set
+    24: 24,   # Electronic Kit -> Elec.Set
+    25: 25,   # Analog Kit     -> DrmMchn1
+    27: 27,   # Dance Kit      -> Dance 2
+    32: 32,   # Jazz Kit       -> Jazz Set
+    40: 40,   # Brush Kit      -> BrushSet
+    48: 48,   # Orchestra Kit  -> Orch.Set
+    58: 25,   # T8 Kit (TR-808) -> DrmMchn1
+    59: 30,   # T9 Kit (TR-909) -> DrmMchn2
+    64: 26,   # House Kit      -> Dance 1
+    80: 1,    # PSR-463 Studio/Live Std -> Standrd2
+    87: 16,   # Power Kit alt  -> PowerSet
+    112: 27,  # Dance Kit alt  -> Dance 2
+    126: 51,  # China Kit 2    -> ChinaSet
 }
+
+# Yamaha World/SFX Drum Kits (MSB=126) -> Casio CT-X Bank 120 program.
+YAMAHA_MSB126_TO_CTX_DRUM_KIT: Dict[int, int] = {
+    0: 0,     # SFX Kit 1      -> Standrd1
+    1: 0,     # SFX Kit 2      -> Standrd1
+    36: 52,   # Arabic Kit     -> ArabicSt
+    39: 54,   # Indian Kit 1   -> IndianSt
+    40: 49,   # Cuban Kit      -> LatinSt1
+    114: 54,  # Indian Kit 2   -> IndianSt
+    124: 51,  # China Kit 1    -> ChinaSet
+}
+
+
+def load_psr_voice_table() -> dict:
+    global _PSR_VOICES_CACHE
+    if _PSR_VOICES_CACHE is None:
+        if _PSR_VOICES_PATH.is_file():
+            try:
+                _PSR_VOICES_CACHE = json.loads(_PSR_VOICES_PATH.read_text(encoding="utf-8"))
+            except Exception:
+                _PSR_VOICES_CACHE = {"voices": {}, "gm_fallback_aix": {}}
+        else:
+            _PSR_VOICES_CACHE = {"voices": {}, "gm_fallback_aix": {}}
+    return _PSR_VOICES_CACHE
+
+
+def load_effect_profiles() -> Dict[str, dict]:
+    global _EFFECT_PROFILES_CACHE
+    if _EFFECT_PROFILES_CACHE is None:
+        if _EFFECT_PROFILES_PATH.is_file():
+            try:
+                data = json.loads(_EFFECT_PROFILES_PATH.read_text(encoding="utf-8"))
+                _EFFECT_PROFILES_CACHE = data.get("profiles", {})
+            except Exception:
+                _EFFECT_PROFILES_CACHE = {}
+        else:
+            _EFFECT_PROFILES_CACHE = {}
+    return _EFFECT_PROFILES_CACHE
 
 
 def map_yamaha_drum_kit(
@@ -88,7 +166,10 @@ def map_yamaha_drum_kit(
     if msb_i == 0:
         mapped = map_tone_to_model(0, prog_i, target_model)
         return mapped.dst_bank, mapped.dst_program, mapped.dst_name
-    dst_prog = YAMAHA_TO_CTX_DRUM_KIT.get(prog_i, 0)
+    if msb_i == 126:
+        dst_prog = YAMAHA_MSB126_TO_CTX_DRUM_KIT.get(prog_i, 0)
+    else:
+        dst_prog = YAMAHA_TO_CTX_DRUM_KIT.get(prog_i, 0)
     inst = lookup_instrument(target_model, DRUM_BANK, dst_prog)
     if inst is not None:
         return DRUM_BANK, inst.program, inst.name
@@ -163,7 +244,8 @@ def available_drum_maps() -> List[str]:
     found = {p.stem for p in MAPS_DIR.glob("*.json")}
     if not found:
         return list(DRUM_MAP_CHOICES)
-    ordered = [name for name in DRUM_MAP_CHOICES if name in found]
+    ordered = ["auto-kit"]
+    ordered.extend(name for name in DRUM_MAP_CHOICES if name != "auto-kit" and name in found)
     ordered.extend(sorted(found - set(ordered)))
     return ordered
 
@@ -343,15 +425,110 @@ def _apply_mix_and_tones(
     return applied
 
 
+def _apply_auto_kit_drums(
+    rhythm: ir.Rhythm,
+    target_model: str,
+    dedupe_window: int,
+    log_lines: List[str],
+) -> Dict[str, tuple[int, int, str]]:
+    """Select exact Casio drum kit and kit-specific note map per drum/perc role."""
+    resolved_by_role: Dict[str, tuple[int, int, str]] = {}
+    maps_cache: Dict[str, drummap.DrumMap] = {}
+
+    def _get_map(name: str) -> Optional[drummap.DrumMap]:
+        if name not in maps_cache:
+            mp = _resolve_drum_map(name)
+            if mp is None:
+                return None
+            maps_cache[name] = drummap.DrumMap.load(str(mp), unmapped="keep")
+        return maps_cache[name]
+
+    for role in ("perc", "drum"):
+        # Compute note histogram and dominant Yamaha (msb, lsb, prog)
+        hist: Dict[int, int] = {}
+        kit_votes: Dict[tuple[int, int, int], int] = {}
+        for el in rhythm.elements.values():
+            part = el.parts.get(role)
+            if part is None or not part.is_drum or not part.notes:
+                continue
+            k = (int(part.msb), int(part.lsb), int(part.tone))
+            kit_votes[k] = kit_votes.get(k, 0) + len(part.notes)
+            for n in part.notes:
+                hist[n.key] = hist.get(n.key, 0) + 1
+        if not kit_votes:
+            continue
+        msb, lsb, prog = max(kit_votes.items(), key=lambda kv: kv[1])[0]
+        dst_bank, dst_prog, dst_name = map_yamaha_drum_kit(msb, lsb, prog, target_model)
+
+        # Auto-promote perc part to LatinSt1 (120:49) when >= 65% of >= 6 notes are Latin percussion
+        total_notes = sum(hist.values())
+        latin_notes = sum(c for key, c in hist.items() if key in _LATIN_PERC_KEYS)
+        promoted = False
+        if (
+            role == "perc"
+            and total_notes >= 6
+            and (latin_notes / float(total_notes)) >= 0.65
+            and msb == 127
+            and prog in (0, 1, 8, 16, 24, 80)
+        ):
+            latin_inst = lookup_instrument(target_model, DRUM_BANK, 49)
+            if latin_inst is not None:
+                dst_bank, dst_prog, dst_name = DRUM_BANK, latin_inst.program, latin_inst.name
+                promoted = True
+
+        # Pick kit-specific note map
+        if prog == 40 and msb == 127:
+            map_name = "yamaha-brush-ctx"
+        elif prog == 48 and msb == 127:
+            map_name = "yamaha-orch-ctx"
+        elif msb == 127 and prog in (24, 25, 27, 58, 59, 64, 112):
+            map_name = "yamaha-elec-dance-ctx"
+        else:
+            map_name = "yamaha-xg-ctx"
+
+        dm = _get_map(map_name)
+        dropped = merged = 0
+        for el in rhythm.elements.values():
+            part = el.parts.get(role)
+            if part is None or not part.is_drum:
+                continue
+            if dm is not None:
+                kept = []
+                for n in part.notes:
+                    mapped = dm.apply(n.key, role)
+                    if mapped is None:
+                        dropped += 1
+                    elif isinstance(mapped, tuple):
+                        n.key = mapped[1]
+                        kept.append(n)
+                    else:
+                        n.key = int(mapped)
+                        kept.append(n)
+                before = len(kept)
+                part.notes = drummap.dedupe(kept, window=max(0, int(dedupe_window)))
+                merged += max(0, before - len(part.notes))
+            part.casio_tone = (dst_prog, dst_bank)
+            part.casio_name = dst_name
+
+        resolved_by_role[role] = (dst_bank, dst_prog, dst_name)
+        promo_tag = " [Latin auto-promoted]" if promoted else ""
+        log_lines.append(
+            f"Auto-kit {role}: Yamaha ({msb}/{lsb}/{prog}) -> {dst_name} (B{dst_bank}:P{dst_prog}) "
+            f"via '{map_name}'{promo_tag} (dropped={dropped}, merged={merged})"
+        )
+    return resolved_by_role
+
+
 def _apply_community_remap(
     rhythm: ir.Rhythm,
     remap_table: RemapTable,
     target_model: str,
     log_lines: List[str],
-) -> int:
+) -> set:
     """Apply AC7Editor remap.txt (tone + octave shift + velocity boost / MegaVoice zone filter)."""
     matched_parts = 0
-    for el in rhythm.elements.values():
+    matched_keys = set()
+    for el_name, el in rhythm.elements.items():
         for role, part in el.parts.items():
             if part.is_drum:
                 continue
@@ -373,9 +550,128 @@ def _apply_community_remap(
                 for n in part.notes:
                     n.vel = apply_velocity_boost(n.vel, entry.velocity_boost_pct)
             matched_parts += 1
+            matched_keys.add((el_name, role))
     if matched_parts:
         log_lines.append(f"Community remap.txt matched {matched_parts} melodic part(s).")
-    return matched_parts
+    return matched_keys
+
+
+def _apply_psr_voice_table(
+    rhythm: ir.Rhythm,
+    matched_by_remap: set,
+    target_model: str,
+    log_lines: List[str],
+) -> int:
+    """Apply verified Yamaha PSR/XG -> CT-X voice table to melodic parts not hit by remap.txt."""
+    tbl = load_psr_voice_table()
+    voices = tbl.get("voices", {})
+    gm_fb = tbl.get("gm_fallback_aix", {})
+    hits = 0
+    for el_name, el in rhythm.elements.items():
+        for role, part in el.parts.items():
+            if part.is_drum or (el_name, role) in matched_by_remap:
+                continue
+            key = f"{int(part.msb)}:{int(part.lsb)}:{int(part.tone)}"
+            pair = voices.get(key) or gm_fb.get(str(int(part.tone)))
+            if not pair or len(pair) != 2:
+                continue
+            mapped = map_tone_to_model(int(pair[0]), int(pair[1]), target_model)
+            part.casio_tone = (mapped.dst_program, mapped.dst_bank)
+            part.casio_name = mapped.dst_name
+            hits += 1
+    if hits:
+        log_lines.append(f"PSR/XG voice table refined {hits} melodic part(s).")
+    return hits
+
+
+def _best_non_dsp_tone_for_program(program: int, target_model: str) -> tuple[int, int, str]:
+    cands = []
+    for inst in get_instruments_for_model(target_model):
+        if inst.bank in (DRUM_BANK, 65) or inst.program != int(program):
+            continue
+        if not is_dsp_tone(inst.bank, inst.program):
+            prefer = 0 if 1 <= inst.bank < 40 else (1 if inst.bank == 0 else 2)
+            cands.append((prefer, inst.bank, inst.program, inst.name))
+    if cands:
+        cands.sort()
+        return cands[0][1], cands[0][2], cands[0][3]
+    gm0 = lookup_instrument(target_model, 0, max(0, min(127, int(program))))
+    if gm0 is not None:
+        return gm0.bank, gm0.program, gm0.name
+    return 0, max(0, min(127, int(program))), f"P{program}"
+
+
+def _enforce_dsp_budget(
+    rhythm: ir.Rhythm,
+    target_model: str,
+    log_lines: List[str],
+) -> None:
+    """Eliminate DSP drop-out across variations and enforce CT-X 2-DSP hardware limit."""
+    # Step A: Unify any role switching between different DSP tones across elements
+    dsp_roles: Dict[str, tuple[int, int, int]] = {}  # role -> (total_notes, bank, prog)
+    for role in ("bass", "chord1", "chord2", "chord3", "chord4", "chord5"):
+        dsp_votes: Dict[tuple[int, int], int] = {}
+        total_notes = 0
+        for el in rhythm.elements.values():
+            p = el.parts.get(role)
+            if p is None or p.is_drum or not getattr(p, "casio_tone", None):
+                continue
+            prog, bank = p.casio_tone
+            total_notes += len(p.notes)
+            if is_dsp_tone(bank, prog):
+                dsp_votes[(bank, prog)] = dsp_votes.get((bank, prog), 0) + max(1, len(p.notes))
+        if not dsp_votes:
+            continue
+        best_bank, best_prog = max(dsp_votes.items(), key=lambda kv: kv[1])[0]
+        if len(dsp_votes) >= 2:
+            best_inst = lookup_instrument(target_model, best_bank, best_prog)
+            bname = best_inst.name if best_inst is not None else f"B{best_bank}:P{best_prog}"
+            for el in rhythm.elements.values():
+                p = el.parts.get(role)
+                if p is not None and not p.is_drum and getattr(p, "casio_tone", None):
+                    p.casio_tone = (best_prog, best_bank)
+                    p.casio_name = bname
+            log_lines.append(f"DSP drop-out prevention on {role}: unified to {bname} (B{best_bank}:P{best_prog}).")
+        dsp_roles[role] = (total_notes, best_bank, best_prog)
+
+    # Step B: If > 2 roles use DSP tones, downgrade lowest-note-count excess roles to non-DSP
+    if len(dsp_roles) > 2:
+        ranked = sorted(dsp_roles.items(), key=lambda kv: -kv[1][0])
+        for role, (_notes, _bank, prog) in ranked[2:]:
+            nb, np, nname = _best_non_dsp_tone_for_program(prog, target_model)
+            for el in rhythm.elements.values():
+                p = el.parts.get(role)
+                if p is not None and not p.is_drum and getattr(p, "casio_tone", None):
+                    cp, cb = p.casio_tone
+                    if is_dsp_tone(cb, cp):
+                        p.casio_tone = (np, nb)
+                        p.casio_name = nname
+            log_lines.append(f"DSP budget (max 2): downgraded {role} -> non-DSP {nname} (B{nb}:P{np}).")
+
+
+def _apply_effect_profile(
+    ac7_obj: y2c_ac7.Ac7,
+    effect_profile: str,
+    log_lines: List[str],
+) -> None:
+    """Inject hardware-verified CT-X header Reverb/Chorus/Delay TLV and MIXR sends."""
+    if not effect_profile or effect_profile == "none":
+        return
+    profiles = load_effect_profiles()
+    prof = profiles.get(effect_profile)
+    if not prof:
+        return
+    hdr_hex = str(prof.get("header_tlv_hex", "")).strip()
+    if hdr_hex:
+        try:
+            y2c_ac7.set_header_dsp_tlv(ac7_obj, bytes.fromhex(hdr_hex))
+        except Exception as exc:
+            log_lines.append(f"Skipped header effect TLV for '{effect_profile}': {exc}")
+    mix = prof.get("mix", {})
+    for role, vals in mix.items():
+        if isinstance(vals, (list, tuple)) and len(vals) == 2:
+            y2c_ac7.set_mix(ac7_obj, role, reverb=int(vals[0]), chorus=int(vals[1]))
+    log_lines.append(f"Applied Casio effect profile '{effect_profile}' ({prof.get('label', effect_profile)}).")
 
 
 def convert_yamaha_style(
@@ -395,6 +691,8 @@ def convert_yamaha_style(
     use_community_remap: bool = True,
     remap_table_path: Optional[str | Path] = None,
     preserve_controllers: bool = True,
+    effect_profile: str = "none",
+    enforce_dsp_budget: bool = True,
 ) -> ConversionResult:
     if output_path is None:
         raise ValueError("output_path is required.")
@@ -449,18 +747,27 @@ def convert_yamaha_style(
     for el_name, src_role, dst_role, n_notes in convert.fold_to_free_parts(rhythm, available_by_el):
         result.log_lines.append(f"Folded {el_name} {src_role} -> {dst_role} ({n_notes} notes)")
 
-    # 4. Drum mapping (with anti-bounce dedupe window) & optional drum quantization
+    # 4. Drum mapping (auto-kit per-part kit+map or fixed map) & optional drum quantization
     dmap: Optional[drummap.DrumMap] = None
-    dmap_path = _resolve_drum_map(drum_map_name)
-    if dmap_path is not None:
-        dmap = drummap.DrumMap.load(str(dmap_path), unmapped="keep")
-        dropped, merged, moved = drummap.remap(rhythm, dmap, window=max(0, int(drum_dedupe_window)))
-        result.log_lines.append(
-            f"Drum map '{drum_map_name}' (dedupe={int(drum_dedupe_window)}t): "
-            f"dropped={dropped}, merged={merged}, moved={moved}"
+    auto_drum_kits: Optional[Dict[str, tuple[int, int, str]]] = None
+    if drum_map_name == "auto-kit":
+        auto_drum_kits = _apply_auto_kit_drums(
+            rhythm,
+            target_model=target_model,
+            dedupe_window=max(0, int(drum_dedupe_window)),
+            log_lines=result.log_lines,
         )
     else:
-        result.warnings.append(f"Drum map '{drum_map_name}' not found; kept raw drum notes.")
+        dmap_path = _resolve_drum_map(drum_map_name)
+        if dmap_path is not None:
+            dmap = drummap.DrumMap.load(str(dmap_path), unmapped="keep")
+            dropped, merged, moved = drummap.remap(rhythm, dmap, window=max(0, int(drum_dedupe_window)))
+            result.log_lines.append(
+                f"Drum map '{drum_map_name}' (dedupe={int(drum_dedupe_window)}t): "
+                f"dropped={dropped}, merged={merged}, moved={moved}"
+            )
+        else:
+            result.warnings.append(f"Drum map '{drum_map_name}' not found; kept raw drum notes.")
     if drum_quantize and drum_quantize != "none":
         q_shifted = convert.quantize_drums(rhythm, grid=drum_quantize)
         result.log_lines.append(f"Quantized drums to {drum_quantize}: shifted {q_shifted} hit(s).")
@@ -483,13 +790,24 @@ def convert_yamaha_style(
     # 6. Tone mapping built directly from Tone-Mutant constants.py + drum kit mapping
     tm = tonemap.ToneMap(_load_optional_yamaha_voices(), build_y2c_tone_table(target_model))
     convert.map_tones(rhythm, tm)
-    explicit_drum_kits = _assign_drum_kits(rhythm, dmap, target_model)
+    if auto_drum_kits is not None:
+        explicit_drum_kits = auto_drum_kits
+    else:
+        explicit_drum_kits = _assign_drum_kits(rhythm, dmap, target_model)
 
     # 6b. Optionally overlay AC7Editor community remap.txt (octave/velocity/MegaVoice)
+    matched_by_remap: set = set()
     if use_community_remap:
         rt = RemapTable.from_file(remap_table_path) if remap_table_path else load_default_remap_table()
         if rt is not None:
-            _apply_community_remap(rhythm, rt, target_model, result.log_lines)
+            matched_by_remap = _apply_community_remap(rhythm, rt, target_model, result.log_lines)
+
+    # 6c. Verified Yamaha PSR/XG -> CT-X voice table for any remaining melodic parts
+    _apply_psr_voice_table(rhythm, matched_by_remap, target_model, result.log_lines)
+
+    # 6d. Optional 2-DSP hardware budget & drop-out prevention
+    if enforce_dsp_budget:
+        _enforce_dsp_budget(rhythm, target_model, result.log_lines)
 
     # 7. Write MIDI preview if requested
     if preview_midi_path:
@@ -514,13 +832,14 @@ def convert_yamaha_style(
         for el_name, role, count in apply_rep["dropped"]:
             result.warnings.append(f"Dropped {count} notes from {el_name}/{role} (no matching track in template).")
 
-    # 9. Apply mix defaults, tones, metadata
+    # 9. Apply mix defaults, tones, effect profile, metadata
     result.tone_mappings = _apply_mix_and_tones(
         template_ac7,
         rhythm,
         result.log_lines,
         default_drum_kits=explicit_drum_kits,
     )
+    _apply_effect_profile(template_ac7, effect_profile, result.log_lines)
     max_len = spec["display_name_len"]
     explicit = (rhythm_name or "").strip()
     if explicit:
@@ -588,6 +907,8 @@ def convert_yamaha_folder(
     progress_cb: Optional[Callable[[int, int, str], None]] = None,
     cancel_event: Optional[threading.Event] = None,
     preserve_controllers: bool = True,
+    effect_profile: str = "none",
+    enforce_dsp_budget: bool = True,
 ) -> BatchStyResult:
     """Convert all Yamaha style files in a folder to clean, uniquely named .AC7 files."""
     if output_dir is None:
@@ -643,6 +964,8 @@ def convert_yamaha_folder(
                 preview_midi_path=preview_mid,
                 use_community_remap=use_community_remap,
                 preserve_controllers=preserve_controllers,
+                effect_profile=effect_profile,
+                enforce_dsp_budget=enforce_dsp_budget,
             )
             batch.converted_files.append({
                 "source": p.name,

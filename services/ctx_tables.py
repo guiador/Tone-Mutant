@@ -94,7 +94,51 @@ def _resolve_resource(rel_path: str) -> Path:
 
 
 _CTX800_CATALOG_PATH = _resolve_resource("constants/ctx800_tone_catalog.json")
+_FORCED_STEREO_CSV_PATH = _resolve_resource("services/casio_rbk/patch_data/AiX Forced Stereo Tones.csv")
 _CTX800_METADATA_CACHE: Optional[Dict[Tuple[int, int], dict]] = None
+_FORCED_STEREO_CACHE: Optional[Dict[Tuple[int, int], Tuple[bool, bool]]] = None
+
+
+def _load_forced_stereo_table() -> Dict[Tuple[int, int], Tuple[bool, bool]]:
+    """Return {(bank, program): (mono_compatible_ctx, mono_compatible_cdp)}."""
+    global _FORCED_STEREO_CACHE
+    if _FORCED_STEREO_CACHE is not None:
+        return _FORCED_STEREO_CACHE
+    out: Dict[Tuple[int, int], Tuple[bool, bool]] = {}
+    if _FORCED_STEREO_CSV_PATH.is_file():
+        try:
+            with open(_FORCED_STEREO_CSV_PATH, "r", encoding="utf-8", errors="replace") as f:
+                reader = csv.reader(f)
+                next(reader, None)  # header
+                for row in reader:
+                    if len(row) < 5:
+                        continue
+                    try:
+                        prog = int(row[1].strip())
+                        bank = int(row[2].strip())
+                        mono_ctx = int(row[3].strip()) != 0
+                        mono_cdp = int(row[4].strip()) != 0
+                        out[(bank, prog)] = (mono_ctx, mono_cdp)
+                    except ValueError:
+                        continue
+        except Exception:
+            out = {}
+    _FORCED_STEREO_CACHE = out
+    return out
+
+
+def is_forced_stereo_tone(bank: int, program: int, is_cdp: bool = False) -> bool:
+    """Return True if the tone is forced stereo (ignores hard L/R panning) on CT-X / CDP-S."""
+    entry = _load_forced_stereo_table().get((int(bank), int(program)))
+    if entry is None:
+        return False
+    mono_ctx, mono_cdp = entry
+    return not (mono_cdp if is_cdp else mono_ctx)
+
+
+def is_dsp_tone(bank: int, program: int) -> bool:
+    """Return True if the CT-X tone catalog flags this (bank, program) as having a built-in DSP."""
+    return bool(get_tone_metadata(bank, program).get("dsp", False))
 
 
 def _load_ctx800_metadata() -> Dict[Tuple[int, int], dict]:

@@ -41,6 +41,8 @@ public final class ToneApp extends Application {
     public volatile String loadedStyName="";
     public volatile byte[] loadedTemplateBytes;
     public volatile String loadedTemplateName="";
+    public volatile byte[] loadedMergeAc7Bytes;
+    public volatile String loadedMergeAc7Name="";
     public volatile java.util.Map<Integer,byte[]> usbRhythms=new java.util.LinkedHashMap<>();
     public volatile String lastStudioLog="";
     private final StringBuilder log=new StringBuilder();
@@ -64,8 +66,15 @@ public final class ToneApp extends Application {
             optionalAsset("ctx800_tone_catalog.json"),
             optionalAsset("ac7editor_remap.txt"),
             optionalAsset("maps/yamaha-xg-ctx.json"),
-            optionalAsset("maps/twokit-std-latin.json")
+            optionalAsset("maps/twokit-std-latin.json"),
+            optionalAsset("forced_stereo_tones.json"),
+            optionalAsset("yamaha_psr_ctx_voices.json"),
+            optionalAsset("ctx_effect_profiles.json")
         );
+        ctxCatalog.registerDrumMapJson("yamaha-brush-ctx", optionalAsset("maps/yamaha-brush-ctx.json"));
+        ctxCatalog.registerDrumMapJson("yamaha-elec-dance-ctx", optionalAsset("maps/yamaha-elec-dance-ctx.json"));
+        ctxCatalog.registerDrumMapJson("yamaha-orch-ctx", optionalAsset("maps/yamaha-orch-ctx.json"));
+        ctxCatalog.registerDrumMapJson("yamaha-latin-perc-ctx", optionalAsset("maps/yamaha-latin-perc-ctx.json"));
         transport=new AndroidMidi(this);session=new MidiSession(transport);transport.session=session;
         engine=new Engine(catalog,session);engine.loadCapture(asset("ctx800-survey.json"));engine.changed=this::notifyChanged;
         engine.progress=s->{status=s;long now=SystemClock.uptimeMillis();if(now-lastProgressNotifyMs>=1000L){lastProgressNotifyMs=now;notifyChanged();}};

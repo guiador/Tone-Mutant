@@ -60,6 +60,12 @@ public final class RbkCodec {
                 data[o + 4] & 0xFF, data[o + 5] & 0xFF
             };
         }
+        public void setPatchBank(int part, int prog, int bank) {
+            int o = findAtomValue(ATOM_PATCH);
+            if (o < 0 || o + 2 * part + 2 > data.length) return;
+            data[o + 2 * part] = clamp(prog);
+            data[o + 2 * part + 1] = clamp(bank);
+        }
         private static byte clamp(int v) { return (byte) Math.max(0, Math.min(127, v)); }
     }
 
@@ -127,5 +133,83 @@ public final class RbkCodec {
             out.write(eoda, 0, 4);
         }
         return out.toByteArray();
+    }
+
+    public static final String[] UTILITY_PRESET_KEYS = {
+        "midi_ctrl_1", "midi_ctrl_2", "pan_bank_1", "pan_bank_2", "pan_bank_3"
+    };
+    public static final String[] UTILITY_PRESET_LABELS_ES = {
+        "Banco de control MIDI 1 (Mute/On)",
+        "Banco de control MIDI 2 (Mute/On)",
+        "Banco de paneo 1 (L/R)",
+        "Banco de paneo 2 (L/R)",
+        "Banco de paneo 3 (L/R/Mute)"
+    };
+    public static final String[] UTILITY_PRESET_LABELS_EN = {
+        "MIDI Control Bank 1 (Mute/On)",
+        "MIDI Control Bank 2 (Mute/On)",
+        "Panning Bank 1 (L/R)",
+        "Panning Bank 2 (L/R)",
+        "Panning Bank 3 (L/R/Mute)"
+    };
+
+    public static List<String> applyUtilityPreset(RbkBank bank, String presetKey, CtxCatalog cat) {
+        int[][] vols;
+        int[][] pans;
+        switch (presetKey) {
+            case "midi_ctrl_1":
+                vols = new int[][]{{0, 127, 127}, {127, 0, 127}, {127, 127, 0}, {0, 0, 127}};
+                pans = new int[][]{{64, 64, 64}, {64, 64, 64}, {64, 64, 64}, {64, 64, 64}};
+                break;
+            case "midi_ctrl_2":
+                vols = new int[][]{{0, 127, 0}, {127, 0, 0}, {0, 0, 0}, {127, 127, 127}};
+                pans = new int[][]{{64, 64, 64}, {64, 64, 64}, {64, 64, 64}, {64, 64, 64}};
+                break;
+            case "pan_bank_1":
+                vols = new int[][]{{127, 127, 127}, {127, 127, 127}, {127, 127, 127}, {127, 127, 127}};
+                pans = new int[][]{{0, 0, 127}, {127, 127, 0}, {0, 127, 0}, {127, 0, 127}};
+                break;
+            case "pan_bank_2":
+                vols = new int[][]{{127, 127, 127}, {127, 127, 127}, {127, 127, 127}, {127, 127, 127}};
+                pans = new int[][]{{0, 0, 0}, {127, 127, 127}, {127, 0, 0}, {0, 127, 127}};
+                break;
+            case "pan_bank_3":
+                vols = new int[][]{{127, 0, 127}, {127, 0, 127}, {127, 127, 0}, {0, 127, 127}};
+                pans = new int[][]{{0, 64, 127}, {127, 64, 0}, {127, 0, 64}, {64, 127, 0}};
+                break;
+            default:
+                throw new IllegalArgumentException("Unknown RBK utility preset: " + presetKey);
+        }
+        int n = Math.min(4, bank.slots.size());
+        for (int i = 0; i < n; i++) {
+            Slot s = bank.slots.get(i);
+            s.setVolumes(vols[i][0], vols[i][1], vols[i][2]);
+            s.setPans(pans[i][0], pans[i][1], pans[i][2]);
+        }
+        return auditForcedStereo(bank, cat);
+    }
+
+    public static List<String> auditForcedStereo(RbkBank bank, CtxCatalog cat) {
+        List<String> out = new ArrayList<>();
+        if (cat == null) return out;
+        boolean isCdp = bank.keyboard != null && bank.keyboard.startsWith("CDP");
+        String model = bank.toneModel();
+        String[] layers = {"U1", "U2", "L"};
+        for (Slot s : bank.slots) {
+            int[] vols = s.getVolumes();
+            int[] pans = s.getPans();
+            int[] p = s.getPatches();
+            for (int i = 0; i < 3; i++) {
+                int prog = p[2 * i], b = p[2 * i + 1];
+                if (vols[i] > 0 && pans[i] != 64 && cat.isForcedStereo(b, prog, isCdp)) {
+                    Catalog.Instrument inst = cat.lookup(model, b, prog);
+                    String name = inst != null ? inst.name : ("B" + b + ":P" + prog);
+                    out.add(I18n.f("Ranura %d %s: '%s' es estéreo forzado (pan=%d se filtrará a L/R).",
+                        "Slot %d %s: '%s' is Forced Stereo (pan=%d will bleed L/R).",
+                        s.index + 1, layers[i], name, pans[i]));
+                }
+            }
+        }
+        return out;
     }
 }

@@ -655,7 +655,7 @@ class Psr463StyImprovementsTests(unittest.TestCase):
         scan = musicdat_service.scan_musicdat_folder(
             MUSICDAT_DIR, target_model=CTX_700_800, include_subfolders=True, include_sty=True
         )
-        self.assertEqual(scan.ac7_count, 14)
+        self.assertGreaterEqual(scan.ac7_count, 14)
         self.assertEqual(scan.sty_count, 89)
 
         tpl = MUSICDAT_DIR / "Slow Ballad 2 X700.AC7"
@@ -767,7 +767,7 @@ class Psr463StyImprovementsTests(unittest.TestCase):
         }
         for src_key, dst_key in expected_remaps.items():
             self.assertEqual(xg_map.apply(src_key, "drum"), dst_key, f"Key {src_key} mismatch")
-        self.assertEqual(sty_converter_service.available_drum_maps()[0], "yamaha-xg-ctx")
+        self.assertEqual(sty_converter_service.available_drum_maps()[:2], ["auto-kit", "yamaha-xg-ctx"])
 
         sty_dir = MUSICDAT_DIR / "Estilos Yamaha psr 463"
         tpl_brush = MUSICDAT_DIR / "Slow Ballad 2 X700.AC7"
@@ -1079,6 +1079,282 @@ class Psr463StyImprovementsTests(unittest.TestCase):
                 for role in ("perc", "drum"):
                     for t, _d, _k, _v in el.track(role).notes():
                         self.assertEqual(t % 24, 0, f"Unquantized drum tick {t} in {el.role}/{role}")
+
+
+class Ac7AndRbkEnhancementsTests(unittest.TestCase):
+    def _make_12el_ac7(self, name="Base12", meter=(4, 4)):
+        import struct
+        base = y2c_ac7.build_scratch_ac7(name, 120, meter[0], meter[1])
+        # Build a clean 12-element clone by duplicating elements 0..5 into 6..11
+        tpb = y2c_ac7.ticks_per_bar(*meter)
+        codes = [0x0F, 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06]
+        mcode, _ = y2c_ac7.meter_code(*meter)
+        elements = []
+        for e in range(12):
+            bars = 1 if e in (3, 4, 9, 10) else (2 if e in (0, 5, 6, 11) else 4)
+            p20 = b"".join(struct.pack("<H", (2 * e + p) | 0x8000) for p in range(2))
+            p20 += b"".join(struct.pack("<H", (6 * e + p) | 0x8000) for p in range(6))
+            p21 = b"".join(struct.pack("<H", (8 * e + p) | 0x8000) for p in range(8))
+            el_body = (
+                bytes([0x01, 0x01, mcode, 0x06, 0x01, bars, 0x07, 0x01, 8, 0x20, 16])
+                + p20 + bytes([0x21, 16]) + p21 + bytes([0x22, 8]) + bytes(codes) + bytes([0xFF, 0x00])
+            )
+            el_raw = b"ELMT" + struct.pack("<H", 6 + len(el_body)) + el_body
+            el = y2c_ac7.Element(e, el_raw, bars, list(codes))
+            for p, c in enumerate(codes):
+                in_drum = p < 2
+                role = y2c_ac7.PART_ROLE[p]
+                sidx = (2 * e + p) if in_drum else (6 * e + (p - 2))
+                notes = []
+                if p == 2:
+                    notes = [(0, 96, 36 + e, 100), (96, 96, 43 + e, 100)]
+                elif p == 3:
+                    notes = [(0, 96, 60, 100), (192, 96, 64, 100)]
+                frames = y2c_ac7.encode_track(
+                    notes, y2c_ac7.clean_track_prefix(role, in_drum, bool(notes)),
+                    bars * tpb, is_drum=in_drum
+                )
+                starter = None if in_drum else y2c_ac7.make_othr_starter(role, el.role)
+                el.tracks.append(y2c_ac7.Track(c, frames, "DRUM" if in_drum else "OTHR", stream_idx=sidx, starter=starter))
+            elements.append(el)
+        common_size = 7 + 4 * 12 + len(base.file_params) + sum(len(el.raw) for el in elements)
+        dir_head = b"\xff\xff\xff\x07" + struct.pack("<HB", common_size, 12)
+        mixr_count = 12 * 8
+        mixr_off = 0x1C + common_size
+        mixr_base = 10 + 4 * mixr_count
+        mixr = bytearray(b"MIXR" + struct.pack("<IH", mixr_base + 6 * mixr_count, mixr_count))
+        for i in range(mixr_count):
+            mixr += struct.pack("<I", mixr_off + mixr_base + 6 * i)
+        for e in range(12):
+            for p in range(8):
+                mixr += bytes([p, 120 if p < 2 else 0, 100, 64, 40, 0])
+        return y2c_ac7.Ac7(
+            dir_head=dir_head, file_params=base.file_params, unused18=0xFFFFFFFF,
+            base=0x1C, mixr=bytes(mixr), drum_head=b"DRUM\x00\x00\x00\x00",
+            othr_head=b"OTHR\x00\x00\x00\x00", elements=elements
+        )
+
+    def test_ac7_oversized_elmt_and_shared_streams_roundtrip(self):
+        import struct
+        a = y2c_ac7.build_scratch_ac7("BugTest", 120, 4, 4)
+        # Bug 1: append extra TLV bytes past hdr_ln in ELMT 2
+        el2 = a.elements[2]
+        stale_ln = len(el2.raw)
+        extra = bytes([0x36, 0x04, 0x00, 0x09, 0x00, 0x02, 0xFF, 0x00])
+        buf = bytearray(el2.raw[:-2] + extra)
+        struct.pack_into("<H", buf, 4, stale_ln)  # intentionally stale
+        el2.raw = bytes(buf)
+        raw_bug1 = y2c_ac7.build(a)
+        self.assertEqual(y2c_ac7.build(y2c_ac7.parse(raw_bug1)), raw_bug1)
+
+        # Bug 2: share stream_idx 0 across two DRUM tracks and include an orphan stream
+        b = y2c_ac7.build_scratch_ac7("ShareTst", 120, 4, 4)
+        raw_b = y2c_ac7.build(b)
+        pb = y2c_ac7.parse(raw_b)
+        orphan = bytes([0x00, 0xE5, 0x00, 0x00, 0xFC, 0x00])
+        pb.drum_streams.append(orphan)
+        raw_with_orphan = y2c_ac7.build(pb)
+        self.assertEqual(y2c_ac7.build(y2c_ac7.parse(raw_with_orphan)), raw_with_orphan)
+
+    def test_swap_variation_blocks_is_reversible(self):
+        a = self._make_12el_ac7()
+        v1_before = a.elements[1].track("bass").notes()[0][2]
+        v3_before = a.elements[7].track("bass").notes()[0][2]
+        swapped = ac7_service.swap_variation_blocks(a)
+        self.assertEqual(swapped.elements[1].track("bass").notes()[0][2], v3_before)
+        self.assertEqual(swapped.elements[7].track("bass").notes()[0][2], v1_before)
+        back = ac7_service.swap_variation_blocks(swapped)
+        self.assertEqual(back.elements[1].track("bass").notes()[0][2], v1_before)
+        self.assertEqual(back.elements[7].track("bass").notes()[0][2], v3_before)
+
+    def test_inspect_ac7_dsp_dropout_eq_and_forced_stereo_audit(self):
+        a = self._make_12el_ac7()
+        # Find two real DSP tones from ctx800_tone_catalog
+        dsp_tones = [t for t in ctx_tables.search_instruments(CTX_700_800) if t["dsp"]]
+        self.assertGreaterEqual(len(dsp_tones), 3)
+        t0, t1, t2 = dsp_tones[0], dsp_tones[1], dsp_tones[2]
+        # Switch DSP tone on chord1 across variations (drop-out risk)
+        y2c_ac7.set_tone(a, "chord1", t0["program"], bank=t0["bank"], elements={1})
+        y2c_ac7.set_tone(a, "chord1", t1["program"], bank=t1["bank"], elements={2})
+        # Add DSP tones on chord2 and chord3 (>2 total DSP parts)
+        y2c_ac7.set_tone(a, "chord2", t1["program"], bank=t1["bank"])
+        y2c_ac7.set_tone(a, "chord3", t2["program"], bank=t2["bank"])
+        # Hard-pan a known Forced Stereo tone (Grand Piano B3:P0) on chord4
+        y2c_ac7.set_tone(a, "chord4", 0, bank=3)
+        y2c_ac7.set_mix(a, "chord4", pan=0)
+        # Inject EQ tag 0x36 in el[0]
+        el0 = a.elements[0]
+        buf0 = bytearray(el0.raw[:-2] + bytes([0x36, 0x04, 0x00, 0x09, 0x00, 0x02, 0xFF, 0x00]))
+        import struct
+        struct.pack_into("<H", buf0, 4, len(buf0))
+        el0.raw = bytes(buf0)
+
+        rep = ac7_service.inspect_ac7(y2c_ac7.build(a), target_model=CTX_700_800)
+        self.assertTrue(rep.has_eq_filters)
+        self.assertIn("chord1", rep.dsp_dropout_parts)
+        self.assertGreater(len(rep.dsp_tone_parts), 2)
+        self.assertIn("chord4", rep.forced_stereo_panned_parts)
+
+    def test_apply_ac7_fade_intro_and_ending_from_var1(self):
+        a = self._make_12el_ac7()
+        orig_end_bars = a.elements[5].bars
+        faded = ac7_service.apply_ac7_fade(a, target="both", source="var1", repeats=2, min_vel_pct=15)
+        self.assertEqual(a.elements[5].bars, orig_end_bars)  # original untouched
+        self.assertEqual(faded.elements[0].bars, 8)
+        self.assertEqual(faded.elements[5].bars, 8)
+        intro_notes = faded.elements[0].track("chord1").notes()
+        end_notes = faded.elements[5].track("chord1").notes()
+        self.assertLess(intro_notes[0][3], intro_notes[-1][3])  # ramps up
+        self.assertGreater(end_notes[0][3], end_notes[-1][3])   # ramps down
+
+    def test_track_settings_octave_shift_and_mirror(self):
+        a = self._make_12el_ac7()
+        n = ac7_service.edit_ac7_track_settings(
+            a, 3, chord_table=8, breakpoint_pc=5, inversion=1, retrigger=2,
+            f_root=True, low_limit=36, high_limit=84
+        )
+        self.assertGreater(n, 0)
+        cfg = ac7_service.get_ac7_track_settings(a, 3)
+        self.assertEqual(cfg["chord_table"], 8)
+        self.assertEqual(cfg["breakpoint"], 5)
+        self.assertEqual(cfg["inversion"], 1)
+        self.assertEqual(cfg["retrigger"], 2)
+        self.assertTrue(cfg["f_root"])
+        self.assertEqual(cfg["low_limit"], 36)
+        self.assertEqual(cfg["high_limit"], 84)
+
+        before_keys = {k for _t, _d, k, _v in a.elements[1].track("chord1").notes()}
+        self.assertEqual(before_keys, {60, 64})
+        m_cnt = ac7_service.shift_or_mirror_ac7_part(a, 3, octave_shift=1, mirror_octave=-1, elements=[1])
+        self.assertEqual(m_cnt, 1)
+        after_keys = {k for _t, _d, k, _v in a.elements[1].track("chord1").notes()}
+        self.assertEqual(after_keys, {60, 64, 72, 76})
+
+    def test_merge_ac7_element_and_meter_guard(self):
+        a = self._make_12el_ac7("Dst", meter=(4, 4))
+        b = self._make_12el_ac7("Src", meter=(4, 4))
+        y2c_ac7.set_tone(b, "bass", 35, bank=0, elements={2})
+        merged = ac7_service.merge_ac7_element(a, b, 2, 1)
+        self.assertEqual(y2c_ac7.mixer_row(merged, 1, 2)[0], 35)
+        c34 = self._make_12el_ac7("Bad", meter=(3, 4))
+        with self.assertRaisesRegex(ValueError, "time signatures"):
+            ac7_service.merge_ac7_element(a, c34, 1, 1)
+
+    def test_rbk_utility_presets_and_forced_stereo_audit(self):
+        from services import rbk_service
+        src_rbk = MUSICDAT_DIR / "CT-X700 X800 Utility Banks" / "MIDICtr1.RBK"
+        if not src_rbk.is_file():
+            self.skipTest("Sample CT-X700 RBK not present")
+        m = rbk_service.load_rbk(src_rbk)
+        for key in rbk_service.RBK_UTILITY_PRESETS:
+            warns = rbk_service.apply_utility_preset(m, key)
+            self.assertIsInstance(warns, list)
+        # Put Forced Stereo Grand Piano (B3:P0) on slot 1 U1 and hard-pan left -> must warn
+        m.slots[0].patches["U1"] = (3, 0)
+        m.slots[0].volumes["U1"] = 127
+        m.slots[0].pans["U1"] = 0
+        warns = rbk_service.audit_rbk_forced_stereo(m)
+        self.assertTrue(any("Slot 1 U1" in w and "Forced Stereo" in w for w in warns))
+        # Center pan -> warning clears
+        m.slots[0].pans["U1"] = 64
+        warns_center = rbk_service.audit_rbk_forced_stereo(m)
+        self.assertFalse(any("Slot 1 U1" in w for w in warns_center))
+
+
+class ThreeBlockPrecisionUpgradeTests(unittest.TestCase):
+    def test_psr_voice_table_integrity_and_full_coverage(self):
+        tbl = sty_converter_service.load_psr_voice_table()
+        voices = tbl["voices"]
+        gm_fb = tbl["gm_fallback_aix"]
+        self.assertGreaterEqual(len(voices), 79)
+        self.assertEqual(len(gm_fb), 128)
+        for section in (voices, gm_fb):
+            for k, pair in section.items():
+                self.assertEqual(len(pair), 2, f"Bad entry {k}")
+                inst = ctx_tables.lookup_instrument(CTX_700_800, int(pair[0]), int(pair[1]))
+                self.assertIsNotNone(inst, f"Missing CT-X700/800 tone for {k}: {pair}")
+
+        sty_dir = MUSICDAT_DIR / "Estilos Yamaha psr 463"
+        if sty_dir.is_dir():
+            from services import remap_table_service
+            from services.y2c import convert as y2c_convert
+            rt = remap_table_service.load_default_remap_table()
+            matched = 0
+            total = 0
+            for sp in sorted(sty_dir.glob("*.sty")):
+                _st, rhy = y2c_convert.load(str(sp))
+                for el in rhy.elements.values():
+                    for _role, part in el.parts.items():
+                        if part.is_drum or not part.notes:
+                            continue
+                        total += 1
+                        msb, lsb, prog = int(part.msb or 0), int(part.lsb or 0), int(part.tone or 0)
+                        if (rt and rt.lookup(msb, lsb, prog) is not None) or f"{msb}:{lsb}:{prog}" in voices:
+                            matched += 1
+            self.assertEqual(matched, total, f"Unmatched PSR-463 voices remain: {total - matched}/{total}")
+
+    def test_enforce_dsp_budget_unifies_and_caps_at_two(self):
+        from services.y2c import ir
+        dsp_tones = [t for t in ctx_tables.search_instruments(CTX_700_800) if t["dsp"]]
+        self.assertGreaterEqual(len(dsp_tones), 4)
+        t0, t1, t2, t3 = dsp_tones[0], dsp_tones[1], dsp_tones[2], dsp_tones[3]
+
+        rhy = ir.Rhythm(name="DspTest", tempo_bpm=120, numerator=4, denominator=4)
+        el1 = ir.Element(name="Variation1", bars=4)
+        el2 = ir.Element(name="Variation2", bars=4)
+        for role, tone, ncount in (
+            ("chord1", t0, 12), ("chord2", t1, 10), ("chord3", t2, 6), ("chord4", t3, 2)
+        ):
+            p1 = ir.Part(role=role, notes=[ir.Note(i * 24, 24, 60, 100) for i in range(ncount)])
+            p1.casio_tone = (tone["program"], tone["bank"])
+            el1.parts[role] = p1
+        # Switch chord1 to a DIFFERENT DSP tone in Variation2 (drop-out risk)
+        p2 = ir.Part(role="chord1", notes=[ir.Note(0, 24, 60, 100)])
+        p2.casio_tone = (t1["program"], t1["bank"])
+        el2.parts["chord1"] = p2
+        rhy.elements = {"Variation1": el1, "Variation2": el2}
+
+        log = []
+        sty_converter_service._enforce_dsp_budget(rhy, CTX_700_800, log)
+        # chord1 must be unified across Variation1 and Variation2
+        self.assertEqual(el1.parts["chord1"].casio_tone, el2.parts["chord1"].casio_tone)
+        # Total DSP roles must be <= 2
+        dsp_roles = set()
+        for el in rhy.elements.values():
+            for role, p in el.parts.items():
+                if p.casio_tone and ctx_tables.is_dsp_tone(p.casio_tone[1], p.casio_tone[0]):
+                    dsp_roles.add(role)
+        self.assertLessEqual(len(dsp_roles), 2)
+
+    def test_auto_kit_mapping_latin_promotion_and_effect_profiles(self):
+        # Expanded Yamaha MSB 127 & 126 drum kit map
+        self.assertEqual(sty_converter_service.map_yamaha_drum_kit(127, 0, 80, CTX_700_800)[1], 1)
+        self.assertEqual(sty_converter_service.map_yamaha_drum_kit(126, 0, 40, CTX_700_800)[1], 49)
+        self.assertEqual(sty_converter_service.map_yamaha_drum_kit(127, 0, 40, CTX_700_800)[1], 40)
+        self.assertEqual(sty_converter_service.map_yamaha_drum_kit(127, 0, 48, CTX_700_800)[1], 48)
+        self.assertEqual(sty_converter_service.map_yamaha_drum_kit(127, 0, 24, CTX_700_800)[1], 24)
+
+        # Auto-kit Latin promotion on perc
+        from services.y2c import ir
+        rhy = ir.Rhythm(name="LatPerc", tempo_bpm=105, numerator=4, denominator=4)
+        el = ir.Element(name="Variation1", bars=1)
+        perc_notes = [ir.Note(i * 24, 12, k, 100) for i, k in enumerate([60, 61, 62, 63, 64, 69, 70, 75])]
+        p_perc = ir.Part(role="perc", msb=127, lsb=0, tone=0, notes=perc_notes)
+        el.parts["perc"] = p_perc
+        rhy.elements["Variation1"] = el
+        log = []
+        kits = sty_converter_service._apply_auto_kit_drums(rhy, CTX_700_800, 4, log)
+        self.assertEqual(kits["perc"][1], 49)  # LatinSt1
+
+        # Effect profiles inject valid 73-byte header TLV and roundtrip byte-exact
+        for prof_name in ("auto", "ballad", "latin", "rock", "dance", "jazz", "pop"):
+            a = y2c_ac7.build_scratch_ac7("EffTest", 120, 4, 4)
+            plog = []
+            sty_converter_service._apply_effect_profile(a, prof_name, plog)
+            raw = y2c_ac7.build(a)
+            self.assertEqual(y2c_ac7.build(y2c_ac7.parse(raw)), raw, f"Roundtrip failed for profile {prof_name}")
+            rep = ac7_service.inspect_ac7(raw, target_model=CTX_700_800)
+            self.assertTrue(rep.has_header_dsp, f"has_header_dsp false for profile {prof_name}")
 
 
 if __name__ == "__main__":

@@ -18,7 +18,14 @@ from PySide6.QtWidgets import (
 )
 
 from services.ctx_tables import get_instruments_for_model
-from services.rbk_service import load_rbk, save_rbk
+from services.rbk_service import (
+    RBK_UTILITY_PRESETS,
+    apply_utility_preset,
+    audit_rbk_forced_stereo,
+    load_rbk,
+    refresh_slot_mono_compatibility,
+    save_rbk,
+)
 from ui.ctx_studio.common import _set_a11y, add_labeled_row
 from ui.i18n import tr
 
@@ -108,6 +115,45 @@ class RbkTabMixin:
             }
         layout.addLayout(form)
 
+        preset_row = QHBoxLayout()
+        lbl_preset = QLabel(tr("Utility preset:"))
+        self.rbk_preset_combo = QComboBox()
+        for key, info in RBK_UTILITY_PRESETS.items():
+            self.rbk_preset_combo.addItem(tr(info["label"]), key)
+        _set_a11y(
+            self.rbk_preset_combo,
+            tr("RBK utility bank preset"),
+            tr("Choose one of the 5 CT-X700/800 MIDI Control or Panning Utility Bank layouts."),
+        )
+        lbl_preset.setBuddy(self.rbk_preset_combo)
+
+        self.rbk_btn_apply_preset = QPushButton(tr("Apply Utility Preset"))
+        _set_a11y(
+            self.rbk_btn_apply_preset,
+            tr("Apply utility preset"),
+            tr("Applies the selected MIDI Control or Panning preset to the first 4 registration slots."),
+        )
+        self.rbk_btn_apply_preset.clicked.connect(self._apply_rbk_preset)
+
+        preset_row.addWidget(lbl_preset)
+        preset_row.addWidget(self.rbk_preset_combo, 1)
+        preset_row.addWidget(self.rbk_btn_apply_preset)
+        layout.addLayout(preset_row)
+
+        warn_row = QHBoxLayout()
+        lbl_warn = QLabel(tr("Forced stereo warnings:"))
+        self.rbk_warning_edit = QLineEdit()
+        self.rbk_warning_edit.setReadOnly(True)
+        _set_a11y(
+            self.rbk_warning_edit,
+            tr("Forced stereo panning warnings"),
+            tr("Warns when an active non-centered registration layer uses an AiX forced-stereo tone that ignores hard panning."),
+        )
+        lbl_warn.setBuddy(self.rbk_warning_edit)
+        warn_row.addWidget(lbl_warn)
+        warn_row.addWidget(self.rbk_warning_edit, 1)
+        layout.addLayout(warn_row)
+
         actions = QHBoxLayout()
         self.rbk_btn_save = QPushButton(tr("Save RBK As..."))
         _set_a11y(
@@ -127,6 +173,8 @@ class RbkTabMixin:
     def _set_rbk_controls_enabled(self, enabled: bool):
         self.rbk_slot_combo.setEnabled(enabled)
         self.rbk_btn_save.setEnabled(enabled)
+        self.rbk_preset_combo.setEnabled(enabled)
+        self.rbk_btn_apply_preset.setEnabled(enabled)
         for ctrl in self.rbk_controls.values():
             ctrl["tone"].setEnabled(enabled)
             ctrl["volume"].setEnabled(enabled)
@@ -166,7 +214,14 @@ class RbkTabMixin:
         self._set_rbk_controls_enabled(True)
         if model.slots:
             self._load_rbk_slot_to_ui(0)
+        self._refresh_rbk_warnings()
         self._set_status(tr("Loaded RBK bank for {} ({} slots).").format(model.keyboard, len(model.slots)))
+
+    def _refresh_rbk_warnings(self):
+        if not self._rbk_model or not hasattr(self, "rbk_warning_edit"):
+            return
+        warns = audit_rbk_forced_stereo(self._rbk_model)
+        self.rbk_warning_edit.setText(" | ".join(warns) if warns else tr("None (OK)"))
 
     def _load_rbk_slot_to_ui(self, _index: int):
         if not self._rbk_model:
@@ -201,6 +256,7 @@ class RbkTabMixin:
             slot.volumes[part_key] = int(value)
         elif field == "pan":
             slot.pans[part_key] = int(value)
+        self._refresh_rbk_warnings()
 
     def _update_rbk_slot_tone(self, part_key: str):
         if not self._rbk_model:
@@ -211,6 +267,28 @@ class RbkTabMixin:
         data = self.rbk_controls[part_key]["tone"].currentData()
         if data:
             self._rbk_model.slots[slot_idx].patches[part_key] = (int(data[0]), int(data[1]))
+            mono = refresh_slot_mono_compatibility(self._rbk_model, slot_idx)
+            mono_ok = mono.get(part_key.lower(), True)
+            self.rbk_controls[part_key]["mono"].setText(tr("OK") if mono_ok else tr("Forced stereo"))
+            self._refresh_rbk_warnings()
+
+    def _apply_rbk_preset(self):
+        if not self._rbk_model:
+            return
+        preset_key = self.rbk_preset_combo.currentData()
+        if not preset_key:
+            return
+        try:
+            warns = apply_utility_preset(self._rbk_model, preset_key)
+        except Exception as exc:
+            self._set_status(tr("Error applying utility preset: {}").format(exc))
+            return
+        self._load_rbk_slot_to_ui(self.rbk_slot_combo.currentIndex())
+        self._refresh_rbk_warnings()
+        msg = tr("Applied utility preset '{}'.").format(self.rbk_preset_combo.currentText())
+        if warns:
+            msg += " " + tr("{} forced-stereo warning(s).").format(len(warns))
+        self._set_status(msg)
 
     def _save_rbk_file(self):
         if not self._rbk_model:

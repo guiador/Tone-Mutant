@@ -3526,6 +3526,570 @@
       <source>Drum timing:</source>
       <translation>Tiempo de batería:</translation>
     </message>
+    <message>
+      <source>Diagnostics:</source>
+      <translation>Diagnóstico:</translation>
+    </message>
+    <message>
+      <source>AC7 diagnostics summary</source>
+      <translation>Resumen de diagnóstico AC7</translation>
+    </message>
+    <message>
+      <source>Reports DSP drop-out risks, EQ filters, drum overrides, Forced Stereo panning, and compatibility warnings.</source>
+      <translation>Informa riesgos de corte de DSP, filtros EQ, sustituciones de batería, paneo de estéreo forzado y advertencias de compatibilidad.</translation>
+    </message>
+    <message>
+      <source>Details...</source>
+      <translation>Detalles...</translation>
+    </message>
+    <message>
+      <source>Show AC7 diagnostics details</source>
+      <translation>Mostrar detalles de diagnóstico AC7</translation>
+    </message>
+    <message>
+      <source>Opens a dialog listing all warnings and structural details found in the loaded AC7 file.</source>
+      <translation>Abre un cuadro con todas las advertencias y detalles estructurales detectados en el archivo AC7 cargado.</translation>
+    </message>
+    <message>
+      <source>Swap V3/V4 &lt;-&gt; V1/V2</source>
+      <translation>Intercambiar V3/V4 &lt;-&gt; V1/V2</translation>
+    </message>
+    <message>
+      <source>Swap variation blocks</source>
+      <translation>Intercambiar bloques de variación</translation>
+    </message>
+    <message>
+      <source>Swaps Variations/Fills 3 and 4 into block 1 so 2-variation keyboards like CT-X700/800 can play them.</source>
+      <translation>Intercambia Variaciones/Rellenos 3 y 4 al bloque 1 para que teclados de 2 variaciones como CT-X700/800 puedan reproducirlos.</translation>
+    </message>
+    <message>
+      <source>Fade Intro/Ending...</source>
+      <translation>Fade Intro/Final...</translation>
+    </message>
+    <message>
+      <source>Create Intro/Ending fade</source>
+      <translation>Crear Fade de Intro/Final</translation>
+    </message>
+    <message>
+      <source>Applies velocity Fade-In to Intro and/or Fade-Out to Ending, optionally replacing them with repeated variations.</source>
+      <translation>Aplica Fade-In por velocidad en Intro y/o Fade-Out en Final, opcionalmente reemplazándolos por variaciones repetidas.</translation>
+    </message>
+    <message>
+      <source>Track Settings &amp; Octave...</source>
+      <translation>Ajustes de pista y octava...</translation>
+    </message>
+    <message>
+      <source>Track chord limits and octave tools</source>
+      <translation>Límites de acordes de pista y herramientas de octava</translation>
+    </message>
+    <message>
+      <source>Edit chord table, Breakpoint, Inversion, Retrigger, F-Root, Low/High note limits, octave shift, or octave mirror for the selected harmonic part.</source>
+      <translation>Edita tabla de acordes, punto de quiebre, inversión, redisparo, F-Root, límites de nota bajo/alto, cambio de octava o espejo de octava para la parte armónica seleccionada.</translation>
+    </message>
+    <message>
+      <source>Merge Variation...</source>
+      <translation>Combinar variación...</translation>
+    </message>
+    <message>
+      <source>Merge variation from another AC7</source>
+      <translation>Combinar variación desde otro AC7</translation>
+    </message>
+    <message>
+      <source>Copies one element (tracks and mixer row) from another AC7 file with the same time signature.</source>
+      <translation>Copia un elemento (pistas y fila de mezcla) desde otro archivo AC7 con el mismo compás.</translation>
+    </message>
+    <message>
+      <source>AC7 Diagnostics</source>
+      <translation>Diagnóstico AC7</translation>
+    </message>
+    <message>
+      <source>Swapped variation blocks (V3/V4 &lt;-&gt; V1/V2).</source>
+      <translation>Bloques de variación intercambiados (V3/V4 &lt;-&gt; V1/V2).</translation>
+    </message>
+    <message>
+      <source>Fade Intro/Ending</source>
+      <translation>Fade Intro/Final</translation>
+    </message>
+    <message>
+      <source>Ending (Fade-Out)</source>
+      <translation>Final (Fade-Out)</translation>
+    </message>
+    <message>
+      <source>Intro (Fade-In)</source>
+      <translation>Intro (Fade-In)</translation>
+    </message>
+    <message>
+      <source>Both (Intro + Ending)</source>
+      <translation>Ambos (Intro + Final)</translation>
+    </message>
+    <message>
+      <source>Fade target</source>
+      <translation>Destino del fade</translation>
+    </message>
+    <message>
+      <source>Choose whether to apply fade to Intro, Ending, or both.</source>
+      <translation>Elige si deseas aplicar el fade a la Intro, al Final o a ambos.</translation>
+    </message>
+    <message>
+      <source>Target:</source>
+      <translation>Destino:</translation>
+    </message>
+    <message>
+      <source>Existing Intro/Ending</source>
+      <translation>Intro/Final existentes</translation>
+    </message>
+    <message>
+      <source>Copy from Variation 1</source>
+      <translation>Copiar desde Variación 1</translation>
+    </message>
+    <message>
+      <source>Copy from Variation 2</source>
+      <translation>Copiar desde Variación 2</translation>
+    </message>
+    <message>
+      <source>Fade source</source>
+      <translation>Origen del fade</translation>
+    </message>
+    <message>
+      <source>Keep existing tracks or replace Intro/Ending with a repeated variation.</source>
+      <translation>Conserva las pistas existentes o reemplaza Intro/Final por una variación repetida.</translation>
+    </message>
+    <message>
+      <source>Source:</source>
+      <translation>Origen:</translation>
+    </message>
+    <message>
+      <source>Variation repeats</source>
+      <translation>Repeticiones de la variación</translation>
+    </message>
+    <message>
+      <source>Number of times to repeat Variation 1 or 2 when used as source.</source>
+      <translation>Número de veces que se repetirá la Variación 1 o 2 cuando se use como origen.</translation>
+    </message>
+    <message>
+      <source>Repeats:</source>
+      <translation>Repeticiones:</translation>
+    </message>
+    <message>
+      <source>Minimum velocity percent</source>
+      <translation>Porcentaje mínimo de velocidad</translation>
+    </message>
+    <message>
+      <source>Lowest velocity percentage at the start of fade-in or end of fade-out.</source>
+      <translation>Porcentaje mínimo de velocidad al inicio del fade-in o al final del fade-out.</translation>
+    </message>
+    <message>
+      <source>Min velocity:</source>
+      <translation>Velocidad mínima:</translation>
+    </message>
+    <message>
+      <source>Save Faded AC7 Copy</source>
+      <translation>Guardar copia AC7 con fade</translation>
+    </message>
+    <message>
+      <source>Chord conversion table</source>
+      <translation>Tabla de conversión de acordes</translation>
+    </message>
+    <message>
+      <source>Casio OTHR chord table index (0..14).</source>
+      <translation>Índice de tabla de acordes Casio OTHR (0..14).</translation>
+    </message>
+    <message>
+      <source>Chord table (0-14):</source>
+      <translation>Tabla de acordes (0-14):</translation>
+    </message>
+    <message>
+      <source>Breakpoint note</source>
+      <translation>Nota de punto de quiebre</translation>
+    </message>
+    <message>
+      <source>Note where accompaniment drops down an octave.</source>
+      <translation>Nota en la que el acompañamiento baja una octava.</translation>
+    </message>
+    <message>
+      <source>Breakpoint:</source>
+      <translation>Punto de quiebre:</translation>
+    </message>
+    <message>
+      <source>Off (0)</source>
+      <translation>Desactivado (0)</translation>
+    </message>
+    <message>
+      <source>On (1)</source>
+      <translation>Activado (1)</translation>
+    </message>
+    <message>
+      <source>On 2 (2)</source>
+      <translation>Activado 2 (2)</translation>
+    </message>
+    <message>
+      <source>Inversion</source>
+      <translation>Inversión</translation>
+    </message>
+    <message>
+      <source>Casio chord inversion mode.</source>
+      <translation>Modo de inversión de acordes Casio.</translation>
+    </message>
+    <message>
+      <source>Inversion:</source>
+      <translation>Inversión:</translation>
+    </message>
+    <message>
+      <source>Retrigger</source>
+      <translation>Redisparo</translation>
+    </message>
+    <message>
+      <source>Casio note retrigger setting (0..3).</source>
+      <translation>Ajuste de redisparo de nota Casio (0..3).</translation>
+    </message>
+    <message>
+      <source>Retrigger (0-3):</source>
+      <translation>Redisparo (0-3):</translation>
+    </message>
+    <message>
+      <source>Force root note (F-Root)</source>
+      <translation>Forzar nota fundamental (F-Root)</translation>
+    </message>
+    <message>
+      <source>Force root note</source>
+      <translation>Forzar nota fundamental</translation>
+    </message>
+    <message>
+      <source>Forces the track to play the chord root note when changing chords.</source>
+      <translation>Fuerza a la pista a tocar la nota fundamental del acorde al cambiar de acorde.</translation>
+    </message>
+    <message>
+      <source>Low note limit</source>
+      <translation>Límite de nota baja</translation>
+    </message>
+    <message>
+      <source>MIDI note below which notes transpose up by an octave (0..127).</source>
+      <translation>Nota MIDI por debajo de la cual las notas suben una octava (0..127).</translation>
+    </message>
+    <message>
+      <source>Low limit (MIDI):</source>
+      <translation>Límite bajo (MIDI):</translation>
+    </message>
+    <message>
+      <source>High note limit</source>
+      <translation>Límite de nota alta</translation>
+    </message>
+    <message>
+      <source>MIDI note above which notes transpose down (0 removes 0xE6 frame).</source>
+      <translation>Nota MIDI por encima de la cual las notas bajan (0 elimina el frame 0xE6).</translation>
+    </message>
+    <message>
+      <source>High limit (MIDI, 0=off):</source>
+      <translation>Límite alto (MIDI, 0=no):</translation>
+    </message>
+    <message>
+      <source>Octave shift</source>
+      <translation>Cambio de octava</translation>
+    </message>
+    <message>
+      <source>Shift existing notes in this part by -2 to +2 octaves.</source>
+      <translation>Desplaza las notas existentes de esta parte entre -2 y +2 octavas.</translation>
+    </message>
+    <message>
+      <source>Octave shift:</source>
+      <translation>Cambio de octava:</translation>
+    </message>
+    <message>
+      <source>Mirror octave</source>
+      <translation>Octava espejo</translation>
+    </message>
+    <message>
+      <source>Add duplicate octave-doubled notes (e.g., 12-string guitar effect).</source>
+      <translation>Agrega notas duplicadas a la octava (por ejemplo, efecto de guitarra de 12 cuerdas).</translation>
+    </message>
+    <message>
+      <source>Mirror octave:</source>
+      <translation>Octava espejo:</translation>
+    </message>
+    <message>
+      <source>Select source AC7 to merge from</source>
+      <translation>Seleccionar AC7 de origen para combinar</translation>
+    </message>
+    <message>
+      <source>Merge Variation</source>
+      <translation>Combinar variación</translation>
+    </message>
+    <message>
+      <source>Source element</source>
+      <translation>Elemento de origen</translation>
+    </message>
+    <message>
+      <source>Choose the element to copy from the source AC7 file.</source>
+      <translation>Elige el elemento a copiar desde el archivo AC7 de origen.</translation>
+    </message>
+    <message>
+      <source>Source element:</source>
+      <translation>Elemento de origen:</translation>
+    </message>
+    <message>
+      <source>Destination element</source>
+      <translation>Elemento de destino</translation>
+    </message>
+    <message>
+      <source>Choose which element to overwrite in the current AC7 file.</source>
+      <translation>Elige el elemento a sobrescribir en el archivo AC7 actual.</translation>
+    </message>
+    <message>
+      <source>Destination element:</source>
+      <translation>Elemento de destino:</translation>
+    </message>
+    <message>
+      <source>Header DSP</source>
+      <translation>DSP de cabecera</translation>
+    </message>
+    <message>
+      <source>EQ filters</source>
+      <translation>Filtros EQ</translation>
+    </message>
+    <message>
+      <source>Drum overrides</source>
+      <translation>Sustituciones de batería</translation>
+    </message>
+    <message>
+      <source>OK (no issues detected)</source>
+      <translation>OK (sin problemas detectados)</translation>
+    </message>
+    <message>
+      <source>No warnings detected.</source>
+      <translation>No se detectaron advertencias.</translation>
+    </message>
+    <message>
+      <source>Select a harmonic part (Bass or Chord 1-5) for chord/limit and octave tools.</source>
+      <translation>Selecciona una parte armónica (Bajo o Acorde 1-5) para las herramientas de acordes, límites y octava.</translation>
+    </message>
+    <message>
+      <source>Name: {name} | Tempo: {tempo} BPM | Meter: {meter} | Elements: {el} | Size: {kb:.1f} KB</source>
+      <translation>Nombre: {name} | Tempo: {tempo} BPM | Compás: {meter} | Elementos: {el} | Tamaño: {kb:.1f} KB</translation>
+    </message>
+    <message>
+      <source>Header DSP: {h} | EQ filters: {eq} | Drum overrides: {do}</source>
+      <translation>DSP de cabecera: {h} | Filtros EQ: {eq} | Sustituciones de batería: {do}</translation>
+    </message>
+    <message>
+      <source>Parts using DSP tones: {}</source>
+      <translation>Partes con tonos DSP: {}</translation>
+    </message>
+    <message>
+      <source>None</source>
+      <translation>Ninguna</translation>
+    </message>
+    <message>
+      <source>Saved faded AC7 copy: {}.</source>
+      <translation>Copia AC7 con fade guardada: {}.</translation>
+    </message>
+    <message>
+      <source>Track Settings &amp; Octave ({})</source>
+      <translation>Ajustes de pista y octava ({})</translation>
+    </message>
+    <message>
+      <source>Updated {} track(s) (octave transformed: {}).</source>
+      <translation>Se actualizaron {} pista(s) (transformadas por octava: {}).</translation>
+    </message>
+    <message>
+      <source>Merged element {} into {}.</source>
+      <translation>Se combinó el elemento {} en {}.</translation>
+    </message>
+    <message>
+      <source>DSP drop-out: {}</source>
+      <translation>Corte DSP: {}</translation>
+    </message>
+    <message>
+      <source>Forced stereo panned: {}</source>
+      <translation>Estéreo forzado paneado: {}</translation>
+    </message>
+    <message>
+      <source>{} warning(s)</source>
+      <translation>{} advertencia(s)</translation>
+    </message>
+    <message>
+      <source>Yes</source>
+      <translation>Sí</translation>
+    </message>
+    <message>
+      <source>No</source>
+      <translation>No</translation>
+    </message>
+    <message>
+      <source>Cannot merge: different time signatures ({} vs {}).</source>
+      <translation>No se puede combinar: compases distintos ({} frente a {}).</translation>
+    </message>
+    <message>
+      <source>Error swapping blocks: {}</source>
+      <translation>Error al intercambiar bloques: {}</translation>
+    </message>
+    <message>
+      <source>Error applying fade: {}</source>
+      <translation>Error al aplicar fade: {}</translation>
+    </message>
+    <message>
+      <source>Error opening source AC7: {}</source>
+      <translation>Error al abrir el AC7 de origen: {}</translation>
+    </message>
+    <message>
+      <source>Error merging variation: {}</source>
+      <translation>Error al combinar variación: {}</translation>
+    </message>
+    <message>
+      <source>Utility preset:</source>
+      <translation>Plantilla de utilidad:</translation>
+    </message>
+    <message>
+      <source>RBK utility bank preset</source>
+      <translation>Plantilla de banco de utilidad RBK</translation>
+    </message>
+    <message>
+      <source>Choose one of the 5 CT-X700/800 MIDI Control or Panning Utility Bank layouts.</source>
+      <translation>Elige una de las 5 distribuciones de utilidad de control MIDI o paneo para CT-X700/800.</translation>
+    </message>
+    <message>
+      <source>Apply Utility Preset</source>
+      <translation>Aplicar plantilla de utilidad</translation>
+    </message>
+    <message>
+      <source>Apply utility preset</source>
+      <translation>Aplicar plantilla de utilidad</translation>
+    </message>
+    <message>
+      <source>Applies the selected MIDI Control or Panning preset to the first 4 registration slots.</source>
+      <translation>Aplica la plantilla seleccionada de control MIDI o paneo a las primeras 4 ranuras de registro.</translation>
+    </message>
+    <message>
+      <source>Forced stereo warnings:</source>
+      <translation>Advertencias de estéreo forzado:</translation>
+    </message>
+    <message>
+      <source>Forced stereo panning warnings</source>
+      <translation>Advertencias de paneo en estéreo forzado</translation>
+    </message>
+    <message>
+      <source>Warns when an active non-centered registration layer uses an AiX forced-stereo tone that ignores hard panning.</source>
+      <translation>Advierte cuando una capa de registro activa y fuera del centro usa un tono AiX de estéreo forzado que ignora el paneo extremo.</translation>
+    </message>
+    <message>
+      <source>None (OK)</source>
+      <translation>Ninguna (OK)</translation>
+    </message>
+    <message>
+      <source>Applied utility preset '{}'.</source>
+      <translation>Se aplicó la plantilla de utilidad '{}'.</translation>
+    </message>
+    <message>
+      <source>{} forced-stereo warning(s).</source>
+      <translation>{} advertencia(s) de estéreo forzado.</translation>
+    </message>
+    <message>
+      <source>Error applying utility preset: {}</source>
+      <translation>Error al aplicar la plantilla de utilidad: {}</translation>
+    </message>
+    <message>
+      <source>MIDI Control Bank 1</source>
+      <translation>Banco de control MIDI 1</translation>
+    </message>
+    <message>
+      <source>MIDI Control Bank 2</source>
+      <translation>Banco de control MIDI 2</translation>
+    </message>
+    <message>
+      <source>Panning Bank 1</source>
+      <translation>Banco de paneo 1</translation>
+    </message>
+    <message>
+      <source>Panning Bank 2</source>
+      <translation>Banco de paneo 2</translation>
+    </message>
+    <message>
+      <source>Panning Bank 3</source>
+      <translation>Banco de paneo 3</translation>
+    </message>
+    <message>
+      <source>Auto-kit per Yamaha kit (recommended)</source>
+      <translation>Auto-kit según kit Yamaha (recomendado)</translation>
+    </message>
+    <message>
+      <source>Yamaha XG -&gt; Casio CT-X</source>
+      <translation>Yamaha XG -&gt; Casio CT-X</translation>
+    </message>
+    <message>
+      <source>Yamaha Brush -&gt; Casio BrushSet</source>
+      <translation>Yamaha Brush -&gt; Casio BrushSet</translation>
+    </message>
+    <message>
+      <source>Yamaha Electronic/Dance -&gt; CT-X</source>
+      <translation>Yamaha Electronic/Dance -&gt; CT-X</translation>
+    </message>
+    <message>
+      <source>Yamaha Orchestra -&gt; Casio Orch.Set</source>
+      <translation>Yamaha Orchestra -&gt; Casio Orch.Set</translation>
+    </message>
+    <message>
+      <source>Latin Percussion (LatinSt1)</source>
+      <translation>Percusión latina (LatinSt1)</translation>
+    </message>
+    <message>
+      <source>Auto (Casio Stage #1, recommended)</source>
+      <translation>Auto (Casio Stage #1, recomendado)</translation>
+    </message>
+    <message>
+      <source>None (dry / keep template)</source>
+      <translation>Ninguno (seco / conservar plantilla)</translation>
+    </message>
+    <message>
+      <source>Ballad (Warm Hall #2)</source>
+      <translation>Balada (Warm Hall #2)</translation>
+    </message>
+    <message>
+      <source>Latin / Cumbia (Stage #1)</source>
+      <translation>Latino / Cumbia (Stage #1)</translation>
+    </message>
+    <message>
+      <source>Rock (Tight Room #5)</source>
+      <translation>Rock (Tight Room #5)</translation>
+    </message>
+    <message>
+      <source>Dance / Electronic (Tight Room #5)</source>
+      <translation>Dance / Electrónico (Tight Room #5)</translation>
+    </message>
+    <message>
+      <source>Jazz (Stage #1)</source>
+      <translation>Jazz (Stage #1)</translation>
+    </message>
+    <message>
+      <source>Pop (Stage #1)</source>
+      <translation>Pop (Stage #1)</translation>
+    </message>
+    <message>
+      <source>Select auto-kit (recommended) or a specific drum note mapping table for percussion and drums.</source>
+      <translation>Elige auto-kit (recomendado) o una tabla específica de notas de batería para percusión y batería.</translation>
+    </message>
+    <message>
+      <source>Casio effect profile</source>
+      <translation>Perfil de efectos Casio</translation>
+    </message>
+    <message>
+      <source>Applies hardware-verified CT-X header Master Reverb/Chorus/Delay settings and genre MIXR sends.</source>
+      <translation>Aplica los ajustes maestros de Reverb/Chorus/Delay de cabecera CT-X verificados en hardware y envíos MIXR por género.</translation>
+    </message>
+    <message>
+      <source>Effect profile:</source>
+      <translation>Perfil de efectos:</translation>
+    </message>
+    <message>
+      <source>Enforce CT-X 2-DSP hardware limit (prevent drop-out)</source>
+      <translation>Aplicar límite de 2 DSP del CT-X (evita cortes)</translation>
+    </message>
+    <message>
+      <source>Enforce 2-DSP hardware limit</source>
+      <translation>Aplicar límite de 2 DSP</translation>
+    </message>
+    <message>
+      <source>Unifies DSP tones per part across variations and downgrades excess DSP parts beyond 2 to non-DSP tones.</source>
+      <translation>Unifica los tonos DSP de cada parte entre variaciones y cambia a tonos sin DSP cualquier exceso sobre 2 partes DSP.</translation>
+    </message>
   </context>
   <context>
     <name>DSPDescriptions</name>

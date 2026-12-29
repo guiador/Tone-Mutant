@@ -31,6 +31,7 @@ from services.midi_to_ac7_service import (
 from services.sty_converter_service import (
     CHORD_FIX_CHOICES,
     DRUM_QUANTIZE_CHOICES,
+    EFFECT_PROFILE_CHOICES,
     VARIATION_MODES,
     available_drum_maps,
     convert_yamaha_folder,
@@ -44,6 +45,7 @@ from ui.ctx_studio.common import (
     configure_accessible_log,
     drum_map_label,
     drum_quantize_label,
+    effect_profile_label,
     variation_mode_label,
 )
 from ui.i18n import tr
@@ -163,15 +165,28 @@ class StyTabMixin:
         self.sty_drum_combo = QComboBox()
         for dm in available_drum_maps():
             self.sty_drum_combo.addItem(drum_map_label(dm), dm)
-        default_dm_idx = self.sty_drum_combo.findData("yamaha-xg-ctx")
+        default_dm_idx = self.sty_drum_combo.findData("auto-kit")
         if default_dm_idx >= 0:
             self.sty_drum_combo.setCurrentIndex(default_dm_idx)
         _set_a11y(
             self.sty_drum_combo,
             tr("Drum map"),
-            tr("Select the drum note mapping table for percussion and drums."),
+            tr("Select auto-kit (recommended) or a specific drum note mapping table for percussion and drums."),
         )
         add_labeled_row(form, tr("Drum map:"), self.sty_drum_combo, self.sty_drum_combo)
+
+        self.sty_effect_combo = QComboBox()
+        for ep in EFFECT_PROFILE_CHOICES:
+            self.sty_effect_combo.addItem(effect_profile_label(ep), ep)
+        default_ep_idx = self.sty_effect_combo.findData("auto")
+        if default_ep_idx >= 0:
+            self.sty_effect_combo.setCurrentIndex(default_ep_idx)
+        _set_a11y(
+            self.sty_effect_combo,
+            tr("Casio effect profile"),
+            tr("Applies hardware-verified CT-X header Master Reverb/Chorus/Delay settings and genre MIXR sends."),
+        )
+        add_labeled_row(form, tr("Effect profile:"), self.sty_effect_combo, self.sty_effect_combo)
 
         self.sty_drum_quant_combo = QComboBox()
         for q in DRUM_QUANTIZE_CHOICES:
@@ -201,6 +216,15 @@ class StyTabMixin:
             tr("Applies AC7Editor remap.txt voice, octave shift, velocity boost, and MegaVoice zone filtering."),
         )
         form.addRow("", self.sty_community_remap_chk)
+
+        self.sty_dsp_budget_chk = QCheckBox(tr("Enforce CT-X 2-DSP hardware limit (prevent drop-out)"))
+        self.sty_dsp_budget_chk.setChecked(True)
+        _set_a11y(
+            self.sty_dsp_budget_chk,
+            tr("Enforce 2-DSP hardware limit"),
+            tr("Unifies DSP tones per part across variations and downgrades excess DSP parts beyond 2 to non-DSP tones."),
+        )
+        form.addRow("", self.sty_dsp_budget_chk)
 
         self.sty_preview_mid_chk = QCheckBox(tr("Also export preview MIDI (.mid)"))
         _set_a11y(
@@ -336,11 +360,13 @@ class StyTabMixin:
                 rhythm_name=self.sty_name_edit.text().strip() or None,
                 variation_mode=var_mode,
                 chord_fix=self.sty_chord_combo.currentData() or "casm-7th",
-                drum_map_name=self.sty_drum_combo.currentData() or "yamaha-xg-ctx",
+                drum_map_name=self.sty_drum_combo.currentData() or "auto-kit",
                 drum_quantize=self.sty_drum_quant_combo.currentData() or "none",
                 transpose=self.sty_transpose_spin.value(),
                 preview_midi_path=preview_mid,
                 use_community_remap=self.sty_community_remap_chk.isChecked(),
+                effect_profile=self.sty_effect_combo.currentData() or "auto",
+                enforce_dsp_budget=self.sty_dsp_budget_chk.isChecked(),
             )
         except Exception as exc:
             self._set_status(tr("Conversion error: {}").format(exc))
@@ -443,10 +469,12 @@ class StyTabMixin:
             "target_model": self.sty_model_combo.currentData() or CTX_700_800,
             "variation_mode": var_mode,
             "chord_fix": self.sty_chord_combo.currentData() or "casm-7th",
-            "drum_map_name": self.sty_drum_combo.currentData() or "yamaha-xg-ctx",
+            "drum_map_name": self.sty_drum_combo.currentData() or "auto-kit",
             "drum_quantize": self.sty_drum_quant_combo.currentData() or "none",
             "transpose": self.sty_transpose_spin.value(),
             "use_community_remap": self.sty_community_remap_chk.isChecked(),
+            "effect_profile": self.sty_effect_combo.currentData() or "auto",
+            "enforce_dsp_budget": self.sty_dsp_budget_chk.isChecked(),
             "export_preview_midi": self.sty_preview_mid_chk.isChecked(),
             "skip_duplicates": True,
         }

@@ -1,4 +1,5 @@
 """Generate Android data from the desktop definitions; no Qt or MIDI device access."""
+import csv
 import json
 import os
 from pathlib import Path
@@ -71,9 +72,39 @@ def export():
     shutil.copy2(ROOT / "captures/ctx800-survey-20261019.json", target / "ctx800-survey.json")
     shutil.copy2(ROOT / "constants/ctx800_tone_catalog.json", target / "ctx800_tone_catalog.json")
     shutil.copy2(ROOT / "constants/ac7editor_remap.txt", target / "ac7editor_remap.txt")
+    shutil.copy2(ROOT / "constants/yamaha_psr_ctx_voices.json", target / "yamaha_psr_ctx_voices.json")
+    shutil.copy2(ROOT / "constants/ctx_effect_profiles.json", target / "ctx_effect_profiles.json")
+    forced_stereo_rows = []
+    fs_csv = ROOT / "services/casio_rbk/patch_data/AiX Forced Stereo Tones.csv"
+    if fs_csv.is_file():
+        with open(fs_csv, "r", encoding="utf-8", errors="replace") as f:
+            reader = csv.reader(f)
+            next(reader, None)
+            for row in reader:
+                if len(row) < 5:
+                    continue
+                try:
+                    forced_stereo_rows.append({
+                        "program": int(row[1].strip()),
+                        "bank": int(row[2].strip()),
+                        "mono_ctx": int(row[3].strip()) != 0,
+                        "mono_cdp": int(row[4].strip()) != 0,
+                    })
+                except ValueError:
+                    continue
+    (target / "forced_stereo_tones.json").write_text(
+        json.dumps(forced_stereo_rows, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
     maps_dir = target / "maps"
     maps_dir.mkdir(exist_ok=True)
-    for map_name in ("yamaha-xg-ctx.json", "twokit-std-latin.json"):
+    for map_name in (
+        "yamaha-xg-ctx.json",
+        "yamaha-brush-ctx.json",
+        "yamaha-elec-dance-ctx.json",
+        "yamaha-orch-ctx.json",
+        "yamaha-latin-perc-ctx.json",
+        "twokit-std-latin.json",
+    ):
         shutil.copy2(ROOT / "services/y2c/maps" / map_name, maps_dir / map_name)
     shutil.copy2(ROOT / "LICENSE.md", target / "LICENSE-desktop.md")
     licenses = target / "licenses"

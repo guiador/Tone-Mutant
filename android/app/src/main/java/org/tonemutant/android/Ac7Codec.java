@@ -145,6 +145,8 @@ public final class Ac7Codec {
         public byte[] drumHead;
         public byte[] othrHead;
         public List<Element> elements = new ArrayList<>();
+        public List<byte[]> drumStreams = new ArrayList<>();
+        public List<byte[]> othrStreams = new ArrayList<>();
 
         public String name() {
             for (int[] tv : readTlvBounds(fileParams, 0, fileParams.length)) {
@@ -319,14 +321,18 @@ public final class Ac7Codec {
 
         int[][] dspans = readSectionSpans(data, drumO);
         int[][] ospans = readSectionSpans(data, othrO);
+        for (int[] sp : dspans) a.drumStreams.add(Arrays.copyOfRange(data, sp[0], sp[0] + sp[1]));
+        for (int[] sp : ospans) a.othrStreams.add(Arrays.copyOfRange(data, sp[0], sp[0] + sp[1]));
         int di = 0, oi = 0;
         for (int i = 0; i < count; i++) {
             int off = eoffs[i];
             int ln = u16le(data, off + 4);
+            int spanEnd = (i + 1 < count) ? eoffs[i + 1] : mixrO;
+            int elLen = (spanEnd > off) ? Math.max(ln, spanEnd - off) : ln;
             int bars = 1;
             List<Integer> codes = new ArrayList<>();
             int[] idx = new int[0];
-            for (int[] tv : readTlvBounds(data, off + 6, off + ln)) {
+            for (int[] tv : readTlvBounds(data, off + 6, off + elLen)) {
                 if (tv[0] == 0x06 && tv[2] >= 1) bars = data[tv[1]] & 0xFF;
                 else if (tv[0] == 0x22) {
                     for (int j = 0; j < tv[2]; j++) codes.add(data[tv[1] + j] & 0xFF);
@@ -334,7 +340,7 @@ public final class Ac7Codec {
                     idx = readStreamIndices(data, tv[1], tv[2]);
                 }
             }
-            Element el = new Element(i, Arrays.copyOfRange(data, off, off + ln), bars, codes);
+            Element el = new Element(i, Arrays.copyOfRange(data, off, off + elLen), bars, codes);
             Set<Integer> inDrum = drumPositions(codes, idx, di, oi, dspans.length, ospans.length);
             boolean useIdx = idx.length == codes.size();
             for (int j = 0; j < codes.size(); j++) {
@@ -360,35 +366,64 @@ public final class Ac7Codec {
         return a;
     }
 
-    private static byte[] buildSection(byte[] head, List<Track> tracks, int[] outRelOffsets) {
-        ByteArrayOutputStream bodies = new ByteArrayOutputStream();
-        int cnt = tracks.size();
+    private static byte[] encodeTrackBytes(Track t) {
+        if (t.rawBytes != null) return t.rawBytes;
+        ByteArrayOutputStream tb = new ByteArrayOutputStream();
+        if (t.starter != null) tb.write(t.starter, 0, t.starter.length);
+        for (Frame f : t.frames) {
+            tb.write(f.dt & 0xFF);
+            tb.write(f.code & 0xFF);
+            tb.write(f.val & 0xFF);
+        }
+        return tb.toByteArray();
+    }
+
+    private static List<byte[]> sectionBodies(Ac7 a, String section) {
+        boolean wantDrum = "DRUM".equals(section);
+        List<byte[]> base = wantDrum ? a.drumStreams : a.othrStreams;
+        List<Track> tracks = new ArrayList<>();
+        boolean allValidIdx = !base.isEmpty();
+        for (Element el : a.elements) {
+            for (Track t : el.tracks) {
+                if (t.inDrumSection() == wantDrum) {
+                    tracks.add(t);
+                    if (t.streamIdx == null || t.streamIdx < 0 || t.streamIdx >= base.size()) {
+                        allValidIdx = false;
+                    }
+                }
+            }
+        }
+        if (allValidIdx) {
+            List<byte[]> bodies = new ArrayList<>(base);
+            for (Track t : tracks) {
+                byte[] tb = encodeTrackBytes(t);
+                if (t.rawBytes == null || !Arrays.equals(tb, bodies.get(t.streamIdx))) {
+                    bodies.set(t.streamIdx, tb);
+                }
+            }
+            return bodies;
+        }
+        List<byte[]> bodies = new ArrayList<>();
+        for (Track t : a.tracksIn(section)) bodies.add(encodeTrackBytes(t));
+        return bodies;
+    }
+
+    private static byte[] buildSection(byte[] head, List<byte[]> bodies, int[] outRelOffsets) {
+        ByteArrayOutputStream bodyStream = new ByteArrayOutputStream();
+        int cnt = bodies.size();
         int dataAt = 10 + 4 * cnt;
         for (int i = 0; i < cnt; i++) {
-            Track t = tracks.get(i);
-            byte[] b;
-            if (t.rawBytes != null) {
-                b = t.rawBytes;
-            } else {
-                ByteArrayOutputStream tb = new ByteArrayOutputStream();
-                if (t.starter != null) tb.write(t.starter, 0, t.starter.length);
-                for (Frame f : t.frames) {
-                    tb.write(f.dt & 0xFF);
-                    tb.write(f.code & 0xFF);
-                    tb.write(f.val & 0xFF);
-                }
-                b = tb.toByteArray();
-            }
-            outRelOffsets[i] = dataAt + bodies.size();
-            bodies.write(b, 0, b.length);
+            byte[] b = bodies.get(i);
+            outRelOffsets[i] = dataAt + bodyStream.size();
+            bodyStream.write(b, 0, b.length);
         }
-        int total = dataAt + bodies.size();
+        int total = dataAt + bodyStream.size();
         byte[] out = new byte[total];
         System.arraycopy(head, 0, out, 0, 4);
         put16le(out, 4, total);
         put16le(out, 6, u16le(head, 6));
         put16le(out, 8, cnt);
-        byte[] bodyBytes = bodies.toByteArray();
+        byte[] bodyBytes = bodyStream.toByteArray();
         System.arraycopy(bodyBytes, 0, out, dataAt, bodyBytes.length);
         return out;
     }
@@ -417,16 +452,16 @@ public final class Ac7Codec {
         }
         body.write(mixrBytes, 0, mixrBytes.length);
 
-        List<Track> drumTracks = a.tracksIn("DRUM");
-        int[] doffs = new int[drumTracks.size()];
+        List<byte[]> drumBodies = sectionBodies(a, "DRUM");
+        int[] doffs = new int[drumBodies.size()];
         int drumOff = headLen + body.size();
-        byte[] drumSec = buildSection(a.drumHead, drumTracks, doffs);
+        byte[] drumSec = buildSection(a.drumHead, drumBodies, doffs);
         body.write(drumSec, 0, drumSec.length);
 
-        List<Track> othrTracks = a.tracksIn("OTHR");
-        int[] ooffs = new int[othrTracks.size()];
+        List<byte[]> othrBodies = sectionBodies(a, "OTHR");
+        int[] ooffs = new int[othrBodies.size()];
         int othrOff = headLen + body.size();
-        byte[] othrSec = buildSection(a.othrHead, othrTracks, ooffs);
+        byte[] othrSec = buildSection(a.othrHead, othrBodies, ooffs);
         body.write(othrSec, 0, othrSec.length);
 
         byte[] bodyBytes = body.toByteArray();
@@ -692,6 +727,35 @@ public final class Ac7Codec {
         a.fileParams = fp;
     }
 
+    public static boolean setHeaderDspTlv(Ac7 a, byte[] dspTlvBytes) {
+        if (dspTlvBytes == null || dspTlvBytes.length == 0) return false;
+        ByteArrayOutputStream kept = new ByteArrayOutputStream();
+        byte[] fp = a.fileParams;
+        int o = 0;
+        while (o < fp.length) {
+            int pid = fp[o] & 0xFF;
+            if (pid == META || o + 1 >= fp.length) break;
+            int ln = fp[o + 1] & 0xFF;
+            int end = o + 2 + ln;
+            if (end > fp.length) break;
+            if (pid < 0x40) kept.write(fp, o, 2 + ln);
+            o = end;
+        }
+        kept.write(dspTlvBytes, 0, dspTlvBytes.length);
+        kept.write(META);
+        kept.write(0);
+        a.fileParams = kept.toByteArray();
+        if (a.dirHead != null && a.dirHead.length >= 7) {
+            int elSum = 0;
+            for (Element el : a.elements) elSum += el.raw.length;
+            int commonSize = a.dirHead.length + 4 * a.elements.size() + a.fileParams.length + elSum;
+            byte[] dh = Arrays.copyOf(a.dirHead, a.dirHead.length);
+            put16le(dh, 4, commonSize);
+            a.dirHead = dh;
+        }
+        return true;
+    }
+
     public static void setBars(Element el, int bars) {
         byte[] raw = Arrays.copyOf(el.raw, el.raw.length);
         for (int[] tv : readTlvBounds(raw, 6, raw.length)) {
@@ -766,6 +830,432 @@ public final class Ac7Codec {
         return new Ac7[]{a, b};
     }
 
+    public static final class AuditReport {
+        public boolean hasHeaderDsp;
+        public boolean hasEqFilters;
+        public boolean hasDrumOverrides;
+        public List<String> dspToneParts = new ArrayList<>();
+        public List<String> dspDropoutParts = new ArrayList<>();
+        public List<String> forcedStereoPannedParts = new ArrayList<>();
+        public List<String> warnings = new ArrayList<>();
+    }
+
+    public static final class TrackSettings {
+        public final int chordTable, breakpoint, inversion, retrigger, lowLimit, highLimit;
+        public final boolean fRoot, found;
+        public TrackSettings(int chordTable, int breakpoint, int inversion, int retrigger,
+                             boolean fRoot, int lowLimit, int highLimit, boolean found) {
+            this.chordTable = chordTable; this.breakpoint = breakpoint; this.inversion = inversion;
+            this.retrigger = retrigger; this.fRoot = fRoot; this.lowLimit = lowLimit;
+            this.highLimit = highLimit; this.found = found;
+        }
+    }
+
+    private static List<Frame> trackPrefix(Track t) {
+        int end = t.frames.size();
+        for (int i = 0; i < t.frames.size(); i++) {
+            Frame f = t.frames.get(i);
+            if (f.isNote() && f.val > 0) { end = i; break; }
+        }
+        List<Frame> out = new ArrayList<>();
+        for (int i = 0; i < end; i++) {
+            Frame f = t.frames.get(i);
+            if (!f.isNote() && f.code != END) out.add(new Frame(0, f.code, f.val));
+        }
+        return out;
+    }
+
+    private static List<CtrlEvent> extractControllers(List<Frame> frames) {
+        List<CtrlEvent> out = new ArrayList<>();
+        int t = 0;
+        for (Frame f : frames) {
+            t += (f.code == META) ? (f.dt + (f.val << 8)) : f.dt;
+            boolean keep = (f.code == 0x8E || f.code == 0xB0 || f.code == 0xB5 || f.code == 0xBA || f.code == 0xBB);
+            if (keep && !(f.code == 0xB5 && t == 0)) out.add(new CtrlEvent(t, f.code, f.val));
+        }
+        return out;
+    }
+
+    private static Track cloneTrack(Track t) {
+        Track c = new Track(t.code, t.section, null,
+            t.rawBytes != null ? Arrays.copyOf(t.rawBytes, t.rawBytes.length) : null,
+            t.starter != null ? Arrays.copyOf(t.starter, t.starter.length) : null);
+        for (Frame f : t.frames) c.frames.add(new Frame(f.dt, f.code, f.val));
+        return c;
+    }
+
+    private static boolean hasSharedStreams(Ac7 a) {
+        for (String sec : new String[]{"DRUM", "OTHR"}) {
+            boolean wantDrum = "DRUM".equals(sec);
+            Set<Integer> seen = new HashSet<>();
+            for (Element el : a.elements) {
+                for (Track t : el.tracks) {
+                    if (t.inDrumSection() != wantDrum || t.streamIdx == null) continue;
+                    if (!seen.add(t.streamIdx)) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public static void reindexStreams(Ac7 a) {
+        a.drumStreams.clear();
+        a.othrStreams.clear();
+        int di = 0, oi = 0;
+        for (Element el : a.elements) {
+            List<Track> drums = new ArrayList<>();
+            List<Track> othrs = new ArrayList<>();
+            for (Track t : el.tracks) {
+                if (t.inDrumSection()) drums.add(t);
+                else othrs.add(t);
+            }
+            List<Track> ordered = new ArrayList<>(drums.size() + othrs.size());
+            ordered.addAll(drums);
+            ordered.addAll(othrs);
+            el.tracks = ordered;
+            List<Integer> indices = new ArrayList<>();
+            for (Track t : drums) { t.streamIdx = di; indices.add(di++); }
+            for (Track t : othrs) { t.streamIdx = oi; indices.add(oi++); }
+            byte[] raw = Arrays.copyOf(el.raw, el.raw.length);
+            int o = 6;
+            while (o + 1 < raw.length) {
+                int pid = raw[o] & 0xFF;
+                if (pid == META) break;
+                int ln = raw[o + 1] & 0xFF;
+                if (o + 2 + ln > raw.length) break;
+                if (pid == 0x20 && ln == indices.size() * 2) {
+                    for (int i = 0; i < indices.size(); i++) put16le(raw, o + 2 + 2 * i, indices.get(i) | 0x8000);
+                } else if (pid == 0x22 && ln == ordered.size()) {
+                    for (int i = 0; i < ordered.size(); i++) raw[o + 2 + i] = (byte) (ordered.get(i).code & 0xFF);
+                }
+                o += 2 + ln;
+            }
+            el.raw = raw;
+            List<Integer> newCodes = new ArrayList<>();
+            for (Track t : ordered) newCodes.add(t.code);
+            el.codes = newCodes;
+        }
+    }
+
+    public static Ac7 deepCopy(Ac7 src) {
+        return parse(build(src));
+    }
+
+    public static Ac7 swapVariationBlocks(Ac7 src) {
+        if (src.elements.size() < 12) {
+            throw new IllegalArgumentException(I18n.t(
+                "Se necesita un ritmo AC7 de 12 elementos para intercambiar bloques.",
+                "Need a 12-element AC7 rhythm to swap variation blocks."
+            ));
+        }
+        Ac7 out = deepCopy(src);
+        int[] lay = mixrLayout(out.mixr);
+        int rowLen = MIXR_PARTS * 6;
+        int[][] pairs = {{1, 7}, {2, 8}, {3, 9}, {4, 10}};
+        for (int[] pair : pairs) {
+            int ai = pair[0], bi = pair[1];
+            Element ea = out.elements.get(ai), eb = out.elements.get(bi);
+            ea.index = bi; eb.index = ai;
+            out.elements.set(ai, eb);
+            out.elements.set(bi, ea);
+            if (lay != null) {
+                int nEl = lay[1] / MIXR_PARTS;
+                if (ai < nEl && bi < nEl) {
+                    int oa = lay[0] + ai * rowLen, ob = lay[0] + bi * rowLen;
+                    byte[] tmp = Arrays.copyOfRange(out.mixr, oa, oa + rowLen);
+                    System.arraycopy(out.mixr, ob, out.mixr, oa, rowLen);
+                    System.arraycopy(tmp, 0, out.mixr, ob, rowLen);
+                }
+            }
+        }
+        reindexStreams(out);
+        return out;
+    }
+
+    public static Ac7 applyFade(Ac7 src, String target, String source, int repeats, int minVelPct) {
+        if (!"intro".equals(target) && !"ending".equals(target) && !"both".equals(target)) {
+            throw new IllegalArgumentException("Invalid fade target: " + target);
+        }
+        if (!"self".equals(source) && !"var1".equals(source) && !"var2".equals(source)) {
+            throw new IllegalArgumentException("Invalid fade source: " + source);
+        }
+        Ac7 out = deepCopy(src);
+        int[] meter = out.meter();
+        int tpb = ticksPerBar(meter[0], meter[1]);
+        int reps = Math.max(1, Math.min(4, repeats));
+        double minRatio = Math.max(0.05, Math.min(0.80, minVelPct / 100.0));
+        List<int[]> jobs = new ArrayList<>();
+        if (("intro".equals(target) || "both".equals(target)) && out.elements.size() > 0) jobs.add(new int[]{0, 1});
+        if (("ending".equals(target) || "both".equals(target)) && out.elements.size() > 5) jobs.add(new int[]{5, 0});
+
+        int[] lay = mixrLayout(out.mixr);
+        byte[] origMixr = Arrays.copyOf(out.mixr, out.mixr.length);
+        int rowLen = MIXR_PARTS * 6;
+
+        for (int[] job : jobs) {
+            int dstIdx = job[0];
+            boolean fadeIn = job[1] == 1;
+            Element de;
+            int unitTicks, totalTicks, effReps;
+            if ("var1".equals(source) || "var2".equals(source)) {
+                int srcIdx = "var1".equals(source) ? 1 : 2;
+                if (srcIdx >= out.elements.size()) continue;
+                Element se = out.elements.get(srcIdx);
+                de = new Element(dstIdx, Arrays.copyOf(se.raw, se.raw.length), se.bars, new ArrayList<>(se.codes));
+                for (Track t : se.tracks) de.tracks.add(cloneTrack(t));
+                out.elements.set(dstIdx, de);
+                if (lay != null) {
+                    int nEl = lay[1] / MIXR_PARTS;
+                    if (srcIdx < nEl && dstIdx < nEl) {
+                        System.arraycopy(origMixr, lay[0] + srcIdx * rowLen, out.mixr, lay[0] + dstIdx * rowLen, rowLen);
+                    }
+                }
+                unitTicks = Math.max(1, se.bars * tpb);
+                int newBars = Math.min(16, Math.max(1, se.bars * reps));
+                setBars(de, newBars);
+                totalTicks = Math.max(1, newBars * tpb);
+                effReps = reps;
+            } else {
+                de = out.elements.get(dstIdx);
+                unitTicks = Math.max(1, de.bars * tpb);
+                totalTicks = unitTicks;
+                effReps = 1;
+            }
+            for (Track tr : de.tracks) {
+                List<NoteEvent> baseNotes = tr.notes();
+                List<CtrlEvent> baseCtrls = tr.inDrumSection() ? Collections.emptyList() : extractControllers(tr.frames);
+                List<Frame> prefix = trackPrefix(tr);
+                List<NoteEvent> faded = new ArrayList<>();
+                List<CtrlEvent> repCtrls = new ArrayList<>();
+                for (int r = 0; r < effReps; r++) {
+                    int off = r * unitTicks;
+                    for (NoteEvent n : baseNotes) {
+                        int nt = n.tick + off;
+                        if (nt >= totalTicks) continue;
+                        double pos = Math.min(1.0, nt / (double) totalTicks);
+                        double factor = fadeIn ? (minRatio + (1.0 - minRatio) * pos) : (1.0 - (1.0 - minRatio) * pos);
+                        int nv = Math.max(8, Math.min(127, (int) Math.round(n.vel * factor)));
+                        int nd = Math.max(1, Math.min(n.dur, totalTicks - nt));
+                        faded.add(new NoteEvent(nt, nd, n.key, nv));
+                    }
+                    for (CtrlEvent c : baseCtrls) {
+                        int nct = c.tick + off;
+                        if (nct < totalTicks) repCtrls.add(new CtrlEvent(nct, c.code, c.val));
+                    }
+                }
+                tr.frames = encodeTrack(faded, prefix, totalTicks, tr.inDrumSection(), repCtrls);
+                tr.rawBytes = null;
+            }
+        }
+        reindexStreams(out);
+        return out;
+    }
+
+    public static TrackSettings getTrackSettings(Ac7 a, int partIndex) {
+        if (partIndex < 2 || partIndex >= MIXR_PARTS) {
+            throw new IllegalArgumentException("Track settings apply only to harmonic parts (Bass, Chord 1-5).");
+        }
+        Track found = null;
+        int[] order = new int[a.elements.size()];
+        int pos = 0;
+        for (int idx : new int[]{1, 2, 0}) if (idx < a.elements.size()) order[pos++] = idx;
+        for (int i = 0; i < a.elements.size(); i++) if (i != 0 && i != 1 && i != 2) order[pos++] = i;
+        for (int ei : order) {
+            for (Track t : a.elements.get(ei).tracks) {
+                if (t.part() == partIndex && !t.inDrumSection()) { found = t; break; }
+            }
+            if (found != null) break;
+        }
+        if (found == null) {
+            return new TrackSettings(partIndex == 2 ? 0 : 2, partIndex == 2 ? 4 : 7, 0, 0,
+                partIndex == 2, partIndex == 2 ? 28 : 0, 0, false);
+        }
+        byte[] st = (found.starter != null && found.starter.length == 3) ? found.starter : new byte[]{0x02, 0x70, 0x00};
+        int highLimit = 0;
+        for (Frame f : found.frames) if (f.code == 0xE6) { highLimit = f.val; break; }
+        return new TrackSettings(st[0] & 0xFF, (st[1] >> 4) & 0x0F, (st[1] >> 2) & 0x03, st[1] & 0x03,
+            (st[2] & 0x80) != 0, st[2] & 0x7F, highLimit, true);
+    }
+
+    public static int editTrackSettings(Ac7 a, int partIndex, Integer chordTable, Integer breakpointPc,
+                                        Integer inversion, Integer retrigger, Boolean fRoot,
+                                        Integer lowLimit, Integer highLimit) {
+        if (partIndex < 2 || partIndex >= MIXR_PARTS) {
+            throw new IllegalArgumentException("Track settings apply only to harmonic parts (Bass, Chord 1-5).");
+        }
+        int modified = 0;
+        for (Element el : a.elements) {
+            for (Track t : el.tracks) {
+                if (t.part() != partIndex || t.inDrumSection()) continue;
+                byte[] st = (t.starter != null && t.starter.length == 3)
+                    ? Arrays.copyOf(t.starter, 3) : new byte[]{0x02, 0x70, 0x00};
+                int tbl = chordTable != null ? Math.max(0, Math.min(14, chordTable)) : (st[0] & 0xFF);
+                int brk = breakpointPc != null ? (breakpointPc & 0x0F) : ((st[1] >> 4) & 0x0F);
+                int inv = inversion != null ? Math.max(0, Math.min(2, inversion)) : ((st[1] >> 2) & 0x03);
+                int ret = retrigger != null ? (retrigger & 0x03) : (st[1] & 0x03);
+                int fr = fRoot != null ? (fRoot ? 1 : 0) : ((st[2] & 0x80) != 0 ? 1 : 0);
+                int low = lowLimit != null ? Math.max(0, Math.min(127, lowLimit)) : (st[2] & 0x7F);
+                t.starter = new byte[]{(byte) tbl, (byte) ((brk << 4) | (inv << 2) | ret), (byte) ((fr << 7) | low)};
+                if (highLimit != null) {
+                    int hl = Math.max(0, Math.min(127, highLimit));
+                    List<Frame> frames = new ArrayList<>(t.frames);
+                    if (hl == 0) {
+                        frames.removeIf(f -> f.code == 0xE6);
+                    } else {
+                        boolean foundE6 = false;
+                        for (int i = 0; i < frames.size(); i++) {
+                            if (frames.get(i).code == 0xE6) {
+                                frames.set(i, new Frame(frames.get(i).dt, 0xE6, hl));
+                                foundE6 = true;
+                                break;
+                            }
+                        }
+                        if (!foundE6) {
+                            int ins = 0;
+                            while (ins < frames.size() && (frames.get(ins).code == 0xE5 || frames.get(ins).code == 0xB5) && frames.get(ins).dt == 0) {
+                                ins++;
+                            }
+                            frames.add(ins, new Frame(0, 0xE6, hl));
+                        }
+                    }
+                    t.frames = frames;
+                }
+                t.rawBytes = null;
+                modified++;
+            }
+        }
+        if (modified > 0 && hasSharedStreams(a)) reindexStreams(a);
+        return modified;
+    }
+
+    public static int shiftOrMirrorPart(Ac7 a, int partIndex, int octaveShift, int mirrorOctave) {
+        if (partIndex < 2 || partIndex >= MIXR_PARTS) {
+            throw new IllegalArgumentException("Octave shift/mirror applies only to harmonic parts (Bass, Chord 1-5).");
+        }
+        if (octaveShift == 0 && mirrorOctave == 0) return 0;
+        int[] meter = a.meter();
+        int tpb = ticksPerBar(meter[0], meter[1]);
+        int modified = 0;
+        for (Element el : a.elements) {
+            for (Track t : el.tracks) {
+                if (t.part() != partIndex || t.inDrumSection()) continue;
+                List<NoteEvent> notes = t.notes();
+                if (notes.isEmpty()) continue;
+                List<Frame> prefix = trackPrefix(t);
+                List<CtrlEvent> ctrls = extractControllers(t.frames);
+                int totalTicks = Math.max(el.bars * tpb, t.totalTicks());
+                List<NoteEvent> out = new ArrayList<>();
+                Set<Long> seen = new HashSet<>();
+                for (NoteEvent n : notes) {
+                    int nk = Math.max(12, Math.min(108, n.key + 12 * octaveShift));
+                    long pk = (((long) n.tick) << 8) | nk;
+                    if (seen.add(pk)) out.add(new NoteEvent(n.tick, n.dur, nk, n.vel));
+                    if (mirrorOctave != 0) {
+                        int mk = nk + 12 * mirrorOctave;
+                        if (mk >= 12 && mk <= 108) {
+                            long mkp = (((long) n.tick) << 8) | mk;
+                            if (seen.add(mkp)) out.add(new NoteEvent(n.tick, n.dur, mk, n.vel));
+                        }
+                    }
+                }
+                t.frames = encodeTrack(out, prefix, totalTicks, false, ctrls);
+                t.rawBytes = null;
+                modified++;
+            }
+        }
+        if (modified > 0 && hasSharedStreams(a)) reindexStreams(a);
+        return modified;
+    }
+
+    public static Ac7 mergeElement(Ac7 dst, Ac7 src, int srcElIdx, int dstElIdx) {
+        int[] dm = dst.meter(), sm = src.meter();
+        if (dm[0] != sm[0] || dm[1] != sm[1]) {
+            throw new IllegalArgumentException(I18n.f(
+                "No se puede combinar: compases distintos (%d/%d vs %d/%d).",
+                "Cannot merge: different time signatures (%d/%d vs %d/%d).",
+                dm[0], dm[1], sm[0], sm[1]
+            ));
+        }
+        if (srcElIdx < 0 || srcElIdx >= src.elements.size() || dstElIdx < 0 || dstElIdx >= dst.elements.size()) {
+            throw new IllegalArgumentException("Element index out of range.");
+        }
+        Ac7 out = deepCopy(dst);
+        Element se = src.elements.get(srcElIdx);
+        Element ne = new Element(dstElIdx, Arrays.copyOf(se.raw, se.raw.length), se.bars, new ArrayList<>(se.codes));
+        for (Track t : se.tracks) ne.tracks.add(cloneTrack(t));
+        out.elements.set(dstElIdx, ne);
+        int[] dLay = mixrLayout(out.mixr);
+        int[] sLay = mixrLayout(src.mixr);
+        int rowLen = MIXR_PARTS * 6;
+        if (dLay != null && sLay != null && dstElIdx < dLay[1] / MIXR_PARTS && srcElIdx < sLay[1] / MIXR_PARTS) {
+            System.arraycopy(src.mixr, sLay[0] + srcElIdx * rowLen, out.mixr, dLay[0] + dstElIdx * rowLen, rowLen);
+        }
+        reindexStreams(out);
+        return out;
+    }
+
+    public static AuditReport audit(Ac7 a, CtxCatalog cat, String targetModel) {
+        AuditReport rep = new AuditReport();
+        for (int[] tv : readTlvBounds(a.fileParams, 0, a.fileParams.length)) {
+            if (tv[0] == 0x46 || tv[0] == 0x48) { rep.hasHeaderDsp = true; break; }
+        }
+        for (Element el : a.elements) {
+            int o = 6;
+            boolean seenFe = false;
+            while (o + 1 < el.raw.length) {
+                int pid = el.raw[o] & 0xFF;
+                if (pid == META) break;
+                int ln = el.raw[o + 1] & 0xFF;
+                if (pid == 0xFE) seenFe = true;
+                else if (pid == 0x36) rep.hasEqFilters = true;
+                else if (seenFe && (pid == 0x31 || pid == 0x32 || pid == 0x33)) rep.hasDrumOverrides = true;
+                o += 2 + ln;
+            }
+        }
+        int[] lay = mixrLayout(a.mixr);
+        int activeN = CtxCatalog.MODEL_700_800.equals(targetModel) ? Math.min(6, a.elements.size()) : a.elements.size();
+        if (cat != null && lay != null) {
+            int nEl = Math.min(activeN, lay[1] / MIXR_PARTS);
+            for (int p = 0; p < MIXR_PARTS; p++) {
+                String role = PART_ROLES[p];
+                Set<Integer> dspPairs = new HashSet<>();
+                for (int e = 0; e < nEl; e++) {
+                    int[] r = mixerRow(a, e, p);
+                    if (r == null) continue;
+                    if (cat.isDspTone(r[1], r[0])) dspPairs.add((r[1] << 8) | r[0]);
+                }
+                if (!dspPairs.isEmpty()) rep.dspToneParts.add(role);
+                if (dspPairs.size() >= 2) {
+                    rep.dspDropoutParts.add(role);
+                    rep.warnings.add(I18n.f(
+                        "Riesgo de corte DSP en %s: cambia entre tonos DSP distintos en sus variaciones.",
+                        "DSP drop-out risk on %s: switches between different DSP tones across variations.", role
+                    ));
+                }
+            }
+            if (rep.dspToneParts.size() > 2) {
+                rep.warnings.add(I18n.f(
+                    "Usa %d tonos DSP entre partes (límite CT-X: 2 DSP simultáneos).",
+                    "Uses %d DSP tones across parts (CT-X limit: 2 simultaneous DSPs).", rep.dspToneParts.size()
+                ));
+            }
+            int elCheck = Math.min(1, a.elements.size() - 1);
+            for (int p = 0; p < MIXR_PARTS; p++) {
+                int[] r = mixerRow(a, elCheck, p);
+                if (r == null) continue;
+                if (Math.abs(r[3] - 64) >= 16 && cat.isForcedStereo(r[1], r[0], false)) {
+                    String role = PART_ROLES[p];
+                    rep.forcedStereoPannedParts.add(role);
+                    rep.warnings.add(I18n.f(
+                        "Tono estéreo forzado paneado fuera del centro: %s (pan=%d).",
+                        "Forced stereo tone panned off-center: %s (pan=%d).", role, r[3]
+                    ));
+                }
+            }
+        }
+        return rep;
+    }
+
     public static String describe(Ac7 a, CtxCatalog cat, String targetModel) {
         int[] m = a.meter();
         StringBuilder sb = new StringBuilder();
@@ -781,6 +1271,15 @@ public final class Ac7Codec {
             sb.append(String.format(Locale.ROOT, "  %-6s %s (B%d:P%d) vol=%d pan=%d rev=%d cho=%d\n",
                 PART_ROLES[p], tname, row[1], row[0], row[2], row[3], row[4], row[5]));
         }
+        AuditReport rep = audit(a, cat, targetModel);
+        List<String> flags = new ArrayList<>();
+        if (rep.hasHeaderDsp) flags.add("DSP");
+        if (rep.hasEqFilters) flags.add("EQ");
+        if (rep.hasDrumOverrides) flags.add(I18n.t("Sust. bat.", "Drum ovr."));
+        if (!flags.isEmpty()) {
+            sb.append(I18n.t("Marcadores: ", "Flags: ")).append(String.join(", ", flags)).append('\n');
+        }
+        for (String w : rep.warnings) sb.append("⚠ ").append(w).append('\n');
         return sb.toString();
     }
 }

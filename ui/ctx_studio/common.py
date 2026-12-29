@@ -120,11 +120,30 @@ def chord_fix_label(code: str) -> str:
 
 def drum_map_label(code: str) -> str:
     labels = {
-        "yamaha-xg-ctx": tr("Yamaha XG -> Casio CT-X (recommended)"),
+        "auto-kit": tr("Auto-kit per Yamaha kit (recommended)"),
+        "yamaha-xg-ctx": tr("Yamaha XG -> Casio CT-X"),
+        "yamaha-brush-ctx": tr("Yamaha Brush -> Casio BrushSet"),
+        "yamaha-elec-dance-ctx": tr("Yamaha Electronic/Dance -> CT-X"),
+        "yamaha-orch-ctx": tr("Yamaha Orchestra -> Casio Orch.Set"),
+        "yamaha-latin-perc-ctx": tr("Latin Percussion (LatinSt1)"),
         "twokit-std-latin": tr("Standard + Latin (two-kit)"),
         "identity": tr("Identity (no remapping)"),
         "ctx-oriental": tr("CT-X Oriental"),
         "persian": tr("Persian"),
+    }
+    return labels.get(code, code)
+
+
+def effect_profile_label(code: str) -> str:
+    labels = {
+        "auto": tr("Auto (Casio Stage #1, recommended)"),
+        "none": tr("None (dry / keep template)"),
+        "ballad": tr("Ballad (Warm Hall #2)"),
+        "latin": tr("Latin / Cumbia (Stage #1)"),
+        "rock": tr("Rock (Tight Room #5)"),
+        "dance": tr("Dance / Electronic (Tight Room #5)"),
+        "jazz": tr("Jazz (Stage #1)"),
+        "pop": tr("Pop (Stage #1)"),
     }
     return labels.get(code, code)
 

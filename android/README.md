@@ -1,7 +1,17 @@
-# Tone Mutant Android 0.3.0
+# Tone Mutant Android 0.3.2
 
 Portado del motor Python a Java con interfaz Android nativa en español e inglés. La versión
 de escritorio permanece en la raíz del repositorio; Android está en esta carpeta.
+
+La revisión **0.3.2** (`versionCode 6`) incorpora los 3 bloques de precisión para conversión Yamaha → Casio:
+- **Voces PSR/XG + presupuesto automático de 2 DSP:** tabla verificada `yamaha_psr_ctx_voices.json` (`79` voces reales PSR-463 + `128` fallbacks AiX sin DSP) y unificación/degradación automática para evitar *DSP drop-out* y respetar el límite de 2 DSP del CT-X.
+- **Mapas por tipo de kit + `auto-kit`:** soporte ampliado para kits Yamaha MSB 127 y 126 (incluyendo `127:0:80 → Standrd2` y `126:0:40 → LatinSt1`), mapas dedicados (`yamaha-brush-ctx`, `yamaha-elec-dance-ctx`, `yamaha-orch-ctx`, `yamaha-latin-perc-ctx`) y promoción automática de pistas `perc` latinas a `LatinSt1 (49)`.
+- **Perfiles reales de efectos Casio (`0x40..0x48`):** `ctx_effect_profiles.json` con bloques maestros Reverb/Chorus/Delay de 73 bytes extraídos de 248 `.AC7` de fábrica y envíos `MIXR` calibrados (`auto`, `none`, `ballad`, `latin`, `rock`, `dance`, `jazz`, `pop`).
+
+La revisión **0.3.1** (`versionCode 5`) corrige los 2 bugs binarios de *roundtrip* AC7 detectados con los 248 ritmos reales de CT-X (bloques `ELMT` con longitud extendida y streams `DRUM`/`OTHR` compartidos o huérfanos) y añade:
+- Diagnóstico AC7 de **DSP drop-out**, límite de 2 DSP, filtros EQ (`0x36`), sustituciones de batería (`0x31..0x33`) y tonos **Forced Stereo** paneados.
+- **Intercambio de bloques V3/V4 ↔ V1/V2**, **Fade-In / Fade-Out** de Intro/Final (con opción de repetir Variación 1/2), **ajustes de pista/octava** (*Breakpoint*, límites bajo/alto, cambio y espejo de octava) y **combinación (*Remix/Merge*) de variaciones** entre dos AC7.
+- **5 plantillas de bancos de utilidad RBK** (`MIDI Control 1/2` y `Panning 1/2/3`) con advertencia automática de tonos **Forced Stereo**.
 
 La revisión **0.3.0** (`versionCode 4`) añade el estudio completo **CT-X Studio** en Java puro (sin bibliotecas nativas):
 - **Conversor Yamaha STY → AC7** (SFF1/SFF2, `CASM`, generación limpia de 8 partes desde cero sin plantilla obligatoria, mapa oficial `yamaha-xg-ctx` + `twokit-std-latin`, kits `Bank 120`, mezcla `MIXR` por elemento, silencios `0xFF`, batería *one-shot*, antirebote de 4 ticks y cuantizador opcional `1/16` / `1/32`).

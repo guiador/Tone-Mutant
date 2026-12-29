@@ -16,7 +16,15 @@ public class CtxStudioJavaTest {
         String remap = readRes("ac7editor_remap.txt");
         String xg = readRes("maps/yamaha-xg-ctx.json");
         String two = readRes("maps/twokit-std-latin.json");
-        return new CtxCatalog(new Catalog(catJson), ctx800, remap, xg, two);
+        String fs = readRes("forced_stereo_tones.json");
+        String psr = readRes("yamaha_psr_ctx_voices.json");
+        String eff = readRes("ctx_effect_profiles.json");
+        CtxCatalog cat = new CtxCatalog(new Catalog(catJson), ctx800, remap, xg, two, fs, psr, eff);
+        cat.registerDrumMapJson("yamaha-brush-ctx", readRes("maps/yamaha-brush-ctx.json"));
+        cat.registerDrumMapJson("yamaha-elec-dance-ctx", readRes("maps/yamaha-elec-dance-ctx.json"));
+        cat.registerDrumMapJson("yamaha-orch-ctx", readRes("maps/yamaha-orch-ctx.json"));
+        cat.registerDrumMapJson("yamaha-latin-perc-ctx", readRes("maps/yamaha-latin-perc-ctx.json"));
+        return cat;
     }
 
     private static String readRes(String name) throws Exception {
@@ -230,5 +238,191 @@ public class CtxStudioJavaTest {
         assertArrayEquals(ac7, stored.toByteArray());
         byte[] dl = session.downloadRhythm(6);
         assertArrayEquals(ac7, dl);
+    }
+
+    private static Ac7Codec.Ac7 make12ElAc7(String name, int num, int den) {
+        Ac7Codec.Ac7 base = Ac7Codec.buildScratchAc7(name, 120, num, den, null);
+        int mcode = Ac7Codec.meterCode(num, den);
+        int tpb = Ac7Codec.ticksPerBar(num, den);
+        List<Ac7Codec.Element> els = new ArrayList<>();
+        int elTotal = 0;
+        for (int e = 0; e < 12; e++) {
+            int bars = (e == 3 || e == 4 || e == 9 || e == 10) ? 1 : ((e == 0 || e == 5 || e == 6 || e == 11) ? 2 : 4);
+            byte[] elRaw = new byte[63];
+            System.arraycopy("ELMT".getBytes(StandardCharsets.US_ASCII), 0, elRaw, 0, 4);
+            elRaw[4] = 63; elRaw[5] = 0;
+            int p = 6;
+            elRaw[p++] = 0x01; elRaw[p++] = 0x01; elRaw[p++] = (byte) mcode;
+            elRaw[p++] = 0x06; elRaw[p++] = 0x01; elRaw[p++] = (byte) bars;
+            elRaw[p++] = 0x07; elRaw[p++] = 0x01; elRaw[p++] = 8;
+            elRaw[p++] = 0x20; elRaw[p++] = 16;
+            for (int k = 0; k < 2; k++) { int idx = (2 * e + k) | 0x8000; elRaw[p++] = (byte) idx; elRaw[p++] = (byte) (idx >> 8); }
+            for (int k = 0; k < 6; k++) { int idx = (6 * e + k) | 0x8000; elRaw[p++] = (byte) idx; elRaw[p++] = (byte) (idx >> 8); }
+            elRaw[p++] = 0x21; elRaw[p++] = 16;
+            for (int k = 0; k < 8; k++) { int idx = (8 * e + k) | 0x8000; elRaw[p++] = (byte) idx; elRaw[p++] = (byte) (idx >> 8); }
+            elRaw[p++] = 0x22; elRaw[p++] = 8;
+            for (int c : Ac7Codec.DEFAULT_CODES) elRaw[p++] = (byte) c;
+            elRaw[p++] = (byte) 0xFF; elRaw[p] = 0x00;
+
+            List<Integer> cl = new ArrayList<>();
+            for (int c : Ac7Codec.DEFAULT_CODES) cl.add(c);
+            Ac7Codec.Element el = new Ac7Codec.Element(e, elRaw, bars, cl);
+            for (int k = 0; k < 8; k++) {
+                boolean d = k < 2;
+                String role = Ac7Codec.PART_ROLES[k];
+                int sidx = d ? (2 * e + k) : (6 * e + (k - 2));
+                List<Ac7Codec.NoteEvent> notes = new ArrayList<>();
+                if (k == 2) { notes.add(new Ac7Codec.NoteEvent(0, 96, 36 + e, 100)); }
+                if (k == 3) { notes.add(new Ac7Codec.NoteEvent(0, 96, 60, 100)); notes.add(new Ac7Codec.NoteEvent(192, 96, 64, 100)); }
+                byte[] st = d ? null : Ac7Codec.makeOthrStarter(role, el.role(), null, null, null, null, null);
+                Ac7Codec.Track tr = new Ac7Codec.Track(Ac7Codec.DEFAULT_CODES[k], d ? "DRUM" : "OTHR", sidx, null, st);
+                tr.frames = Ac7Codec.encodeTrack(notes, Ac7Codec.cleanTrackPrefix(role, d, !notes.isEmpty()), bars * tpb, d, null);
+                el.tracks.add(tr);
+            }
+            els.add(el);
+            elTotal += elRaw.length;
+        }
+        int commonSize = 7 + 4 * 12 + base.fileParams.length + elTotal;
+        byte[] dirHead = new byte[]{(byte) 0xFF, (byte) 0xFF, (byte) 0xFF, 0x07, (byte) (commonSize & 0xFF), (byte) ((commonSize >> 8) & 0xFF), 12};
+        int count = 12 * 8;
+        int mBase = 10 + 4 * count;
+        int mSize = mBase + 6 * count;
+        byte[] mixr = new byte[mSize];
+        System.arraycopy("MIXR".getBytes(StandardCharsets.US_ASCII), 0, mixr, 0, 4);
+        ByteBuffer mb = ByteBuffer.wrap(mixr).order(ByteOrder.LITTLE_ENDIAN);
+        mb.putInt(4, mSize); mb.putShort(8, (short) count);
+        for (int i = 0; i < count; i++) mb.putInt(10 + 4 * i, 0x1C + commonSize + mBase + 6 * i);
+        for (int e = 0; e < 12; e++) for (int k = 0; k < 8; k++) {
+            int o = mBase + 6 * (e * 8 + k);
+            mixr[o] = (byte) k; mixr[o + 1] = (byte) (k < 2 ? 120 : 0);
+            mixr[o + 2] = 100; mixr[o + 3] = 64; mixr[o + 4] = 40; mixr[o + 5] = 0;
+        }
+        Ac7Codec.Ac7 out = new Ac7Codec.Ac7();
+        out.dirHead = dirHead; out.fileParams = base.fileParams; out.mixr = mixr;
+        out.drumHead = base.drumHead; out.othrHead = base.othrHead; out.elements = els;
+        return out;
+    }
+
+    @Test public void ac7OversizedElmtAndOrphanStreamRoundtrip() {
+        Ac7Codec.Ac7 a = Ac7Codec.buildScratchAc7("BugJava1", 120, 4, 4, null);
+        Ac7Codec.Element el2 = a.elements.get(2);
+        int staleLen = el2.raw.length;
+        byte[] expanded = Arrays.copyOf(el2.raw, el2.raw.length + 6);
+        int tail = el2.raw.length - 2;
+        expanded[tail] = 0x36; expanded[tail + 1] = 4; expanded[tail + 2] = 0;
+        expanded[tail + 3] = 9; expanded[tail + 4] = 0; expanded[tail + 5] = 2;
+        expanded[tail + 6] = (byte) 0xFF; expanded[tail + 7] = 0;
+        expanded[4] = (byte) (staleLen & 0xFF); expanded[5] = (byte) ((staleLen >> 8) & 0xFF);
+        el2.raw = expanded;
+        byte[] raw1 = Ac7Codec.build(a);
+        assertArrayEquals(raw1, Ac7Codec.build(Ac7Codec.parse(raw1)));
+
+        Ac7Codec.Ac7 b = Ac7Codec.buildScratchAc7("OrphJva", 120, 4, 4, null);
+        Ac7Codec.Ac7 pb = Ac7Codec.parse(Ac7Codec.build(b));
+        pb.drumStreams.add(new byte[]{0, (byte) 0xE5, 0, 0, (byte) 0xFC, 0});
+        byte[] raw2 = Ac7Codec.build(pb);
+        assertArrayEquals(raw2, Ac7Codec.build(Ac7Codec.parse(raw2)));
+    }
+
+    @Test public void ac7SwapFadeTrackSettingsOctaveMergeAndAudit() throws Exception {
+        CtxCatalog cat = loadCatalog();
+        Ac7Codec.Ac7 a = make12ElAc7("EnhJava", 4, 4);
+        int v1Key = a.elements.get(1).track("bass").notes().get(0).key;
+        int v3Key = a.elements.get(7).track("bass").notes().get(0).key;
+        Ac7Codec.Ac7 sw = Ac7Codec.swapVariationBlocks(a);
+        assertEquals(v3Key, sw.elements.get(1).track("bass").notes().get(0).key);
+        assertEquals(v1Key, sw.elements.get(7).track("bass").notes().get(0).key);
+
+        Ac7Codec.Ac7 faded = Ac7Codec.applyFade(a, "both", "var1", 2, 15);
+        assertEquals(8, faded.elements.get(0).bars);
+        assertEquals(8, faded.elements.get(5).bars);
+        List<Ac7Codec.NoteEvent> inN = faded.elements.get(0).track("chord1").notes();
+        List<Ac7Codec.NoteEvent> enN = faded.elements.get(5).track("chord1").notes();
+        assertTrue(inN.get(0).vel < inN.get(inN.size() - 1).vel);
+        assertTrue(enN.get(0).vel > enN.get(enN.size() - 1).vel);
+
+        Ac7Codec.editTrackSettings(a, 3, 8, 5, 1, 2, true, 36, 84);
+        Ac7Codec.TrackSettings ts = Ac7Codec.getTrackSettings(a, 3);
+        assertEquals(8, ts.chordTable);
+        assertEquals(5, ts.breakpoint);
+        assertTrue(ts.fRoot);
+        assertEquals(36, ts.lowLimit);
+        assertEquals(84, ts.highLimit);
+
+        Ac7Codec.shiftOrMirrorPart(a, 3, 1, -1);
+        Set<Integer> keys = new HashSet<>();
+        for (Ac7Codec.NoteEvent n : a.elements.get(1).track("chord1").notes()) keys.add(n.key);
+        assertEquals(new HashSet<>(Arrays.asList(60, 64, 72, 76)), keys);
+
+        Ac7Codec.Ac7 src = make12ElAc7("SrcJava", 4, 4);
+        Ac7Codec.setTone(src, "bass", 35, 0, Collections.singleton(2));
+        Ac7Codec.Ac7 merged = Ac7Codec.mergeElement(a, src, 2, 1);
+        assertEquals(35, Ac7Codec.mixerRow(merged, 1, 2)[0]);
+
+        Ac7Codec.setTone(merged, "chord4", 0, 3, null);
+        Ac7Codec.setMix(merged, "chord4", null, null, 0, null, null);
+        Ac7Codec.AuditReport rep = Ac7Codec.audit(merged, cat, CtxCatalog.MODEL_700_800);
+        assertTrue(rep.forcedStereoPannedParts.contains("chord4"));
+        assertTrue(cat.isForcedStereo(3, 0, false));
+        assertTrue(cat.isForcedStereo(0, 0, false));   // GM PIANO 1 is Forced Stereo on CT-X
+        assertFalse(cat.isForcedStereo(0, 33, false)); // GM Fingered Bass is mono-compatible
+    }
+
+    @Test public void rbkUtilityPresetsAndForcedStereoWarnings() throws Exception {
+        CtxCatalog cat = loadCatalog();
+        RbkCodec.RbkBank bank = new RbkCodec.RbkBank("CT-X700", 0);
+        for (int i = 0; i < 4; i++) {
+            byte[] d = new byte[]{0x10, 6, 0, 3, 0, 0, 0, 0, 0x11, 3, 100, 100, 100, 0x12, 3, 64, 64, 64, (byte) 0xFF, 0};
+            bank.slots.add(new RbkCodec.Slot(i, 0, d));
+        }
+        List<String> warns = RbkCodec.applyUtilityPreset(bank, "pan_bank_1", cat);
+        assertFalse(warns.isEmpty());
+        assertArrayEquals(new int[]{0, 0, 127}, bank.slots.get(0).getPans());
+        byte[] built = RbkCodec.build(bank);
+        RbkCodec.RbkBank parsed = RbkCodec.parse(built);
+        assertEquals(4, parsed.slots.size());
+    }
+
+    @Test public void threeBlocksPsrVoicesAutoKitAndEffectProfiles() throws Exception {
+        CtxCatalog cat = loadCatalog();
+        // Block 1: PSR voice lookup & non-DSP fallback
+        int[] fb = cat.lookupPsrVoice(0, 18, 33);
+        assertNotNull(fb);
+        assertEquals(1, fb[0]); assertEquals(33, fb[1]);
+        assertFalse(cat.isDspTone(cat.bestNonDspTone(CtxCatalog.MODEL_700_800, 17).dstBank,
+            cat.bestNonDspTone(CtxCatalog.MODEL_700_800, 17).dstProgram));
+
+        // Block 2: Expanded Yamaha MSB 127 & 126 drum kits + kit-specific maps
+        assertEquals(1, cat.mapYamahaDrumKit(127, 0, 80, CtxCatalog.MODEL_700_800).dstProgram);
+        assertEquals(49, cat.mapYamahaDrumKit(126, 0, 40, CtxCatalog.MODEL_700_800).dstProgram);
+        assertEquals(40, cat.mapYamahaDrumKit(127, 0, 40, CtxCatalog.MODEL_700_800).dstProgram);
+        assertEquals(48, cat.mapYamahaDrumKit(127, 0, 48, CtxCatalog.MODEL_700_800).dstProgram);
+        assertTrue(cat.drumMaps.containsKey("yamaha-brush-ctx"));
+        assertTrue(cat.drumMaps.containsKey("yamaha-elec-dance-ctx"));
+        assertTrue(cat.drumMaps.containsKey("yamaha-orch-ctx"));
+        assertTrue(cat.drumMaps.containsKey("yamaha-latin-perc-ctx"));
+
+        // Block 3: Effect profile injects valid header TLV and roundtrips byte-exact
+        CtxCatalog.EffectProfile ep = cat.effectProfiles.get("ballad");
+        assertNotNull(ep);
+        assertTrue(ep.headerTlv.length > 0);
+        Ac7Codec.Ac7 a = Ac7Codec.buildScratchAc7("EffJava", 120, 4, 4, null);
+        assertTrue(Ac7Codec.setHeaderDspTlv(a, ep.headerTlv));
+        byte[] raw = Ac7Codec.build(a);
+        assertArrayEquals(raw, Ac7Codec.build(Ac7Codec.parse(raw)));
+        assertTrue(Ac7Codec.audit(Ac7Codec.parse(raw), cat, CtxCatalog.MODEL_700_800).hasHeaderDsp);
+
+        // End-to-end synthetic STY conversion with auto-kit + ballad effects + 2-DSP budget
+        StyConverter.Options opt = new StyConverter.Options();
+        opt.drumMapName = "auto-kit";
+        opt.effectProfile = "ballad";
+        opt.enforceDspBudget = true;
+        StyConverter.Result res = StyConverter.convert(buildSyntheticSty(), "Demo.STY", cat, opt);
+        assertEquals(1, res.outputs.size());
+        Ac7Codec.Ac7 outAc7 = Ac7Codec.parse(res.outputs.get(0));
+        Ac7Codec.AuditReport audit = Ac7Codec.audit(outAc7, cat, CtxCatalog.MODEL_700_800);
+        assertTrue(audit.hasHeaderDsp);
+        assertTrue(audit.dspDropoutParts.isEmpty());
+        assertTrue(audit.dspToneParts.size() <= 2);
     }
 }
